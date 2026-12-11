@@ -93,7 +93,10 @@ export function parseHashToLocationState(
     queryStr = q || '';
   }
 
-  const cleanPath = routePath.replace(/^\/+|\/+$/g, '').toLowerCase();
+  const cleanPath = routePath
+    .replace(/\\/g, '/')
+    .replace(/^\/+|\/+$/g, '')
+    .toLowerCase();
   const params = new URLSearchParams(queryStr);
 
   if (!cleanPath || cleanPath === 'home' || cleanPath === 'index.html' || cleanPath === 'home.html') {

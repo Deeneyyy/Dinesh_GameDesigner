@@ -489,3 +489,26 @@ test('index.html declares browser favicons and apple-touch-icon backed by public
     'public/favicon.svg must include a viewBox so browsers scale it properly in tabs',
   );
 });
+
+test('clean /visuals, \\visuals, and /visuals2d paths resolve to visuals persona and emit static GitHub Pages entrypoints', () => {
+  assert.deepEqual(parseHashToLocationState('', '/visuals'), {
+    route: { page: 'home' },
+    studioMode: '3d',
+    persona: 'visuals',
+  });
+  assert.deepEqual(parseHashToLocationState('', '\\visuals'), {
+    route: { page: 'home' },
+    studioMode: '3d',
+    persona: 'visuals',
+  });
+  assert.deepEqual(parseHashToLocationState('', '/visuals2d'), {
+    route: { page: 'home' },
+    studioMode: '2d',
+    persona: 'visuals',
+  });
+  const viteConfigSrc = fs.readFileSync(path.join(process.cwd(), 'vite.config.ts'), 'utf8');
+  assert.ok(
+    viteConfigSrc.includes('visuals.html') && viteConfigSrc.includes('visuals2d.html'),
+    'vite.config.ts must emit visuals.html and visuals2d.html for HTTP 200 static hosting',
+  );
+});

@@ -1,11 +1,31 @@
+import fs from 'fs';
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import path from 'path';
-import {defineConfig} from 'vite';
+import {defineConfig, Plugin} from 'vite';
+
+/**
+ * Emits static HTML entrypoints for clean shareable routes (`/visuals`, `/visuals2d`, `/contact`)
+ * so static hosts like GitHub Pages serve HTTP 200 directly instead of falling back to 404.html.
+ */
+function staticRouteEntrypointsPlugin(): Plugin {
+  return {
+    name: 'static-route-entrypoints',
+    closeBundle() {
+      const distDir = path.resolve(__dirname, 'dist');
+      const indexFile = path.join(distDir, 'index.html');
+      if (!fs.existsSync(indexFile)) return;
+      const html = fs.readFileSync(indexFile, 'utf8');
+      for (const routeFile of ['visuals.html', 'visuals2d.html', 'contact.html']) {
+        fs.writeFileSync(path.join(distDir, routeFile), html, 'utf8');
+      }
+    },
+  };
+}
 
 export default defineConfig(() => {
   return {
-    plugins: [react(), tailwindcss()],
+    plugins: [react(), tailwindcss(), staticRouteEntrypointsPlugin()],
     resolve: {
       alias: {
         '@': path.resolve(__dirname, '.'),
