@@ -86,7 +86,7 @@ export const MobileStickerStage: React.FC<MobileStickerStageProps> = ({
       style={{ perspective: '760px' }}
     >
       <div
-        className="relative inline-flex items-center justify-center max-w-full max-h-full transition-transform duration-200 ease-out will-change-transform"
+        className="relative w-full h-full flex items-center justify-center transition-transform duration-200 ease-out will-change-transform"
         style={{
           transform: `rotateX(${tilt.rx.toFixed(2)}deg) rotateY(${tilt.ry.toFixed(
             2,
@@ -105,7 +105,7 @@ export const MobileStickerStage: React.FC<MobileStickerStageProps> = ({
           loading="eager"
           decoding="async"
           draggable={false}
-          className="block max-w-full max-h-full w-auto h-auto object-contain pointer-events-none"
+          className="block w-full h-full max-w-full max-h-full object-contain pointer-events-none"
         />
 
         {/* Silhouette-masked matte-paper specular sheen streak synced to scroll & touch */}

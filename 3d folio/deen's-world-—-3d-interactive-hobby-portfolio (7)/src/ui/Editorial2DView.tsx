@@ -1060,7 +1060,7 @@ export const Editorial2DView: React.FC<Editorial2DViewProps> = ({
                     0.12 * heroChoreo.presence
                   ).toFixed(3)})`,
                 }}
-                className="lg:col-span-7 relative flex flex-col shrink-0 h-[clamp(112px,20dvh,168px)] sm:h-auto sm:flex-1 sm:max-h-[42dvh] lg:flex-none lg:max-h-none lg:min-h-0"
+                className="lg:col-span-7 relative flex flex-col shrink-0 h-[clamp(132px,22dvh,184px)] sm:h-auto sm:flex-1 sm:max-h-[42dvh] lg:flex-none lg:max-h-none lg:min-h-0"
               >
                 {/* Soft Sculpted Contact Shadow Beneath the Floating 3D Miniature (Desktop WebGL) */}
                 <div
