@@ -652,7 +652,8 @@ test('mobile renders 2D paper stickers without booting Three.js WebGL', async ()
   );
   assert.ok(
     editorialSrc.includes('isMobileStickerMode') &&
-      editorialSrc.includes('<MobileStickerStage'),
-    'Editorial2DView.tsx must use MobileStickerStage on mobile viewports',
+      editorialSrc.includes('<MobileStickerStage') &&
+      editorialSrc.includes('mobile-pc-experience-hint'),
+    'Editorial2DView.tsx must use MobileStickerStage and subtle PC-experience note on mobile',
   );
 });

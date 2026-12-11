@@ -8,6 +8,7 @@ import {
   Copy,
   Globe,
   Mail,
+  Monitor,
   Phone,
   Rotate3d,
 } from 'lucide-react';
@@ -1002,6 +1003,21 @@ export const Editorial2DView: React.FC<Editorial2DViewProps> = ({
                       <span>Resume</span>
                     </button>
                   </div>
+
+                  {/* Subtle Mobile-Only Hint for Full Interactive 3D PC Experience */}
+                  <p
+                    data-testid="mobile-pc-experience-hint"
+                    className={`md:hidden mt-1.5 inline-flex items-center gap-1.5 font-mono text-[10px] leading-tight tracking-[0.015em] ${
+                      isNightMode ? 'text-[#89A0B6]' : 'text-[#6A6257]'
+                    }`}
+                  >
+                    <Monitor
+                      className="w-3 h-3 shrink-0 opacity-75"
+                      strokeWidth={1.75}
+                      aria-hidden="true"
+                    />
+                    <span>Designed best on PC for the interactive 3D studio</span>
+                  </p>
                 </div>
 
                 {/* Interactive Discipline Jump Index (Desktop) */}
@@ -1060,7 +1076,7 @@ export const Editorial2DView: React.FC<Editorial2DViewProps> = ({
                     0.12 * heroChoreo.presence
                   ).toFixed(3)})`,
                 }}
-                className="lg:col-span-7 relative flex flex-col shrink-0 h-[clamp(132px,22dvh,184px)] sm:h-auto sm:flex-1 sm:max-h-[42dvh] lg:flex-none lg:max-h-none lg:min-h-0"
+                className="lg:col-span-7 relative flex flex-col shrink-0 h-[clamp(118px,20dvh,178px)] sm:h-auto sm:flex-1 sm:max-h-[42dvh] lg:flex-none lg:max-h-none lg:min-h-0"
               >
                 {/* Soft Sculpted Contact Shadow Beneath the Floating 3D Miniature (Desktop WebGL) */}
                 <div
@@ -1166,7 +1182,7 @@ export const Editorial2DView: React.FC<Editorial2DViewProps> = ({
                         : 'bg-[#FAF8F4]/92 hover:bg-white border-[#142024]/[0.10] hover:border-[#0C636A]/45 shadow-[0_2px_10px_rgba(20,32,36,0.04)] focus-visible:ring-[#095C63]'
                     }`}
                   >
-                    <div className="relative w-full h-[clamp(76px,13.8dvh,124px)] sm:w-[54px] sm:h-[42px] sm:rounded-lg overflow-hidden bg-[#06090C] shrink-0 flex items-center justify-center">
+                    <div className="relative w-full h-[clamp(68px,13.2dvh,122px)] sm:w-[54px] sm:h-[42px] sm:rounded-lg overflow-hidden bg-[#06090C] shrink-0 flex items-center justify-center">
                       <img
                         src={proj.thumbnail}
                         alt={proj.title}
