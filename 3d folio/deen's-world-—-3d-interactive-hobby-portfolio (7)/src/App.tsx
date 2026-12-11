@@ -565,7 +565,12 @@ export default function App() {
   const [loadingStage, setLoadingStage] = useState<string>(
     'Initializing 3D studio environment...',
   );
-  const [isSceneReady, setIsSceneReady] = useState<boolean>(false);
+  const [isDesktopViewport, setIsDesktopViewport] = useState<boolean>(() =>
+    typeof window === 'undefined' ? true : window.innerWidth >= 768,
+  );
+  const [isSceneReady, setIsSceneReady] = useState<boolean>(() =>
+    typeof window !== 'undefined' ? window.innerWidth < 768 : false,
+  );
   const [loadingError, setLoadingError] = useState<string | null>(null);
 
   // Individual Prop, Drawer & Visual Arts Gallery State
@@ -1149,6 +1154,7 @@ export default function App() {
     let wasMobile = window.innerWidth < 768;
     const handleViewportModeAdaptation = () => {
       const nowMobile = window.innerWidth < 768;
+      setIsDesktopViewport(!nowMobile);
       if (nowMobile && viewModeRef.current !== '2d') {
         setViewMode('2d', {
           skipHistoryPush: true,
@@ -1379,6 +1385,12 @@ export default function App() {
   navigateToRouteRef.current = navigateToRoute;
 
   useEffect(() => {
+    if (!isDesktopViewport) {
+      setLoadingProgress(100);
+      setLoadingStage('Ready');
+      setIsSceneReady(true);
+      return;
+    }
     const container = canvasMountRef.current;
     if (!container) return;
 
@@ -3710,6 +3722,7 @@ export default function App() {
     handleInteractWithMonitor,
     handleResetFreeLook,
     handleToggleDrawer,
+    isDesktopViewport,
     onSnapResetRef,
     onWheelZoomRef,
     setActiveSectionSilently,
@@ -3853,8 +3866,8 @@ export default function App() {
         } ${isModeTransitioning ? 'opacity-100' : 'opacity-0'}`}
       />
 
-      {/* Persistent Single Full-Viewport WebGL Canvas (z-0): renders full 3D room in 3D mode and scissor-clipped vignettes in 2D mode */}
-      {webglAvailable ? (
+      {/* Persistent Single Full-Viewport WebGL Canvas on Desktop (>= 768px); mobile (< 768px) stays 100% 2D WebGL-free */}
+      {!isDesktopViewport ? null : webglAvailable ? (
         <div
           ref={canvasMountRef}
           className={`fixed inset-0 z-0 w-screen h-dvh overflow-hidden transition-opacity duration-400 ${

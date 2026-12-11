@@ -625,3 +625,34 @@ test('GA4 analytics G-MFHRKKN7ZZ is wired cleanly and distinguishes mobile vs de
     persona: 'visuals',
   });
 });
+
+test('mobile renders 2D paper stickers without booting Three.js WebGL', async () => {
+  const { MOBILE_STICKER_STAGE_IDS, getMobileStickerSrc } = await import(
+    '../ui/MobileStickerStage'
+  );
+  assert.equal(MOBILE_STICKER_STAGE_IDS.length, 10);
+  for (const id of MOBILE_STICKER_STAGE_IDS) {
+    const src = getMobileStickerSrc(id);
+    assert.ok(src.startsWith('/assets/mobile-stickers/'));
+    const diskPath = path.join(process.cwd(), 'public', src.slice(1));
+    assert.ok(
+      fs.existsSync(diskPath),
+      `Mobile sticker image missing on disk: ${diskPath}`,
+    );
+  }
+  const appSrc = fs.readFileSync(path.join(process.cwd(), 'src/App.tsx'), 'utf8');
+  assert.ok(
+    appSrc.includes('if (!isDesktopViewport)') &&
+      appSrc.includes('{!isDesktopViewport ? null : webglAvailable'),
+    'App.tsx must skip WebGL initialization and canvas mount on mobile (<768px)',
+  );
+  const editorialSrc = fs.readFileSync(
+    path.join(process.cwd(), 'src/ui/Editorial2DView.tsx'),
+    'utf8',
+  );
+  assert.ok(
+    editorialSrc.includes('isMobileStickerMode') &&
+      editorialSrc.includes('<MobileStickerStage'),
+    'Editorial2DView.tsx must use MobileStickerStage on mobile viewports',
+  );
+});

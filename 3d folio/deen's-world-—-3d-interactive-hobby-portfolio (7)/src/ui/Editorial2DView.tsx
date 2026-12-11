@@ -36,6 +36,7 @@ import { SubpagePopupTarget } from './SubpagePopupModal';
 import { ProgressRailItem } from './ProgressRail';
 import { ScrollBeamGlyph } from './ScrollHint';
 import { AdaptiveFeaturedGrid } from './AdaptiveFeaturedGrid';
+import { MobileStickerStage } from './MobileStickerStage';
 import {
   PortfolioRoute,
   WorkspacePersona,
@@ -261,6 +262,18 @@ export const Editorial2DView: React.FC<Editorial2DViewProps> = ({
   );
   const [copiedField, setCopiedField] = useState<string | null>(null);
   const [scrollProgress, setScrollProgress] = useState<number>(0);
+  const [isMobileStickerMode, setIsMobileStickerMode] = useState<boolean>(() =>
+    typeof window !== 'undefined' ? window.innerWidth < 768 : false,
+  );
+
+  useEffect(() => {
+    const syncViewportFlag = () => {
+      setIsMobileStickerMode(window.innerWidth < 768);
+    };
+    syncViewportFlag();
+    window.addEventListener('resize', syncViewportFlag);
+    return () => window.removeEventListener('resize', syncViewportFlag);
+  }, []);
 
   const dragStateRef = useRef<{
     stageId: VignetteStageId | null;
@@ -1049,10 +1062,10 @@ export const Editorial2DView: React.FC<Editorial2DViewProps> = ({
                 }}
                 className="lg:col-span-7 relative flex flex-col shrink-0 h-[clamp(112px,20dvh,168px)] sm:h-auto sm:flex-1 sm:max-h-[42dvh] lg:flex-none lg:max-h-none lg:min-h-0"
               >
-                {/* Soft Sculpted Contact Shadow Beneath the Floating 3D Miniature */}
+                {/* Soft Sculpted Contact Shadow Beneath the Floating 3D Miniature (Desktop WebGL) */}
                 <div
                   aria-hidden="true"
-                  className="pointer-events-none absolute inset-x-[12%] bottom-[3%] lg:bottom-[6%] h-[22%] rounded-full blur-2xl transition-opacity duration-500"
+                  className="hidden md:block pointer-events-none absolute inset-x-[12%] bottom-[3%] lg:bottom-[6%] h-[22%] rounded-full blur-2xl transition-opacity duration-500"
                   style={{
                     background: isNightMode
                       ? 'radial-gradient(ellipse at center, rgba(2, 8, 18, 0.72) 0%, rgba(16, 86, 98, 0.16) 52%, rgba(2, 8, 18, 0) 78%)'
@@ -1060,17 +1073,33 @@ export const Editorial2DView: React.FC<Editorial2DViewProps> = ({
                   }}
                 />
 
-                {/* Frameless Transparent WebGL Scissor Space for the Floating 3D Miniature */}
-                <div
-                  ref={bindStageRef('overview')}
-                  data-testid="vignette-stage-overview"
-                  onPointerDown={(e) => handleStagePointerDown('overview', e)}
-                  onPointerMove={(e) => handleStagePointerMove('overview', e)}
-                  onPointerUp={(e) => handleStagePointerUp('overview', e)}
-                  onDoubleClick={() => handleStageDoubleClick('overview')}
-                  onPointerLeave={() => handleStagePointerLeave('overview')}
-                  className="relative w-full h-full bg-transparent cursor-grab active:cursor-grabbing select-none touch-pan-y"
-                />
+                {isMobileStickerMode ? (
+                  <div
+                    data-testid="vignette-stage-overview"
+                    className="relative w-full h-full flex items-center justify-center p-1"
+                  >
+                    <MobileStickerStage
+                      stageId="overview"
+                      alt="Dinesh A's Isometric 3D Studio Workspace"
+                      isNightMode={isNightMode}
+                      scrollDelta={heroChoreo.delta}
+                      presence={heroChoreo.presence}
+                      onTap={() => scrollToSectionIndex(1)}
+                    />
+                  </div>
+                ) : (
+                  /* Frameless Transparent WebGL Scissor Space for the Floating 3D Miniature (Desktop >= 768px) */
+                  <div
+                    ref={bindStageRef('overview')}
+                    data-testid="vignette-stage-overview"
+                    onPointerDown={(e) => handleStagePointerDown('overview', e)}
+                    onPointerMove={(e) => handleStagePointerMove('overview', e)}
+                    onPointerUp={(e) => handleStagePointerUp('overview', e)}
+                    onDoubleClick={() => handleStageDoubleClick('overview')}
+                    onPointerLeave={() => handleStagePointerLeave('overview')}
+                    className="relative w-full h-full bg-transparent cursor-grab active:cursor-grabbing select-none touch-pan-y"
+                  />
+                )}
               </div>
             </div>
 
@@ -1570,25 +1599,58 @@ export const Editorial2DView: React.FC<Editorial2DViewProps> = ({
               }`}
             >
               <div className="max-w-[1320px] mx-auto w-full h-full lg:h-auto flex flex-col justify-center sm:justify-between lg:grid lg:grid-cols-12 gap-2 sm:gap-6 lg:gap-12 items-center">
-                {/* Top on Mobile (24dvh) / 50% Left-or-Right on Desktop: Interactive 3D Station Vignette */}
+                {/* Top on Mobile (24dvh 2D Sticker) / 50% Left-or-Right on Desktop (WebGL 3D Vignette) */}
                 <div
                   className={`w-full lg:col-span-6 shrink-0 ${
                     spec.objectOnRight ? 'lg:order-2' : 'lg:order-1'
                   }`}
                 >
-                  <div
-                    ref={bindStageRef(spec.id)}
-                    data-testid={`vignette-stage-${spec.id}`}
-                    onPointerDown={(e) => handleStagePointerDown(spec.id, e)}
-                    onPointerMove={(e) => handleStagePointerMove(spec.id, e)}
-                    onPointerUp={(e) => handleStagePointerUp(spec.id, e)}
-                    onDoubleClick={() => handleStageDoubleClick(spec.id)}
-                    onPointerLeave={() => handleStagePointerLeave(spec.id)}
-                    style={{
-                      transform: `translate3d(${stageShiftX.toFixed(1)}px, ${stageShiftY.toFixed(1)}px, 0) scale(${stageScale.toFixed(3)})`,
-                    }}
-                    className="relative w-full h-[24dvh] sm:h-[40dvh] lg:h-[520px] rounded-2xl cursor-grab active:cursor-grabbing select-none touch-pan-y"
-                  />
+                  {isMobileStickerMode ? (
+                    <div
+                      data-testid={`vignette-stage-${spec.id}`}
+                      style={{
+                        transform: `translate3d(${(stageShiftX * 0.45).toFixed(1)}px, ${(stageShiftY * 0.45).toFixed(1)}px, 0) scale(${stageScale.toFixed(3)})`,
+                      }}
+                      className="relative w-full h-[24dvh] sm:h-[36dvh] flex items-center justify-center py-1 select-none"
+                    >
+                      <MobileStickerStage
+                        stageId={spec.id}
+                        alt={station.name}
+                        isNightMode={isNightMode}
+                        scrollDelta={choreo.delta}
+                        presence={choreo.presence}
+                        onTap={() => {
+                          const targetRoute = resolveRouteForStudioTarget({
+                            hobbyId: station.id,
+                          });
+                          if (onOpenRoute && targetRoute) {
+                            onOpenRoute(targetRoute);
+                          } else if (galleryId) {
+                            onOpenGallery(galleryId);
+                          } else {
+                            onOpenSubpage({
+                              url: station.url,
+                              title: `${station.name} | Portfolio Archive`,
+                            });
+                          }
+                        }}
+                      />
+                    </div>
+                  ) : (
+                    <div
+                      ref={bindStageRef(spec.id)}
+                      data-testid={`vignette-stage-${spec.id}`}
+                      onPointerDown={(e) => handleStagePointerDown(spec.id, e)}
+                      onPointerMove={(e) => handleStagePointerMove(spec.id, e)}
+                      onPointerUp={(e) => handleStagePointerUp(spec.id, e)}
+                      onDoubleClick={() => handleStageDoubleClick(spec.id)}
+                      onPointerLeave={() => handleStagePointerLeave(spec.id)}
+                      style={{
+                        transform: `translate3d(${stageShiftX.toFixed(1)}px, ${stageShiftY.toFixed(1)}px, 0) scale(${stageScale.toFixed(3)})`,
+                      }}
+                      className="relative w-full h-[24dvh] sm:h-[40dvh] lg:h-[520px] rounded-2xl cursor-grab active:cursor-grabbing select-none touch-pan-y"
+                    />
+                  )}
                 </div>
 
                 {/* Bottom on Mobile / 50% Opposite Side on Desktop: Stagger-Animated Accessible Station Card */}
@@ -1602,7 +1664,7 @@ export const Editorial2DView: React.FC<Editorial2DViewProps> = ({
                   }`}
                 >
                   <div
-                    className={`rounded-2xl backdrop-blur-md p-3.5 sm:p-7 lg:p-10 transition-colors duration-300 ${
+                    className={`rounded-2xl sm:backdrop-blur-md p-3.5 sm:p-7 lg:p-10 transition-colors duration-300 ${
                       isNightMode
                         ? 'bg-[#0B1320]/88 border border-white/15 ring-1 ring-[#42C2C9]/20 shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_20px_50px_rgba(0,0,0,0.55)]'
                         : 'bg-[#FAF8F4]/94 border border-white/95 ring-1 ring-[#1C1B18]/[0.07] shadow-[inset_0_1px_0_rgba(255,255,255,0.98),0_16px_40px_rgba(28,25,22,0.08)]'
@@ -1785,26 +1847,45 @@ export const Editorial2DView: React.FC<Editorial2DViewProps> = ({
             {copiedField ? `Copied ${copiedField} to clipboard` : ''}
           </div>
           <div className="max-w-[1320px] mx-auto w-full h-full lg:h-auto flex flex-col justify-center sm:justify-between lg:grid lg:grid-cols-12 gap-2 sm:gap-6 lg:gap-12 items-center">
-            {/* Top on Mobile (23dvh) / Left 50% on Desktop: Interactive 3D Contact Card Vignette */}
+            {/* Top on Mobile (23dvh 2D Sticker) / Left 50% on Desktop (WebGL 3D Telephone) */}
             <div className="w-full lg:col-span-6 shrink-0">
-              <div
-                ref={bindStageRef('contact')}
-                data-testid="vignette-stage-contact"
-                onPointerDown={(e) => handleStagePointerDown('contact', e)}
-                onPointerMove={(e) => handleStagePointerMove('contact', e)}
-                onPointerUp={(e) => handleStagePointerUp('contact', e)}
-                onDoubleClick={() => handleStageDoubleClick('contact')}
-                onPointerLeave={() => handleStagePointerLeave('contact')}
-                style={{
-                  transform: `translate3d(${(
-                    -(1 - contactChoreo.presence) * 38
-                  ).toFixed(1)}px, ${(contactChoreo.delta * 58).toFixed(1)}px, 0) scale(${(
-                    0.74 +
-                    0.26 * contactChoreo.presence
-                  ).toFixed(3)})`,
-                }}
-                className="relative w-full h-[23dvh] sm:h-[38dvh] lg:h-[520px] rounded-2xl cursor-grab active:cursor-grabbing select-none touch-pan-y"
-              />
+              {isMobileStickerMode ? (
+                <div
+                  data-testid="vignette-stage-contact"
+                  style={{
+                    transform: `translate3d(${(-(1 - contactChoreo.presence) * 18).toFixed(1)}px, ${(contactChoreo.delta * 26).toFixed(1)}px, 0) scale(${(0.78 + 0.22 * contactChoreo.presence).toFixed(3)})`,
+                  }}
+                  className="relative w-full h-[23dvh] sm:h-[36dvh] flex items-center justify-center py-1 select-none"
+                >
+                  <MobileStickerStage
+                    stageId="contact"
+                    alt={HOBBY_STATION_MAP.contact.name}
+                    isNightMode={isNightMode}
+                    scrollDelta={contactChoreo.delta}
+                    presence={contactChoreo.presence}
+                    onTap={() => onOpenRoute?.({ page: 'contact' })}
+                  />
+                </div>
+              ) : (
+                <div
+                  ref={bindStageRef('contact')}
+                  data-testid="vignette-stage-contact"
+                  onPointerDown={(e) => handleStagePointerDown('contact', e)}
+                  onPointerMove={(e) => handleStagePointerMove('contact', e)}
+                  onPointerUp={(e) => handleStagePointerUp('contact', e)}
+                  onDoubleClick={() => handleStageDoubleClick('contact')}
+                  onPointerLeave={() => handleStagePointerLeave('contact')}
+                  style={{
+                    transform: `translate3d(${(
+                      -(1 - contactChoreo.presence) * 38
+                    ).toFixed(1)}px, ${(contactChoreo.delta * 58).toFixed(1)}px, 0) scale(${(
+                      0.74 +
+                      0.26 * contactChoreo.presence
+                    ).toFixed(3)})`,
+                  }}
+                  className="relative w-full h-[23dvh] sm:h-[38dvh] lg:h-[520px] rounded-2xl cursor-grab active:cursor-grabbing select-none touch-pan-y"
+                />
+              )}
             </div>
 
             {/* Bottom on Mobile / Right 50% on Desktop: "Get in Touch" Card */}
