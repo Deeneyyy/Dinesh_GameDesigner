@@ -801,7 +801,7 @@ export const Editorial2DView: React.FC<Editorial2DViewProps> = ({
       data-testid="editorial-2d-scroll-container"
       data-touch-scroll={isActive ? 'true' : undefined}
       aria-hidden={!isActive}
-      className={`fixed inset-0 z-10 w-screen h-screen h-[100dvh] overflow-y-auto overflow-x-hidden editorial-scroll snap-y snap-mandatory transition-opacity duration-400 ${
+      className={`fixed inset-0 z-10 w-screen h-dvh overflow-y-auto overflow-x-hidden editorial-scroll snap-y snap-mandatory transition-opacity duration-400 ${
         isActive
           ? 'block visible opacity-100 pointer-events-auto'
           : 'hidden opacity-0 pointer-events-none'
@@ -811,7 +811,7 @@ export const Editorial2DView: React.FC<Editorial2DViewProps> = ({
           PERSISTENT STICKY STAGE: Stays locked in place while 3D objects & UI elements
           animate in and out as the user scrolls through the virtual scroll track.
           ============================================================================ */}
-      <div className="sticky top-0 left-0 w-full h-screen h-[100dvh] overflow-hidden select-none">
+      <div className="sticky top-0 left-0 w-full h-dvh overflow-hidden select-none">
         {/* ==========================================================================
             SLIDE 0: HERO OVERVIEW (Architectural Split-Screen Editorial Monograph
             + Framed Live 3D Studio Diorama + Full-Width Selected Works Strip)
@@ -824,15 +824,15 @@ export const Editorial2DView: React.FC<Editorial2DViewProps> = ({
             opacity: heroChoreo.presence,
             visibility: isActive && heroChoreo.isVisible ? 'visible' : 'hidden',
           }}
-          className={`absolute inset-0 w-full h-full flex flex-col justify-between pt-[60px] sm:pt-[70px] lg:pt-[74px] pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:pb-4 lg:pb-6 pl-9 pr-3.5 sm:px-8 md:pl-20 lg:pl-24 md:pr-10 lg:pr-12 ${
+          className={`absolute inset-0 w-full h-full flex flex-col justify-between pt-[54px] sm:pt-[70px] lg:pt-[74px] pb-[max(0.625rem,env(safe-area-inset-bottom))] sm:pb-4 lg:pb-6 pl-7 pr-3 sm:px-8 md:pl-20 lg:pl-24 md:pr-10 lg:pr-12 ${
             isActive && heroChoreo.isPrimary
               ? 'z-20 pointer-events-auto'
               : 'z-10 pointer-events-none'
           }`}
         >
-          <div className="w-full max-w-[1380px] mx-auto flex-1 min-h-0 flex flex-col justify-between gap-2 sm:gap-4 lg:gap-5">
+          <div className="w-full max-w-[1380px] mx-auto flex-1 min-h-0 flex flex-col justify-start sm:justify-between gap-2 sm:gap-4 lg:gap-5">
             {/* MAIN 12-COLUMN SPLIT-SCREEN STAGE */}
-            <div className="flex-1 min-h-0 flex flex-col-reverse justify-end sm:justify-between lg:grid lg:grid-cols-12 gap-2.5 sm:gap-5 lg:gap-8 items-stretch">
+            <div className="shrink-0 sm:flex-1 sm:min-h-0 flex flex-col-reverse sm:justify-between lg:grid lg:grid-cols-12 gap-1.5 sm:gap-5 lg:gap-8 items-stretch">
               {/* LEFT COLUMN: Editorial Typographic Stage + Interactive Discipline Index */}
               <div
                 style={{
@@ -840,12 +840,12 @@ export const Editorial2DView: React.FC<Editorial2DViewProps> = ({
                     heroChoreo.delta * 42
                   ).toFixed(1)}px, 0)`,
                 }}
-                className="lg:col-span-5 flex flex-col justify-between min-w-0 py-0.5 lg:py-2"
+                className="lg:col-span-5 flex flex-col justify-between min-w-0 py-0 lg:py-2"
               >
                 <div className="flex flex-col justify-center lg:my-auto">
                   {/* Clean Unboxed Metadata Kicker (Zero Pills) */}
                   <div
-                    className={`flex flex-wrap items-center gap-x-1.5 sm:gap-x-2 gap-y-0.5 text-[11px] sm:text-[13px] font-medium tracking-[0.01em] mb-1.5 sm:mb-3.5 ${
+                    className={`flex flex-wrap items-center gap-x-1.5 sm:gap-x-2 gap-y-0.5 text-[11px] sm:text-[13px] font-medium tracking-[0.01em] mb-1 sm:mb-3.5 ${
                       isNightMode ? 'text-[#9FB6CA]' : 'text-[#5C554B]'
                     }`}
                   >
@@ -872,7 +872,7 @@ export const Editorial2DView: React.FC<Editorial2DViewProps> = ({
                   {/* Balanced Display Headline */}
                   <h1
                     style={{ textWrap: 'balance' }}
-                    className={`font-sans text-[27px] sm:text-[42px] lg:text-[clamp(2.5rem,3.85vw,3.75rem)] font-extrabold leading-[1.03] tracking-[-0.035em] ${
+                    className={`font-sans text-[23px] sm:text-[42px] lg:text-[clamp(2.5rem,3.85vw,3.75rem)] font-extrabold leading-[1.04] tracking-[-0.035em] ${
                       isNightMode ? 'text-[#F8FAFC]' : 'text-[#142024]'
                     }`}
                   >
@@ -889,7 +889,7 @@ export const Editorial2DView: React.FC<Editorial2DViewProps> = ({
 
                   {/* Concise First-Person Editorial Lead */}
                   <p
-                    className={`font-sans text-[13px] sm:text-[15px] leading-[1.52] sm:leading-[1.6] mt-2 sm:mt-4 max-w-[44ch] ${
+                    className={`font-sans text-[12px] sm:text-[15px] leading-[1.42] sm:leading-[1.6] mt-1.5 sm:mt-4 max-w-[44ch] line-clamp-2 sm:line-clamp-none ${
                       isNightMode ? 'text-[#B2C4D6]' : 'text-[#443F38]'
                     }`}
                   >
@@ -899,7 +899,7 @@ export const Editorial2DView: React.FC<Editorial2DViewProps> = ({
                   </p>
 
                   {/* Primary + Secondary Action Row (Thumb-Friendly 44px Targets on Mobile) */}
-                  <div className="mt-3 sm:mt-6 flex flex-wrap items-center gap-2 sm:gap-3">
+                  <div className="mt-2.5 sm:mt-6 flex flex-wrap items-center gap-2 sm:gap-3">
                     <button
                       type="button"
                       onClick={() => scrollToSectionIndex(1)}
@@ -1031,7 +1031,7 @@ export const Editorial2DView: React.FC<Editorial2DViewProps> = ({
                     0.12 * heroChoreo.presence
                   ).toFixed(3)})`,
                 }}
-                className="lg:col-span-7 relative flex flex-col flex-1 lg:flex-none min-h-[196px] max-h-[37dvh] sm:max-h-[42dvh] lg:max-h-none lg:min-h-0"
+                className="lg:col-span-7 relative flex flex-col shrink-0 h-[clamp(112px,20dvh,168px)] sm:h-auto sm:flex-1 sm:max-h-[42dvh] lg:flex-none lg:max-h-none lg:min-h-0"
               >
                 {/* Soft Sculpted Contact Shadow Beneath the Floating 3D Miniature */}
                 <div
@@ -1058,23 +1058,26 @@ export const Editorial2DView: React.FC<Editorial2DViewProps> = ({
               </div>
             </div>
 
-            {/* FULL-WIDTH BOTTOM SHOWCASE STRIP: Horizontal Swipe Carousel on Mobile, 4-Col Grid on Tablet/Desktop */}
+            {/* FULL-WIDTH BOTTOM SHOWCASE STRIP: Adaptive 2x2 Visual Grid on Mobile, 4-Col Bar on Tablet/Desktop */}
             <div
+              data-testid="hero-selected-works-strip"
               style={{
                 transform: `translate3d(0, ${(heroChoreo.delta * 52).toFixed(1)}px, 0)`,
               }}
-              className={`shrink-0 pt-2 sm:pt-3.5 border-t flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-4 ${
+              className={`flex-1 min-h-0 sm:flex-none sm:shrink-0 pt-2 sm:pt-3.5 border-t flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 sm:gap-4 ${
                 isNightMode ? 'border-white/[0.10]' : 'border-[#142024]/[0.11]'
               }`}
             >
-              {/* Mobile-Only Micro Header Above Horizontal Selected Works Strip */}
-              <div className="flex sm:hidden items-center justify-between gap-2">
+              {/* Mobile-Only Header Above 2x2 Visual Showcase Grid */}
+              <div className="flex sm:hidden items-center justify-between gap-2 shrink-0">
                 <span
-                  className={`font-mono text-[10px] font-medium tracking-wide ${
+                  className={`font-mono text-[10px] font-semibold uppercase tracking-[0.06em] ${
                     isNightMode ? 'text-[#8FA8BF]' : 'text-[#6A6257]'
                   }`}
                 >
-                  Selected Works · Swipe
+                  {workspacePersona === 'visuals'
+                    ? 'Featured Visuals'
+                    : 'Featured Works'}
                 </span>
                 <button
                   type="button"
@@ -1084,7 +1087,7 @@ export const Editorial2DView: React.FC<Editorial2DViewProps> = ({
                     );
                     scrollToSectionIndex(1);
                   }}
-                  className={`inline-flex items-center gap-1 min-h-[44px] px-2 -mr-2 rounded-md font-sans text-[11px] font-semibold cursor-pointer whitespace-nowrap focus:outline-none focus-visible:ring-2 ${
+                  className={`inline-flex items-center gap-1 min-h-[44px] -my-2.5 px-2 -mr-2 rounded-md font-sans text-[11px] font-semibold cursor-pointer whitespace-nowrap focus:outline-none focus-visible:ring-2 ${
                     isNightMode
                       ? 'text-[#42C2C9] focus-visible:ring-[#42C2C9]'
                       : 'text-[#0C636A] focus-visible:ring-[#095C63]'
@@ -1099,14 +1102,12 @@ export const Editorial2DView: React.FC<Editorial2DViewProps> = ({
                 </button>
               </div>
 
-              <div
-                data-horizontal-scroll="true"
-                className="flex-1 min-w-0 flex overflow-x-auto no-scrollbar snap-x snap-mandatory gap-2.5 -mr-3.5 pr-3.5 sm:mr-0 sm:pr-0 sm:grid sm:grid-cols-4 sm:gap-3 sm:overflow-visible"
-              >
+              <div className="flex-1 min-h-0 grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3 items-center sm:items-stretch content-center sm:content-normal">
                 {curatedProjects.map((proj, idx) => (
                   <button
                     key={proj.id}
                     type="button"
+                    data-testid={`hero-project-card-${proj.id}`}
                     onClick={() =>
                       onOpenSubpage({
                         url: proj.url,
@@ -1114,13 +1115,13 @@ export const Editorial2DView: React.FC<Editorial2DViewProps> = ({
                         project: proj,
                       })
                     }
-                    className={`group w-[206px] sm:w-auto shrink-0 snap-start min-h-[54px] flex items-center gap-2.5 p-1.5 sm:p-2 rounded-xl border text-left transition-all duration-150 cursor-pointer min-w-0 active:scale-[0.98] focus:outline-none focus-visible:ring-2 ${
+                    className={`group w-full h-auto min-h-[44px] flex flex-col sm:flex-row sm:items-center sm:gap-2.5 sm:p-2 rounded-xl border text-left overflow-hidden transition-all duration-150 cursor-pointer min-w-0 active:scale-[0.98] focus:outline-none focus-visible:ring-2 ${
                       isNightMode
-                        ? 'bg-[#0B1422]/80 hover:bg-[#101D30] border-white/[0.09] hover:border-[#42C2C9]/45 focus-visible:ring-[#42C2C9]'
-                        : 'bg-[#FAF8F4]/85 hover:bg-white border-[#142024]/[0.08] hover:border-[#0C636A]/40 focus-visible:ring-[#095C63]'
+                        ? 'bg-[#0B1422]/86 hover:bg-[#101D30] border-white/[0.11] hover:border-[#42C2C9]/45 focus-visible:ring-[#42C2C9]'
+                        : 'bg-[#FAF8F4]/92 hover:bg-white border-[#142024]/[0.10] hover:border-[#0C636A]/45 shadow-[0_2px_10px_rgba(20,32,36,0.04)] focus-visible:ring-[#095C63]'
                     }`}
                   >
-                    <div className="relative w-[46px] h-[36px] sm:w-[54px] sm:h-[42px] rounded-lg overflow-hidden bg-[#06090C] shrink-0 flex items-center justify-center">
+                    <div className="relative w-full h-[clamp(76px,13.8dvh,124px)] sm:w-[54px] sm:h-[42px] sm:rounded-lg overflow-hidden bg-[#06090C] shrink-0 flex items-center justify-center">
                       <img
                         src={proj.thumbnail}
                         alt={proj.title}
@@ -1128,9 +1129,15 @@ export const Editorial2DView: React.FC<Editorial2DViewProps> = ({
                         className="w-full h-full object-contain object-center transition-transform duration-200 group-hover:scale-105"
                       />
                     </div>
-                    <div className="min-w-0 flex-1">
+                    <div
+                      className={`w-full sm:w-auto sm:flex-1 min-w-0 shrink-0 px-2 py-1.5 sm:p-0 border-t sm:border-t-0 flex items-center justify-between gap-1.5 sm:block ${
+                        isNightMode
+                          ? 'border-white/[0.08]'
+                          : 'border-[#142024]/[0.07]'
+                      }`}
+                    >
                       <div
-                        className={`font-sans text-[12px] font-bold leading-tight truncate transition-colors duration-150 ${
+                        className={`font-sans text-[11px] sm:text-[12px] font-bold leading-tight truncate transition-colors duration-150 ${
                           isNightMode
                             ? 'text-[#EDF4FA] group-hover:text-[#5EEAD4]'
                             : 'text-[#142024] group-hover:text-[#0C636A]'
@@ -1139,12 +1146,15 @@ export const Editorial2DView: React.FC<Editorial2DViewProps> = ({
                         {proj.title}
                       </div>
                       <div
-                        className={`mt-0.5 flex items-center gap-1.5 font-mono text-[10px] tabular-nums truncate ${
+                        className={`sm:mt-0.5 flex items-center gap-1 font-mono text-[9.5px] sm:text-[10px] tabular-nums shrink-0 sm:truncate ${
                           isNightMode ? 'text-[#89A0B6]' : 'text-[#6A6257]'
                         }`}
                       >
-                        <span>0{idx + 1}</span>
-                        <span aria-hidden="true" className="opacity-45">
+                        <span className="hidden sm:inline">0{idx + 1}</span>
+                        <span
+                          aria-hidden="true"
+                          className="hidden sm:inline opacity-45"
+                        >
                           ·
                         </span>
                         <span>{proj.year}</span>
@@ -1194,7 +1204,7 @@ export const Editorial2DView: React.FC<Editorial2DViewProps> = ({
               ? 'linear-gradient(180deg, rgba(7,22,32,0.97) 0%, rgba(5,13,22,0.99) 50%, rgba(7,20,30,0.97) 100%)'
               : 'linear-gradient(180deg, rgba(13,92,99,0.96) 0%, rgba(9,72,78,0.98) 50%, rgba(11,82,89,0.96) 100%)',
           }}
-          className={`absolute inset-0 w-full h-full flex items-center justify-center pt-[68px] sm:pt-[76px] pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:pb-6 pl-10 pr-3.5 sm:px-8 md:pl-20 lg:pl-24 md:pr-12 ${
+          className={`absolute inset-0 w-full h-full flex items-center justify-center pt-[60px] sm:pt-[76px] pb-[max(0.625rem,env(safe-area-inset-bottom))] sm:pb-6 pl-7 pr-2.5 sm:px-8 md:pl-20 lg:pl-24 md:pr-12 ${
             isActive && monitorChoreo.isPrimary
               ? 'z-20 pointer-events-auto'
               : 'z-10 pointer-events-none'
@@ -1207,23 +1217,26 @@ export const Editorial2DView: React.FC<Editorial2DViewProps> = ({
                 0.14 * monitorChoreo.presence
               ).toFixed(3)})`,
             }}
-            className="w-full max-w-[1320px] h-full max-h-[calc(100dvh-84px)] sm:h-[82dvh] sm:max-h-[820px] mx-auto flex flex-col"
+            className="w-full max-w-[1320px] h-full max-h-[calc(100dvh-74px)] sm:h-[82dvh] sm:max-h-[820px] mx-auto flex flex-col"
           >
             {/* Stylized Widescreen Studio Monitor Outer Bezel */}
-            <div className="relative flex-1 min-h-0 flex flex-col rounded-[20px] sm:rounded-[30px] bg-[#161D22] p-2 sm:p-3.5 lg:p-4 border-[3px] sm:border-[6px] border-[#222C33] shadow-[0_28px_80px_rgba(0,0,0,0.52),inset_0_1px_0_rgba(255,255,255,0.12)]">
+            <div className="relative flex-1 min-h-0 flex flex-col rounded-[18px] sm:rounded-[30px] bg-[#161D22] p-1.5 sm:p-3.5 lg:p-4 border-2 sm:border-[6px] border-[#222C33] shadow-[0_28px_80px_rgba(0,0,0,0.52),inset_0_1px_0_rgba(255,255,255,0.12)]">
               {/* Inner Monitor Screen Panel */}
-              <div className="relative flex-1 min-h-0 rounded-[14px] sm:rounded-[20px] bg-[#0B1013] text-[#F4EFE8] overflow-hidden border border-white/[0.08] flex flex-col justify-between">
+              <div className="relative flex-1 min-h-0 rounded-[13px] sm:rounded-[20px] bg-[#0B1013] text-[#F4EFE8] overflow-hidden border border-white/[0.08] flex flex-col justify-between">
                 {/* Monitor Header Bar */}
-                <div className="relative z-10 w-full px-3 sm:px-6 py-2 sm:py-3.5 flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.08] bg-[#11181C]/95 shrink-0">
-                  <div className="flex items-center gap-2">
-                    <h2 className="font-sans text-[11px] sm:text-sm font-extrabold uppercase tracking-[0.06em] text-[#F4EFE8]">
+                <div className="relative z-10 w-full px-2.5 sm:px-6 py-2 sm:py-3.5 flex flex-col sm:flex-row sm:flex-wrap sm:items-center justify-between gap-1.5 sm:gap-2 border-b border-white/[0.08] bg-[#11181C]/95 shrink-0">
+                  <div className="flex items-center justify-between gap-2">
+                    <h2 className="font-sans text-[11px] sm:text-sm font-extrabold uppercase tracking-[0.06em] text-[#F4EFE8] truncate">
                       {workspacePersona === 'visuals'
                         ? 'VISUAL DESIGN & BEHANCE PORTFOLIO'
                         : 'GAME DESIGN & VISUAL PORTFOLIO'}
                     </h2>
                   </div>
 
-                  <div className="flex flex-wrap items-center gap-1.5 sm:gap-2.5">
+                  <div
+                    data-horizontal-scroll="true"
+                    className="flex items-center gap-1.5 sm:gap-2.5 overflow-x-auto no-scrollbar sm:overflow-visible"
+                  >
                     <div
                       role="group"
                       aria-label="Filter projects"
@@ -1279,7 +1292,7 @@ export const Editorial2DView: React.FC<Editorial2DViewProps> = ({
                               title: 'Visuals & Behance Archive',
                             })
                       }
-                      className="inline-flex items-center gap-1.5 min-h-[44px] sm:min-h-0 px-3 py-1.5 rounded-lg bg-white/[0.06] hover:bg-[#0C636A] border border-white/[0.12] hover:border-[#40E8F5]/40 font-mono text-[10px] sm:text-[11px] uppercase tracking-wider text-[#E6F4F6] transition-all cursor-pointer whitespace-nowrap shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#40E8F5]"
+                      className="hidden sm:inline-flex items-center gap-1.5 min-h-[44px] sm:min-h-0 px-3 py-1.5 rounded-lg bg-white/[0.06] hover:bg-[#0C636A] border border-white/[0.12] hover:border-[#40E8F5]/40 font-mono text-[10px] sm:text-[11px] uppercase tracking-wider text-[#E6F4F6] transition-all cursor-pointer whitespace-nowrap shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#40E8F5]"
                     >
                       <span>Visual Archive</span>
                       <ArrowUpRight className="w-3.5 h-3.5 text-[#40E8F5]" />
@@ -1516,14 +1529,14 @@ export const Editorial2DView: React.FC<Editorial2DViewProps> = ({
                 opacity: choreo.presence,
                 visibility: isActive && choreo.isVisible ? 'visible' : 'hidden',
               }}
-              className={`absolute inset-0 w-full h-full flex items-center pt-[60px] sm:pt-18 lg:pt-16 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:pb-6 pl-10 pr-3.5 sm:px-8 md:pl-20 lg:pl-24 md:pr-12 ${
+              className={`absolute inset-0 w-full h-full flex items-center pt-[56px] sm:pt-18 lg:pt-16 pb-[max(0.625rem,env(safe-area-inset-bottom))] sm:pb-6 pl-7 pr-3 sm:px-8 md:pl-20 lg:pl-24 md:pr-12 ${
                 isActive && choreo.isPrimary
                   ? 'z-20 pointer-events-auto'
                   : 'z-10 pointer-events-none'
               }`}
             >
-              <div className="max-w-[1320px] mx-auto w-full h-full lg:h-auto flex flex-col justify-between lg:grid lg:grid-cols-12 gap-2.5 sm:gap-6 lg:gap-12 items-center">
-                {/* Top on Mobile (30dvh) / 50% Left-or-Right on Desktop: Interactive 3D Station Vignette */}
+              <div className="max-w-[1320px] mx-auto w-full h-full lg:h-auto flex flex-col justify-center sm:justify-between lg:grid lg:grid-cols-12 gap-2 sm:gap-6 lg:gap-12 items-center">
+                {/* Top on Mobile (24dvh) / 50% Left-or-Right on Desktop: Interactive 3D Station Vignette */}
                 <div
                   className={`w-full lg:col-span-6 shrink-0 ${
                     spec.objectOnRight ? 'lg:order-2' : 'lg:order-1'
@@ -1540,7 +1553,7 @@ export const Editorial2DView: React.FC<Editorial2DViewProps> = ({
                     style={{
                       transform: `translate3d(${stageShiftX.toFixed(1)}px, ${stageShiftY.toFixed(1)}px, 0) scale(${stageScale.toFixed(3)})`,
                     }}
-                    className="relative w-full h-[29dvh] sm:h-[40dvh] lg:h-[520px] rounded-2xl cursor-grab active:cursor-grabbing select-none touch-pan-y"
+                    className="relative w-full h-[24dvh] sm:h-[40dvh] lg:h-[520px] rounded-2xl cursor-grab active:cursor-grabbing select-none touch-pan-y"
                   />
                 </div>
 
@@ -1550,12 +1563,12 @@ export const Editorial2DView: React.FC<Editorial2DViewProps> = ({
                   style={{
                     transform: `translate3d(${cardShiftX.toFixed(1)}px, ${cardShiftY.toFixed(1)}px, 0) scale(${cardScale.toFixed(3)})`,
                   }}
-                  className={`w-full lg:col-span-6 max-h-[56dvh] sm:max-h-none overflow-y-auto editorial-scroll my-auto lg:my-0 ${
+                  className={`w-full lg:col-span-6 max-h-[62dvh] sm:max-h-none overflow-y-auto editorial-scroll sm:my-auto lg:my-0 ${
                     spec.objectOnRight ? 'lg:order-1' : 'lg:order-2'
                   }`}
                 >
                   <div
-                    className={`rounded-2xl backdrop-blur-md p-4 sm:p-7 lg:p-10 transition-colors duration-300 ${
+                    className={`rounded-2xl backdrop-blur-md p-3.5 sm:p-7 lg:p-10 transition-colors duration-300 ${
                       isNightMode
                         ? 'bg-[#0B1320]/88 border border-white/15 ring-1 ring-[#42C2C9]/20 shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_20px_50px_rgba(0,0,0,0.55)]'
                         : 'bg-[#FAF8F4]/94 border border-white/95 ring-1 ring-[#1C1B18]/[0.07] shadow-[inset_0_1px_0_rgba(255,255,255,0.98),0_16px_40px_rgba(28,25,22,0.08)]'
@@ -1728,7 +1741,7 @@ export const Editorial2DView: React.FC<Editorial2DViewProps> = ({
             opacity: contactChoreo.presence,
             visibility: isActive && contactChoreo.isVisible ? 'visible' : 'hidden',
           }}
-          className={`absolute inset-0 w-full h-full flex items-center pt-[60px] sm:pt-18 lg:pt-16 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:pb-6 pl-9 pr-3.5 sm:px-8 md:pl-20 lg:pl-24 md:pr-12 ${
+          className={`absolute inset-0 w-full h-full flex items-center pt-[56px] sm:pt-18 lg:pt-16 pb-[max(0.625rem,env(safe-area-inset-bottom))] sm:pb-6 pl-7 pr-3 sm:px-8 md:pl-20 lg:pl-24 md:pr-12 ${
             isActive && contactChoreo.isPrimary
               ? 'z-20 pointer-events-auto'
               : 'z-10 pointer-events-none'
@@ -1737,8 +1750,8 @@ export const Editorial2DView: React.FC<Editorial2DViewProps> = ({
           <div className="sr-only" role="status" aria-live="polite">
             {copiedField ? `Copied ${copiedField} to clipboard` : ''}
           </div>
-          <div className="max-w-[1320px] mx-auto w-full h-full lg:h-auto flex flex-col justify-between lg:grid lg:grid-cols-12 gap-2 sm:gap-6 lg:gap-12 items-center">
-            {/* Top on Mobile (27dvh) / Left 50% on Desktop: Interactive 3D Contact Card Vignette */}
+          <div className="max-w-[1320px] mx-auto w-full h-full lg:h-auto flex flex-col justify-center sm:justify-between lg:grid lg:grid-cols-12 gap-2 sm:gap-6 lg:gap-12 items-center">
+            {/* Top on Mobile (23dvh) / Left 50% on Desktop: Interactive 3D Contact Card Vignette */}
             <div className="w-full lg:col-span-6 shrink-0">
               <div
                 ref={bindStageRef('contact')}
@@ -1756,7 +1769,7 @@ export const Editorial2DView: React.FC<Editorial2DViewProps> = ({
                     0.26 * contactChoreo.presence
                   ).toFixed(3)})`,
                 }}
-                className="relative w-full h-[27dvh] sm:h-[38dvh] lg:h-[520px] rounded-2xl cursor-grab active:cursor-grabbing select-none touch-pan-y"
+                className="relative w-full h-[23dvh] sm:h-[38dvh] lg:h-[520px] rounded-2xl cursor-grab active:cursor-grabbing select-none touch-pan-y"
               />
             </div>
 
@@ -1771,10 +1784,10 @@ export const Editorial2DView: React.FC<Editorial2DViewProps> = ({
                   0.12 * contactChoreo.presence
                 ).toFixed(3)})`,
               }}
-              className="w-full lg:col-span-6 max-h-[58dvh] sm:max-h-[54vh] lg:max-h-none overflow-y-auto editorial-scroll my-auto lg:my-0"
+              className="w-full lg:col-span-6 max-h-[62dvh] sm:max-h-[54vh] lg:max-h-none overflow-y-auto editorial-scroll sm:my-auto lg:my-0"
             >
               <div
-                className={`rounded-2xl p-4 sm:p-7 lg:p-9 transition-colors duration-300 ${
+                className={`rounded-2xl p-3.5 sm:p-7 lg:p-9 transition-colors duration-300 ${
                   isNightMode
                     ? 'bg-[#091822]/92 border border-[#42C2C9]/40 ring-1 ring-[#42C2C9]/20 shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_20px_52px_rgba(0,0,0,0.58)]'
                     : 'bg-white/95 border-2 border-[#2EC4B6]/65 ring-1 ring-[#0D9494]/20 shadow-[inset_0_1px_0_rgba(255,255,255,1),0_18px_48px_rgba(13,148,148,0.14)]'

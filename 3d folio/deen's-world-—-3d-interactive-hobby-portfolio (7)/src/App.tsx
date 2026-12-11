@@ -180,9 +180,11 @@ function computeVignetteCameraPose(
 
     const aspectFit = safeAspect < 1.18 ? 1.18 / safeAspect : 1.0;
     const viewportFit = isSmallMobile
-      ? 0.96
+      ? safeAspect > 1.5
+        ? 1.05
+        : 0.96
       : isMobileViewport
-        ? 0.94
+        ? 0.96
         : isTabletViewport
           ? 0.98
           : 0.95;
@@ -3632,7 +3634,7 @@ export default function App() {
                 ? 'radial-gradient(circle at 38% 50%, #FBF9F5 0%, #F5F1E9 62%, #ECE5DA 100%)'
                 : 'radial-gradient(circle at 46% 44%, #EBE1D4 0%, #DFD3C3 56%, #D1C2B0 100%)',
       }}
-      className={`fixed inset-0 w-screen h-screen overflow-hidden select-none transition-colors duration-700 ${
+      className={`fixed inset-0 w-screen h-dvh overflow-hidden select-none transition-colors duration-700 ${
         isNightMode
           ? isContactView
             ? 'bg-[#06141F] text-[#F1F5F9]'
@@ -3717,7 +3719,7 @@ export default function App() {
       {webglAvailable ? (
         <div
           ref={canvasMountRef}
-          className={`fixed inset-0 z-0 w-screen h-screen overflow-hidden transition-opacity duration-400 ${
+          className={`fixed inset-0 z-0 w-screen h-dvh overflow-hidden transition-opacity duration-400 ${
             is2DMode || !isWorkspaceHome ? 'pointer-events-none' : 'pointer-events-auto'
           } ${isModeTransitioning ? 'opacity-70' : 'opacity-100'}`}
         />

@@ -135,7 +135,7 @@ export const EdgeToEdgeMonitorScreen: React.FC<
           : 'cubic-bezier(0.16, 1, 0.3, 1)',
         transitionDelay: isDocked ? '940ms' : '0ms',
       }}
-      className={`fixed inset-0 z-10 w-screen h-screen bg-[#0E1417] text-[#F4EFE8] flex flex-col justify-between overflow-hidden origin-center will-change-transform ${
+      className={`fixed inset-0 z-10 w-screen h-dvh bg-[#0E1417] text-[#F4EFE8] flex flex-col justify-between overflow-hidden origin-center will-change-transform ${
         isDocked ? 'pointer-events-auto' : 'pointer-events-none'
       }`}
     >

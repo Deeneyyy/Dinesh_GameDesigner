@@ -58,9 +58,9 @@ export const ProgressRail: React.FC<ProgressRailProps> = ({
   return (
     <nav
       aria-label="Workspace station navigation"
-      className={`flex fixed left-1.5 sm:left-3.5 lg:left-6 ${
-        isDenseRail ? 'top-1/2 gap-0.5 sm:gap-1.5 md:gap-2' : 'top-[29%] md:top-1/2 gap-1 md:gap-2.5'
-      } -translate-y-1/2 z-30 pointer-events-auto flex-col items-center py-1.5 md:py-3 select-none`}
+      className={`flex fixed left-1 sm:left-3.5 lg:left-6 ${
+        isDenseRail ? 'top-1/2 gap-0 sm:gap-1.5 md:gap-2' : 'top-[29%] md:top-1/2 gap-0.5 md:gap-2.5'
+      } -translate-y-1/2 z-30 pointer-events-auto flex-col items-center py-1 md:py-3 select-none`}
     >
       {/* Architectural vertical hairline spine & smooth scroll-progress fill */}
       <span
@@ -118,8 +118,8 @@ export const ProgressRail: React.FC<ProgressRailProps> = ({
                 }`}
               >
                 <span
-                  className={`block type-nav uppercase tracking-[0.11em] leading-none [writing-mode:vertical-rl] rotate-180 whitespace-nowrap ${
-                    isDenseRail ? 'text-[9px] md:text-[11px]' : ''
+                  className={`block type-nav uppercase tracking-[0.09em] md:tracking-[0.11em] leading-none [writing-mode:vertical-rl] rotate-180 whitespace-nowrap ${
+                    isDenseRail ? 'text-[8px] sm:text-[9px] md:text-[11px]' : ''
                   }`}
                 >
                   {label}
@@ -129,12 +129,12 @@ export const ProgressRail: React.FC<ProgressRailProps> = ({
               <span
                 className={`flex items-center justify-center ${
                   isDenseRail
-                    ? 'w-7 sm:w-6 h-6 md:h-4'
-                    : 'w-7 h-7 md:h-5'
+                    ? 'w-5 sm:w-6 h-5 md:h-4'
+                    : 'w-6 sm:w-7 h-6 md:h-5'
                 } animate-rail-collapse`}
               >
                 <span
-                  className={`block rounded-full w-2 h-2 group-hover:w-2.5 group-hover:h-2.5 transition-[width,height,background-color] duration-200 ${
+                  className={`block rounded-full w-1.5 h-1.5 sm:w-2 sm:h-2 group-hover:w-2.5 group-hover:h-2.5 transition-[width,height,background-color] duration-200 ${
                     isNightMode
                       ? isPassed
                         ? 'bg-[#42C2C9] ring-2 ring-[#0C1524]/80 group-hover:bg-[#5EEAD4]'
