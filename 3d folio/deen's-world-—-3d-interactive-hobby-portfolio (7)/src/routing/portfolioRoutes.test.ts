@@ -574,4 +574,54 @@ test('GA4 analytics G-MFHRKKN7ZZ is wired cleanly and distinguishes mobile vs de
   } finally {
     (globalThis as { window?: unknown }).window = prevWindow;
   }
+
+  // Verify traffic attribution resolves UTM tags, short links (?src=resume / ?src=mail), and referrers
+  assert.deepEqual(
+    analyticsMod.resolveTrafficAttribution({
+      search: '?src=resume',
+      referrer: '',
+      pathname: '/visuals',
+      currentHostname: 'deendesigns.in',
+    }),
+    {
+      traffic_source: 'resume',
+      traffic_medium: 'cv_pdf',
+      referrer_host: '(none)',
+      landing_path: '/visuals',
+    },
+  );
+  assert.deepEqual(
+    analyticsMod.resolveTrafficAttribution({
+      search: '',
+      referrer: 'https://www.linkedin.com/feed/',
+      pathname: '/',
+      currentHostname: 'deendesigns.in',
+    }),
+    {
+      traffic_source: 'linkedin',
+      traffic_medium: 'social',
+      referrer_host: 'www.linkedin.com',
+      landing_path: '/',
+    },
+  );
+  assert.deepEqual(
+    analyticsMod.resolveTrafficAttribution({
+      search: '?utm_source=email&utm_medium=outreach&utm_campaign=studio_apply',
+      referrer: '',
+      pathname: '/visuals',
+      currentHostname: 'deendesigns.in',
+    }),
+    {
+      traffic_source: 'email',
+      traffic_medium: 'outreach',
+      traffic_campaign: 'studio_apply',
+      referrer_host: '(none)',
+      landing_path: '/visuals',
+    },
+  );
+  assert.deepEqual(parseHashToLocationState('', '/visuals?src=resume'), {
+    route: { page: 'home' },
+    studioMode: '3d',
+    persona: 'visuals',
+  });
 });

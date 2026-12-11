@@ -11,6 +11,14 @@ export type AnalyticsViewportBucket =
   | 'md_768_1279'
   | 'lg_1280_plus';
 
+export type TrafficAttribution = {
+  traffic_source: string;
+  traffic_medium: string;
+  traffic_campaign?: string;
+  referrer_host: string;
+  landing_path: string;
+};
+
 export type AnalyticsContext = {
   device_class: AnalyticsDeviceClass;
   viewport_bucket: AnalyticsViewportBucket;
@@ -18,7 +26,159 @@ export type AnalyticsContext = {
   view_mode: WorkspaceViewMode;
   workspace_persona: WorkspacePersona;
   color_scheme: 'day' | 'night';
+  traffic_source?: string;
+  traffic_medium?: string;
+  traffic_campaign?: string;
+  referrer_host?: string;
 };
+
+const ATTRIBUTION_STORAGE_KEY = '__deen_ga_attribution';
+
+const REFERRER_SOURCE_RULES: Array<{
+  pattern: RegExp;
+  source: string;
+  medium: string;
+}> = [
+  { pattern: /(^|\.)(linkedin\.com|lnkd\.in)$/i, source: 'linkedin', medium: 'social' },
+  { pattern: /(^|\.)behance\.net$/i, source: 'behance', medium: 'portfolio' },
+  { pattern: /(^|\.)artstation\.com$/i, source: 'artstation', medium: 'portfolio' },
+  { pattern: /(^|\.)itch\.io$/i, source: 'itch_io', medium: 'portfolio' },
+  { pattern: /(^|\.)(github\.com|github\.io)$/i, source: 'github', medium: 'social' },
+  { pattern: /(^|\.)(instagram\.com)$/i, source: 'instagram', medium: 'social' },
+  { pattern: /(^|\.)(youtube\.com|youtu\.be)$/i, source: 'youtube', medium: 'video' },
+  {
+    pattern: /(^|\.)(mail\.google\.com|outlook\.live\.com|outlook\.office\.com|mail\.yahoo\.com)$/i,
+    source: 'email_webmail',
+    medium: 'email',
+  },
+  {
+    pattern: /(^|\.)(google\.|bing\.com|duckduckgo\.com|search\.yahoo\.com|ecosia\.org)$/i,
+    source: 'organic_search',
+    medium: 'organic',
+  },
+];
+
+const SHORT_SRC_ALIASES: Record<string, { source: string; medium: string }> = {
+  resume: { source: 'resume', medium: 'cv_pdf' },
+  cv: { source: 'resume', medium: 'cv_pdf' },
+  linkedin: { source: 'linkedin', medium: 'social' },
+  li: { source: 'linkedin', medium: 'social' },
+  mail: { source: 'email', medium: 'email' },
+  email: { source: 'email', medium: 'email' },
+  sig: { source: 'email_signature', medium: 'email' },
+  behance: { source: 'behance', medium: 'portfolio' },
+  github: { source: 'github', medium: 'social' },
+  qr: { source: 'qr_card', medium: 'offline' },
+};
+
+export function resolveTrafficAttribution(options?: {
+  search?: string;
+  referrer?: string;
+  pathname?: string;
+  currentHostname?: string;
+}): TrafficAttribution {
+  const search =
+    options?.search ?? (typeof window !== 'undefined' ? window.location.search : '');
+  const referrer =
+    options?.referrer ?? (typeof document !== 'undefined' ? document.referrer : '');
+  const pathname =
+    options?.pathname ?? (typeof window !== 'undefined' ? window.location.pathname : '/');
+  const currentHostname =
+    options?.currentHostname ??
+    (typeof window !== 'undefined' ? window.location.hostname : '');
+
+  const params = new URLSearchParams(search);
+  const utmSource = params.get('utm_source')?.trim().toLowerCase();
+  const utmMedium = params.get('utm_medium')?.trim().toLowerCase();
+  const utmCampaign = params.get('utm_campaign')?.trim().toLowerCase();
+  const shortTag = (
+    params.get('src') ||
+    params.get('ref') ||
+    params.get('from') ||
+    ''
+  )
+    .trim()
+    .toLowerCase();
+
+  let referrerHost = '(none)';
+  if (referrer) {
+    try {
+      const refUrl = new URL(referrer);
+      if (refUrl.hostname && refUrl.hostname !== currentHostname) {
+        referrerHost = refUrl.hostname.toLowerCase();
+      }
+    } catch {
+      // Ignore malformed referrer header
+    }
+  }
+
+  // 1. Explicit UTM tags take highest priority
+  if (utmSource) {
+    return {
+      traffic_source: utmSource,
+      traffic_medium: utmMedium || 'tagged_link',
+      ...(utmCampaign ? { traffic_campaign: utmCampaign } : {}),
+      referrer_host: referrerHost,
+      landing_path: pathname || '/',
+    };
+  }
+
+  // 2. Clean short tag (?src=resume, ?src=linkedin, ?src=mail, ?src=qr)
+  if (shortTag) {
+    const mapped = SHORT_SRC_ALIASES[shortTag];
+    return {
+      traffic_source: mapped?.source ?? shortTag,
+      traffic_medium: mapped?.medium ?? (utmMedium || 'tagged_link'),
+      ...(utmCampaign ? { traffic_campaign: utmCampaign } : {}),
+      referrer_host: referrerHost,
+      landing_path: pathname || '/',
+    };
+  }
+
+  // 3. Known external referrer domain (LinkedIn, Behance, Webmail, Search, etc.)
+  if (referrerHost !== '(none)') {
+    const matched = REFERRER_SOURCE_RULES.find((r) => r.pattern.test(referrerHost));
+    return {
+      traffic_source: matched?.source ?? referrerHost,
+      traffic_medium: matched?.medium ?? 'referral',
+      referrer_host: referrerHost,
+      landing_path: pathname || '/',
+    };
+  }
+
+  return {
+    traffic_source: 'direct',
+    traffic_medium: 'none',
+    referrer_host: referrerHost,
+    landing_path: pathname || '/',
+  };
+}
+
+let cachedAttribution: TrafficAttribution | null = null;
+
+export function getOrCaptureSessionAttribution(): TrafficAttribution {
+  if (cachedAttribution) return cachedAttribution;
+
+  const fresh = resolveTrafficAttribution();
+  if (typeof window !== 'undefined' && typeof window.sessionStorage !== 'undefined') {
+    try {
+      // Only overwrite stored attribution if the current load carries an explicit tag or referrer
+      const storedRaw = window.sessionStorage.getItem(ATTRIBUTION_STORAGE_KEY);
+      if (storedRaw && fresh.traffic_source === 'direct') {
+        const parsed = JSON.parse(storedRaw) as TrafficAttribution;
+        if (parsed && typeof parsed.traffic_source === 'string') {
+          cachedAttribution = parsed;
+          return parsed;
+        }
+      }
+      window.sessionStorage.setItem(ATTRIBUTION_STORAGE_KEY, JSON.stringify(fresh));
+    } catch {
+      // Ignore sessionStorage restrictions
+    }
+  }
+  cachedAttribution = fresh;
+  return fresh;
+}
 
 declare global {
   interface Window {
@@ -61,6 +221,7 @@ export function resolveAnalyticsContext(options: {
     typeof window !== 'undefined' &&
     typeof window.matchMedia === 'function' &&
     window.matchMedia('(pointer: coarse)').matches;
+  const attribution = getOrCaptureSessionAttribution();
 
   return {
     device_class,
@@ -69,6 +230,12 @@ export function resolveAnalyticsContext(options: {
     view_mode: options.viewMode,
     workspace_persona: options.workspacePersona,
     color_scheme: options.isNightMode ? 'night' : 'day',
+    traffic_source: attribution.traffic_source,
+    traffic_medium: attribution.traffic_medium,
+    ...(attribution.traffic_campaign
+      ? { traffic_campaign: attribution.traffic_campaign }
+      : {}),
+    referrer_host: attribution.referrer_host,
   };
 }
 
@@ -120,6 +287,7 @@ export function initPortfolioAnalytics(
   if (!hasInitialized) {
     hasInitialized = true;
     const isLocal = isLocalAnalyticsHost();
+    const attribution = getOrCaptureSessionAttribution();
     sendGtag('config', GA_MEASUREMENT_ID, {
       send_page_view: false,
       ...(isLocal ? { debug_mode: true, traffic_type: 'internal' } : {}),
@@ -130,6 +298,7 @@ export function initPortfolioAnalytics(
       {
         webgl_supported: webglSupported,
         initial_mode: initialCtx.view_mode,
+        landing_path: attribution.landing_path,
         screen_width:
           typeof window !== 'undefined' ? window.innerWidth : undefined,
         screen_height:
