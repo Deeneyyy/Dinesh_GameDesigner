@@ -130,10 +130,13 @@ export function createStudioSSAOPipeline(
   try {
     const safeW = Math.max(1, Math.floor(width));
     const safeH = Math.max(1, Math.floor(height));
-    const safeDpr = Math.max(1, Math.min(pixelRatio, 2));
+    // Cap composer & GTAO G-buffer DPR at 1.5x to prevent 4x fill-rate stutters on HiDPI displays
+    const safeDpr = Math.max(1, Math.min(pixelRatio, 1.5));
 
     const maxSamples = renderer.capabilities.isWebGL2
-      ? Math.min(4, renderer.capabilities.maxSamples || 4)
+      ? safeDpr > 1.2
+        ? Math.min(2, renderer.capabilities.maxSamples || 2)
+        : Math.min(4, renderer.capabilities.maxSamples || 4)
       : 0;
 
     const renderTarget = new THREE.WebGLRenderTarget(
@@ -224,7 +227,7 @@ export function createStudioSSAOPipeline(
       setSize: (nextW: number, nextH: number, nextDpr: number) => {
         const clampedW = Math.max(1, Math.floor(nextW));
         const clampedH = Math.max(1, Math.floor(nextH));
-        const clampedDpr = Math.max(1, Math.min(nextDpr, 2));
+        const clampedDpr = Math.max(1, Math.min(nextDpr, 1.5));
         composer.setPixelRatio(clampedDpr);
         composer.setSize(clampedW, clampedH);
       },

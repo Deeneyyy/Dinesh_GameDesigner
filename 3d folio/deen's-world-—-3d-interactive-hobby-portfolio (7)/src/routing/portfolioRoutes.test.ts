@@ -65,7 +65,7 @@ test('single source of truth consolidates all 23 deendesigns.in projects with ve
 test('hash routing and legacy URL resolution cover every page, project slug, and studio mode', () => {
   assert.deepEqual(parseHashToLocationState(''), {
     route: { page: 'home' },
-    studioMode: '2d',
+    studioMode: '3d',
     persona: 'default',
   });
   assert.deepEqual(parseHashToLocationState('#/work'), {
@@ -387,14 +387,14 @@ test('bidirectional 3D <-> 2D section sync maps matching station indices accurat
   assert.equal(map2DSectionToCameraSection(4), 0); // printing -> overview
 });
 
-test('desktop defaults to integrated 2D view, SiteHeader locks 3D on mobile, and ScrollHint omits section numbering', () => {
+test('desktop defaults to 3D mode (2D remains accessible on mobile and switchable on desktop), SiteHeader locks 3D on mobile, and ScrollHint omits section numbering', () => {
   const appSrc = fs.readFileSync(
     path.join(process.cwd(), 'src/App.tsx'),
     'utf8',
   );
   assert.ok(
-    appSrc.includes("readStoredDesktopViewMode() ?? '2d'"),
-    'Desktop unset localStorage fallback must default to 2d',
+    appSrc.includes("readStoredDesktopViewMode() ?? '3d'"),
+    'Desktop unset localStorage fallback must default to 3d',
   );
 
   const siteHeaderSrc = fs.readFileSync(

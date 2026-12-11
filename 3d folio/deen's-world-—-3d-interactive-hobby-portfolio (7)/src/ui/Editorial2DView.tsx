@@ -326,6 +326,9 @@ export const Editorial2DView: React.FC<Editorial2DViewProps> = ({
   onActiveSectionChangeRef.current = onActiveSectionChange;
 
   const currentSectionIdxRef = useRef<number>(0);
+  const lastEmittedActiveIdxRef = useRef<number>(-1);
+  const lastStateProgressRef = useRef<number>(-1);
+  const scrollRafIdRef = useRef<number | null>(null);
   const programmaticScrollUntilRef = useRef<number>(0);
   const scrollTweenRef = useRef<gsap.core.Tween | null>(null);
   const lastHandledScrollRequestNonceRef = useRef<number | null>(null);
@@ -364,8 +367,14 @@ export const Editorial2DView: React.FC<Editorial2DViewProps> = ({
       }
     }
 
-    setScrollProgress(clampedProgress);
-    onActiveSectionChangeRef.current(activeIdx);
+    if (Math.abs(clampedProgress - lastStateProgressRef.current) > 0.0005) {
+      lastStateProgressRef.current = clampedProgress;
+      setScrollProgress(clampedProgress);
+    }
+    if (activeIdx !== lastEmittedActiveIdxRef.current) {
+      lastEmittedActiveIdxRef.current = activeIdx;
+      onActiveSectionChangeRef.current(activeIdx);
+    }
   }, [vignetteStagesRef]);
 
   const scrollToSectionIndex = useCallback(
@@ -404,8 +413,12 @@ export const Editorial2DView: React.FC<Editorial2DViewProps> = ({
             stageRuntime.scrollOffset = signedOffset;
           }
         }
+        lastStateProgressRef.current = targetIndex;
         setScrollProgress(targetIndex);
-        onActiveSectionChangeRef.current(targetIndex);
+        if (targetIndex !== lastEmittedActiveIdxRef.current) {
+          lastEmittedActiveIdxRef.current = targetIndex;
+          onActiveSectionChangeRef.current(targetIndex);
+        }
       };
 
       if (immediate) {
@@ -480,7 +493,11 @@ export const Editorial2DView: React.FC<Editorial2DViewProps> = ({
       updateScrollChoreography();
     });
     const handleScroll = () => {
-      updateScrollChoreography();
+      if (scrollRafIdRef.current !== null) return;
+      scrollRafIdRef.current = window.requestAnimationFrame(() => {
+        scrollRafIdRef.current = null;
+        updateScrollChoreography();
+      });
     };
 
     const handleWheelSnap = (e: WheelEvent) => {

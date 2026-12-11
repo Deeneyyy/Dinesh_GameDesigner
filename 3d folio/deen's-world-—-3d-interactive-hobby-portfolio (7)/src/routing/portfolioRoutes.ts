@@ -97,7 +97,7 @@ export function parseHashToLocationState(
   const params = new URLSearchParams(queryStr);
 
   if (!cleanPath || cleanPath === 'home' || cleanPath === 'index.html' || cleanPath === 'home.html') {
-    return { route: { page: 'home' }, studioMode: '2d', persona: 'default' };
+    return { route: { page: 'home' }, studioMode: '3d', persona: 'default' };
   }
 
   // Interactive Visuals Workspace routes (/visuals -> 3D room, /visuals2d -> 2D workspace)
@@ -163,7 +163,7 @@ export function parseHashToLocationState(
     };
   }
 
-  return { route: { page: 'home' }, studioMode: '2d', persona: 'default' };
+  return { route: { page: 'home' }, studioMode: '3d', persona: 'default' };
 }
 
 export const ORDERED_2D_SECTION_IDS: readonly ('overview' | HobbyId)[] = [

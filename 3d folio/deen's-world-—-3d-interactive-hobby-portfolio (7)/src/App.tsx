@@ -106,7 +106,7 @@ import {
 } from './routing/portfolioRoutes';
 import { PortfolioWebsiteShell } from './site/PortfolioWebsiteShell';
 
-const VIEW_MODE_STORAGE_KEY = 'deen_workspace_view_mode';
+const VIEW_MODE_STORAGE_KEY = 'deen_workspace_view_mode_v2';
 
 function readStoredDesktopViewMode(): WorkspaceViewMode | null {
   if (typeof window === 'undefined') return null;
@@ -479,7 +479,7 @@ export default function App() {
 
   // Unified [ 3D | 2D ] workspace state:
   // - Mobile (< 768px) strictly enforces 2D Accessible View without overwriting desktop storage
-  // - Desktop (>= 768px) honours Visuals preset (/visuals -> '3d', /visuals2d -> '2d'), explicit hash, or persisted localStorage choice (defaulting to '2d')
+  // - Desktop (>= 768px) defaults to 3D Spatial Room ('3d') while keeping 2D Accessible View ('2d') switchable anytime
   const [viewMode, setViewModeState] = useState<WorkspaceViewMode>(() => {
     if (typeof window !== 'undefined' && window.innerWidth < 768) {
       return '2d';
@@ -495,7 +495,7 @@ export default function App() {
     if (rawHash === '#/studio' || rawHash === '#/studio/3d' || rawHash === '#/3d') {
       return '3d';
     }
-    return readStoredDesktopViewMode() ?? '2d';
+    return readStoredDesktopViewMode() ?? '3d';
   });
   const [activeRoute, setActiveRoute] = useState<PortfolioRoute>(
     () => initialLocationState.route,
@@ -1047,7 +1047,7 @@ export default function App() {
                 window.location.hash,
                 window.location.pathname + window.location.search,
               ).studioMode
-            : readStoredDesktopViewMode() ?? '2d';
+            : readStoredDesktopViewMode() ?? '3d';
         if (preferredDesktop !== viewModeRef.current) {
           setViewMode(preferredDesktop, {
             skipHistoryPush: true,
@@ -1304,7 +1304,7 @@ export default function App() {
         antialias: !isSoftwareGl,
         alpha: true,
         powerPreference: 'high-performance',
-        preserveDrawingBuffer: true,
+        preserveDrawingBuffer: false,
       });
     } catch {
       setWebglAvailable(false);
@@ -2643,6 +2643,21 @@ export default function App() {
     let isDisposed = false;
     let hasMarkedFirstRender = false;
 
+    const motionQuery =
+      typeof window !== 'undefined' && typeof window.matchMedia === 'function'
+        ? window.matchMedia('(prefers-reduced-motion: reduce)')
+        : null;
+    let cachedPrefersReducedMotion = Boolean(motionQuery?.matches);
+    const onMotionQueryChange = (e: MediaQueryListEvent) => {
+      cachedPrefersReducedMotion = e.matches;
+    };
+    motionQuery?.addEventListener?.('change', onMotionQueryChange);
+
+    // Pre-compile materials & shaders during initialization so the first frame/hover does not hitch
+    if (!isSoftwareGl) {
+      renderer.compile(scene, camera);
+    }
+
     function afterDraw(cb: () => void) {
       const gl = renderer.getContext() as WebGL2RenderingContext;
       if (typeof gl.fenceSync === 'function') {
@@ -2830,7 +2845,10 @@ export default function App() {
           (rackGroup.userData.setNightBlend as ((b: number) => void) | undefined)?.(nb);
         };
 
-        behanceController?.update(dt, true);
+        const overviewStage = vignetteStagesRef.current.get('overview');
+        if ((overviewStage?.entranceBlend ?? 0) > 0.01) {
+          behanceController?.update(dt, true);
+        }
 
         if (
           monitorDisplayRef.current &&
@@ -2873,6 +2891,8 @@ export default function App() {
         renderer.clear();
         renderer.setScissorTest(true);
 
+        let last2DLightingOverview: boolean | null = null;
+
         for (const [stageId, stageRuntime] of vignetteStagesRef.current.entries()) {
           if (!stageRuntime.isDragging && !stageRuntime.isHovered) {
             stageRuntime.targetYaw = THREE.MathUtils.damp(
@@ -2903,12 +2923,8 @@ export default function App() {
 
           if (stageId === 'overview') {
             const isMobileVp = vpW < 768;
-            const prefersReducedMotion =
-              typeof window !== 'undefined' &&
-              typeof window.matchMedia === 'function' &&
-              window.matchMedia('(prefers-reduced-motion: reduce)').matches;
             const shouldTour =
-              !prefersReducedMotion &&
+              !cachedPrefersReducedMotion &&
               !stageRuntime.isTourPaused &&
               !stageRuntime.isDragging &&
               (isMobileVp || !stageRuntime.isHovered) &&
@@ -2965,7 +2981,11 @@ export default function App() {
           renderer.setScissor(scissorLeft, scissorBottom, clipW, clipH);
 
           const aspect = Math.max(0.4, rect.width / Math.max(1, rect.height));
-          apply2DLighting(stageId === 'overview');
+          const isOverviewVignette = stageId === 'overview';
+          if (last2DLightingOverview !== isOverviewVignette) {
+            apply2DLighting(isOverviewVignette);
+            last2DLightingOverview = isOverviewVignette;
+          }
           applyVignetteStagePose(stageId, stageRuntime, aspect, elapsedSec);
 
           renderer.render(scene, vignetteCamera);
@@ -3031,8 +3051,10 @@ export default function App() {
         softwareDisplay.rootGroup.visible =
           !isIsolatedHobby || activeStationId === 'software';
 
-        // Animate the left-wall Behance Showcase reel (smoothly slows down when hovered/inspected)
-        behanceController?.update(dt, roomGroup.visible);
+        // Animate the left-wall Behance Showcase reel (skip when monitor is flush full-screen or wall hidden)
+        const showBehanceReel =
+          roomGroup.visible && (focusedIndex !== 1 || freeActive);
+        behanceController?.update(dt, showBehanceReel);
 
         const lightDampDt = Math.min(dt, 0.1);
         // Smooth Day <-> Night Easter egg transition (active in full 3D room; isolated showcase stays crisp & evenly lit)
@@ -3532,6 +3554,7 @@ export default function App() {
       window.removeEventListener('keyup', handleWasdKeyUp);
       window.removeEventListener('blur', clearFreeNavKeys);
       document.removeEventListener('visibilitychange', clearFreeNavKeys);
+      motionQuery?.removeEventListener?.('change', onMotionQueryChange);
       window.removeEventListener('resize', handleResize);
       window.removeEventListener('pointerup', onPointerUp);
       renderer.domElement.removeEventListener('click', onCanvasClick);
@@ -3573,7 +3596,8 @@ export default function App() {
     (idx: number) => {
       if (
         viewModeRef.current === '2d' &&
-        activeRouteRef.current.page === 'home'
+        activeRouteRef.current.page === 'home' &&
+        activeSectionRef.current !== idx
       ) {
         setActiveSectionSilently(idx);
       }
