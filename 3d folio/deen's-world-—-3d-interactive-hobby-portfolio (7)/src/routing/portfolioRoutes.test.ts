@@ -456,3 +456,36 @@ test('dear_studio_monkeys stays isolated to direct URLs with zero links inside t
     );
   }
 });
+
+test('index.html declares browser favicons and apple-touch-icon backed by public assets', () => {
+  const indexHtml = fs.readFileSync(path.join(process.cwd(), 'index.html'), 'utf8');
+  assert.ok(
+    indexHtml.includes('<link rel="icon"') && indexHtml.includes('/favicon.svg'),
+    'index.html must declare the workspace portrait SVG favicon',
+  );
+  assert.ok(
+    indexHtml.includes('/favicon-32x32.png') && indexHtml.includes('/favicon-180x180.png'),
+    'index.html must declare 32x32 and 180x180 PNG favicons',
+  );
+  assert.ok(
+    indexHtml.includes('<link rel="apple-touch-icon"') &&
+      indexHtml.includes('/apple-touch-icon.png'),
+    'index.html must declare an apple-touch-icon link',
+  );
+  for (const iconAsset of [
+    'public/favicon.svg',
+    'public/favicon-32x32.png',
+    'public/favicon-180x180.png',
+    'public/apple-touch-icon.png',
+  ]) {
+    assert.ok(
+      fs.existsSync(path.join(process.cwd(), iconAsset)),
+      `${iconAsset} must exist on disk`,
+    );
+  }
+  const svgSrc = fs.readFileSync(path.join(process.cwd(), 'public/favicon.svg'), 'utf8');
+  assert.ok(
+    svgSrc.includes('viewBox="0 0 2252 2252"'),
+    'public/favicon.svg must include a viewBox so browsers scale it properly in tabs',
+  );
+});
