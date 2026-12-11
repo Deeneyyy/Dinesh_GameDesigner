@@ -42,6 +42,10 @@ import {
   resolveRouteForStudioTarget,
 } from '../routing/portfolioRoutes';
 import {
+  getLatestAnalyticsContext,
+  trackStudioInteraction,
+} from '../utils/analytics';
+import {
   WHEEL_REVERSE_COOLDOWN_MS,
   WheelSnapGateState,
   createWheelSnapGateState,
@@ -284,6 +288,10 @@ export const Editorial2DView: React.FC<Editorial2DViewProps> = ({
     if (typeof navigator !== 'undefined' && navigator.clipboard) {
       void navigator.clipboard.writeText(value);
     }
+    trackStudioInteraction(
+      { action: 'contact_copy', targetId: key },
+      getLatestAnalyticsContext(),
+    );
     setCopiedField(key);
     window.setTimeout(() => {
       setCopiedField((prev) => (prev === key ? null : prev));
@@ -745,9 +753,17 @@ export const Editorial2DView: React.FC<Editorial2DViewProps> = ({
     }
 
     const drag = dragStateRef.current;
+    const wasMoved = drag.stageId === stageId && drag.moved;
     const wasClick = drag.stageId === stageId && !drag.moved;
     dragStateRef.current.stageId = null;
     dragStateRef.current.hasCaptured = false;
+
+    if (wasMoved) {
+      trackStudioInteraction(
+        { action: 'diorama_drag', targetId: stageId },
+        getLatestAnalyticsContext(),
+      );
+    }
 
     if (wasClick && onVignetteClick) {
       const rect = e.currentTarget.getBoundingClientRect();
@@ -1245,7 +1261,13 @@ export const Editorial2DView: React.FC<Editorial2DViewProps> = ({
                       <button
                         type="button"
                         aria-pressed={filterMode === 'featured'}
-                        onClick={() => setFilterMode('featured')}
+                        onClick={() => {
+                          setFilterMode('featured');
+                          trackStudioInteraction(
+                            { action: 'monitor_filter', targetId: 'featured' },
+                            getLatestAnalyticsContext(),
+                          );
+                        }}
                         className={`min-h-[44px] sm:min-h-0 px-3 py-1.5 sm:py-1 rounded-md font-mono text-[10px] sm:text-[11px] uppercase tracking-wider transition-colors cursor-pointer whitespace-nowrap shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#40E8F5] ${
                           filterMode === 'featured'
                             ? 'bg-[#0C636A] text-white font-semibold'
@@ -1257,7 +1279,13 @@ export const Editorial2DView: React.FC<Editorial2DViewProps> = ({
                       <button
                         type="button"
                         aria-pressed={filterMode === 'all'}
-                        onClick={() => setFilterMode('all')}
+                        onClick={() => {
+                          setFilterMode('all');
+                          trackStudioInteraction(
+                            { action: 'monitor_filter', targetId: 'all' },
+                            getLatestAnalyticsContext(),
+                          );
+                        }}
                         className={`min-h-[44px] sm:min-h-0 px-2.5 sm:px-3 py-1.5 sm:py-1 rounded-md font-mono text-[10px] sm:text-[11px] uppercase tracking-wider transition-colors cursor-pointer whitespace-nowrap shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#40E8F5] ${
                           filterMode === 'all'
                             ? 'bg-[#0C636A] text-white font-semibold'
@@ -1270,7 +1298,13 @@ export const Editorial2DView: React.FC<Editorial2DViewProps> = ({
                         type="button"
                         data-testid="monitor-filter-visuals"
                         aria-pressed={filterMode === 'visuals'}
-                        onClick={() => setFilterMode('visuals')}
+                        onClick={() => {
+                          setFilterMode('visuals');
+                          trackStudioInteraction(
+                            { action: 'monitor_filter', targetId: 'visuals' },
+                            getLatestAnalyticsContext(),
+                          );
+                        }}
                         className={`min-h-[44px] sm:min-h-0 px-2.5 sm:px-3 py-1.5 sm:py-1 rounded-md font-mono text-[10px] sm:text-[11px] uppercase tracking-wider transition-colors cursor-pointer whitespace-nowrap shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#40E8F5] ${
                           filterMode === 'visuals'
                             ? 'bg-[#0C636A] text-white font-semibold'

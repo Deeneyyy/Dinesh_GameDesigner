@@ -105,6 +105,17 @@ import {
   serializeWorkspaceLocation,
 } from './routing/portfolioRoutes';
 import { PortfolioWebsiteShell } from './site/PortfolioWebsiteShell';
+import {
+  AnalyticsContext,
+  initPortfolioAnalytics,
+  resolveAnalyticsContext,
+  syncLatestAnalyticsContext,
+  trackProjectOpen,
+  trackRoutePageView,
+  trackStationDwell,
+  trackStudioInteraction,
+  trackViewModeSwitch,
+} from './utils/analytics';
 
 const VIEW_MODE_STORAGE_KEY = 'deen_workspace_view_mode_v2';
 
@@ -572,6 +583,76 @@ export default function App() {
   const isNightModeRef = useRef<boolean>(false);
   isNightModeRef.current = isNightMode;
 
+  const getAnalyticsCtx = useCallback(
+    (): AnalyticsContext =>
+      resolveAnalyticsContext({
+        viewMode: viewModeRef.current,
+        workspacePersona: workspacePersonaRef.current,
+        isNightMode: isNightModeRef.current,
+      }),
+    [],
+  );
+
+  // Sync runtime device/mode context & initialize GA4 session metrics + outbound listener
+  useEffect(() => {
+    const ctx = resolveAnalyticsContext({
+      viewMode,
+      workspacePersona,
+      isNightMode,
+    });
+    initPortfolioAnalytics(ctx, webglAvailable);
+  }, [viewMode, workspacePersona, isNightMode, webglAvailable]);
+
+  // Track virtual SPA pageviews across routes, 3D/2D modes, and Personas
+  const lastTrackedPageKeyRef = useRef<string>('');
+  useEffect(() => {
+    const ctx = resolveAnalyticsContext({
+      viewMode,
+      workspacePersona,
+      isNightMode,
+    });
+    syncLatestAnalyticsContext(ctx);
+    const routeKey = `${activeRoute.page}|${viewMode}|${workspacePersona}|${
+      activeRoute.page === 'project'
+        ? activeRoute.slug
+        : activeRoute.page === 'visual-design'
+          ? `${activeRoute.tab ?? ''}:${activeRoute.behanceId ?? ''}`
+          : activeRoute.page === 'work'
+            ? activeRoute.category ?? ''
+            : ''
+    }`;
+    if (lastTrackedPageKeyRef.current === routeKey) return;
+    lastTrackedPageKeyRef.current = routeKey;
+    trackRoutePageView({ route: activeRoute, ctx });
+  }, [activeRoute, viewMode, workspacePersona, isNightMode]);
+
+  // Measure station dwell time per device class & view mode when settling >= 1.2s
+  useEffect(() => {
+    if (activeRoute.page !== 'home') return;
+    const sections =
+      viewMode === '2d' ? EDITORIAL_2D_SECTIONS : CAMERA_STATES;
+    const stationMeta = sections[activeSection];
+    if (!stationMeta) return;
+
+    const enteredAt = Date.now();
+    const ctxSnapshot = resolveAnalyticsContext({
+      viewMode,
+      workspacePersona,
+      isNightMode: isNightModeRef.current,
+    });
+    return () => {
+      const dwellSeconds = (Date.now() - enteredAt) / 1000;
+      if (dwellSeconds >= 1.2) {
+        trackStationDwell(
+          stationMeta.id,
+          stationMeta.name,
+          dwellSeconds,
+          ctxSnapshot,
+        );
+      }
+    };
+  }, [activeRoute.page, activeSection, viewMode, workspacePersona]);
+
   useEffect(() => {
     document.documentElement.classList.toggle('dark', isNightMode);
     return () => {
@@ -626,7 +707,14 @@ export default function App() {
     isNightModeRef.current = nextNight;
     setIsNightMode(nextNight);
     nightModeLampRef.current?.triggerPull(nextNight);
-  }, []);
+    trackStudioInteraction(
+      {
+        action: 'theme_toggle',
+        targetId: nextNight ? 'night' : 'day',
+      },
+      getAnalyticsCtx(),
+    );
+  }, [getAnalyticsCtx]);
 
   const handleResetFreeLookRef = useRef<() => void>(() => {});
   const clearFreeNavKeysRef = useRef<() => void>(() => {});
@@ -656,6 +744,8 @@ export default function App() {
       }
 
       if (effectiveNextMode === viewModeRef.current) return;
+
+      const prevMode = viewModeRef.current;
 
       // Clear transient hover & input state on switch
       clearFreeNavKeysRef.current();
@@ -768,6 +858,17 @@ export default function App() {
 
       setViewModeState(effectiveNextMode);
       viewModeRef.current = effectiveNextMode;
+
+      trackViewModeSwitch(
+        prevMode,
+        effectiveNextMode,
+        options?.skipHistoryPush ? 'route_sync' : 'toggle',
+        resolveAnalyticsContext({
+          viewMode: effectiveNextMode,
+          workspacePersona: workspacePersonaRef.current,
+          isNightMode: isNightModeRef.current,
+        }),
+      );
     },
     [setActiveSectionSilently],
   );
@@ -844,6 +945,17 @@ export default function App() {
     (target: SubpagePopupTarget) => {
       if (target.project) {
         const nativeMatch = findProjectBySlug(target.project.slug);
+        trackProjectOpen(
+          {
+            slug: nativeMatch?.slug ?? target.project.slug,
+            title: target.project.title,
+            surface:
+              viewModeRef.current === '2d'
+                ? 'monitor_card'
+                : '3d_monitor_uv',
+          },
+          getAnalyticsCtx(),
+        );
         if (nativeMatch) {
           navigateToRoute(
             { page: 'project', slug: nativeMatch.slug },
@@ -1145,6 +1257,10 @@ export default function App() {
     const info = inspector.setSelectedProp(propId);
     selectedPropInfoRef.current = info;
     setSelectedPropInfo(info);
+    trackStudioInteraction(
+      { action: 'prop_inspect', targetId: propId },
+      getAnalyticsCtx(),
+    );
 
     const frame = computePropInspectionCameraFrame(
       entry.object,
@@ -1179,6 +1295,10 @@ export default function App() {
 
     if (opened) {
       const propId = `drawer-${id}`;
+      trackStudioInteraction(
+        { action: 'drawer_open', targetId: propId },
+        getAnalyticsCtx(),
+      );
       const info = inspector.setSelectedProp(propId);
       selectedPropInfoRef.current = info;
       setSelectedPropInfo(info);
@@ -2492,6 +2612,14 @@ export default function App() {
           isNightModeRef.current = nextNight;
           setIsNightMode(nextNight);
           nightModeLamp.triggerPull(nextNight);
+          trackStudioInteraction(
+            {
+              action: 'theme_toggle',
+              targetId: nextNight ? 'night' : 'day',
+              detail: '3d_lamp',
+            },
+            getAnalyticsCtx(),
+          );
           setHoveredStation((prev) =>
             prev
               ? {
@@ -2521,6 +2649,16 @@ export default function App() {
             monitorUvHit: route.monitorUvHit,
           });
           if (nativeMonitorRoute) {
+            if (nativeMonitorRoute.page === 'project') {
+              trackProjectOpen(
+                {
+                  slug: nativeMonitorRoute.slug,
+                  title: nativeMonitorRoute.slug,
+                  surface: '3d_monitor_uv',
+                },
+                getAnalyticsCtx(),
+              );
+            }
             navigateToRouteRef.current(nativeMonitorRoute, {
               fromWorkspace: true,
             });

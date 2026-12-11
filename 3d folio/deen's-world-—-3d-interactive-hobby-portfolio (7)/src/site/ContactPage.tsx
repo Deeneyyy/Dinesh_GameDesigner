@@ -1,6 +1,10 @@
 import React, { useState } from 'react';
 import { ArrowUpRight, Check, Copy, Globe, Mail, Phone } from 'lucide-react';
 import { contactDetails, resumeProfile } from '../content/resume';
+import {
+  getLatestAnalyticsContext,
+  trackStudioInteraction,
+} from '../utils/analytics';
 import { getSiteTheme } from './themeTokens';
 
 type ContactPageProps = {
@@ -15,6 +19,10 @@ export const ContactPage: React.FC<ContactPageProps> = ({ isNightMode }) => {
     if (typeof navigator !== 'undefined' && navigator.clipboard) {
       void navigator.clipboard.writeText(value);
     }
+    trackStudioInteraction(
+      { action: 'contact_copy', targetId: key },
+      getLatestAnalyticsContext(),
+    );
     setCopiedKey(key);
     window.setTimeout(() => {
       setCopiedKey((prev) => (prev === key ? null : prev));

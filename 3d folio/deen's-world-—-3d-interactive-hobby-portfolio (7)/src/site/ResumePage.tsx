@@ -9,6 +9,10 @@ import { educationEntries } from '../content/education';
 import { experienceEntries } from '../content/experience';
 import { contactDetails, resumeProfile, resumeSkills } from '../content/resume';
 import { PortfolioRoute } from '../routing/portfolioRoutes';
+import {
+  getLatestAnalyticsContext,
+  trackStudioInteraction,
+} from '../utils/analytics';
 import { getSiteTheme } from './themeTokens';
 
 type ResumePageProps = {
@@ -23,6 +27,10 @@ export const ResumePage: React.FC<ResumePageProps> = ({
   const t = getSiteTheme(isNightMode);
 
   const handlePrint = () => {
+    trackStudioInteraction(
+      { action: 'resume_print', targetId: 'resume_pdf' },
+      getLatestAnalyticsContext(),
+    );
     if (typeof window !== 'undefined' && typeof window.print === 'function') {
       window.print();
     }

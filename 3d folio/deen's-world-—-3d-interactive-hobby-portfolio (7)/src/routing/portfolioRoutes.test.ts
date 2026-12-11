@@ -512,3 +512,66 @@ test('clean /visuals, \\visuals, and /visuals2d paths resolve to visuals persona
     'vite.config.ts must emit visuals.html and visuals2d.html for HTTP 200 static hosting',
   );
 });
+
+test('GA4 analytics G-MFHRKKN7ZZ is wired cleanly and distinguishes mobile vs desktop interactions', async () => {
+  const analyticsMod = await import('../utils/analytics');
+  assert.equal(analyticsMod.GA_MEASUREMENT_ID, 'G-MFHRKKN7ZZ');
+  assert.equal(analyticsMod.isLocalAnalyticsHost('127.0.0.1'), true);
+  assert.equal(analyticsMod.isLocalAnalyticsHost('deendesigns.in'), false);
+  assert.equal(analyticsMod.resolveViewportBucket(360), 'xs_<390');
+  assert.equal(analyticsMod.resolveViewportBucket(390), 'sm_390_767');
+  assert.equal(analyticsMod.resolveViewportBucket(1024), 'md_768_1279');
+  assert.equal(analyticsMod.resolveViewportBucket(1440), 'lg_1280_plus');
+
+  const indexHtml = fs.readFileSync(path.join(process.cwd(), 'index.html'), 'utf8');
+  assert.ok(
+    indexHtml.includes('googletagmanager.com/gtag/js?id=G-MFHRKKN7ZZ'),
+    'index.html must load GA4 gtag.js for G-MFHRKKN7ZZ',
+  );
+  const dsmIndex = fs.readFileSync(
+    path.join(process.cwd(), 'public/dear_studio_monkeys/index.html'),
+    'utf8',
+  );
+  assert.ok(
+    dsmIndex.includes('G-MFHRKKN7ZZ'),
+    'public/dear_studio_monkeys/index.html must also include GA4 tracking',
+  );
+
+  // Verify analytics event dispatch is safe when global window/gtag is mocked or missing
+  const sentEvents: unknown[][] = [];
+  const prevWindow = (globalThis as { window?: unknown }).window;
+  (globalThis as { window?: unknown }).window = {
+    innerWidth: 390,
+    innerHeight: 844,
+    devicePixelRatio: 2,
+    location: { hostname: 'deendesigns.in', pathname: '/visuals', search: '', hash: '', href: 'https://deendesigns.in/visuals' },
+    matchMedia: () => ({ matches: true }),
+    gtag: (...args: unknown[]) => {
+      sentEvents.push(args);
+    },
+  };
+  try {
+    const mobileCtx = analyticsMod.resolveAnalyticsContext({
+      viewMode: '2d',
+      workspacePersona: 'visuals',
+      isNightMode: false,
+    });
+    assert.equal(mobileCtx.device_class, 'mobile');
+    assert.equal(mobileCtx.pointer_type, 'touch');
+    assert.equal(mobileCtx.viewport_bucket, 'sm_390_767');
+
+    analyticsMod.trackProjectOpen(
+      { slug: 'octophase', title: 'OctoPhase', surface: 'hero_card' },
+      mobileCtx,
+    );
+    assert.equal(sentEvents.length, 1);
+    assert.equal(sentEvents[0][0], 'event');
+    assert.equal(sentEvents[0][1], 'project_open');
+    const payload = sentEvents[0][2] as Record<string, unknown>;
+    assert.equal(payload.device_class, 'mobile');
+    assert.equal(payload.view_mode, '2d');
+    assert.equal(payload.entry_surface, 'hero_card');
+  } finally {
+    (globalThis as { window?: unknown }).window = prevWindow;
+  }
+});
