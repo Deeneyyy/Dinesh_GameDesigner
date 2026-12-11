@@ -21,3 +21,9 @@ dinesh-visual-designer-portfolio/
 # Local project source workspace (deployed to /GameplayFolio/)
 gameplayfolio-source/
 
+# Node dependencies & intermediate build/cache folders inside 3d folio source workspace
+**/node_modules/
+3d folio/*/dist/
+3d folio/*/.aistudio/
+
+

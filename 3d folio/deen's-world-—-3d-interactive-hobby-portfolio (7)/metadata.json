@@ -1,0 +1,6 @@
+{
+  "name": "Deen's World — 3D Interactive Hobby Portfolio",
+  "description": "An interactive 3D isometric creative studio portfolio exploring Painting, Gaming, Arduino Electronics, Photography, Piano, and 3D Printing.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

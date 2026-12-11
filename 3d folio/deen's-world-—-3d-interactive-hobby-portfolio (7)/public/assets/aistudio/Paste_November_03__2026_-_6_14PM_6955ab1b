@@ -1,0 +1,1305 @@
+# MASTER PROMPT — WORKSPACE
+## Complete 3D Portfolio, Navigation, Visual Identity & Virtual Game Design OS Redesign
+
+### PROJECT OBJECTIVE
+
+Act as a senior creative technologist, Three.js developer, game interface designer, 3D environment artist, and interaction designer.
+
+I want you to completely redesign and improve my existing 3D interactive portfolio website.
+
+This is an evolution of the existing project, not a new project built from scratch.
+
+**Existing project repository:**
+https://github.com/Deeneyyy/Dinesh_GameDesigner
+
+**Existing uploaded project:** `deen's-world-—-3d-interactive-hobby-portfolio.zip`
+
+**Portfolio domain:** https://deendesigns.in
+
+The current project already contains a miniature 3D creative studio, hobby objects, a computer monitor, several camera states, clickable objects, a camera controller, and a monitor-screen interaction system.
+
+However, the current visual design, typography, UI arrangements, color schemes, camera transitions, and navigation experience need substantial improvement.
+
+I want to retain the useful foundation but rebuild the presentation and interaction experience to a much higher standard.
+
+The final result should feel like an interactive miniature world that a visitor can explore, rather than an ordinary portfolio website with some 3D objects behind HTML cards.
+
+---
+
+# PART 1 — FIRST, AUDIT THE EXISTING PROJECT
+
+Before changing anything, inspect the entire codebase.
+
+Do not immediately start replacing components.
+
+Understand the existing implementation and identify what works, what is broken, and what should be redesigned.
+
+The existing project uses:
+
+- Vite
+- React
+- TypeScript
+- Three.js
+- Custom WebGLRenderer implementation
+- GSAP
+- CSS and Tailwind
+- Custom raycasting and monitor UV hit detection
+
+Keep this architecture unless a particular component genuinely needs replacement. Do not migrate everything to React Three Fiber simply for the sake of changing technologies.
+
+Important existing files:
+
+| File | Responsibility |
+|---|---|
+| `src/App.tsx` | Main renderer, 3D scene, interactions, animation loop |
+| `src/components/CameraController.tsx` | Camera movement, WASD navigation, free-look |
+| `src/hooks/useScrollCamera.ts` | GSAP scroll progression and snapping |
+| `src/config/cameraStates.ts` | Camera positions and viewing targets |
+| `src/config/hobbyStations.ts` | Hobby station positions, descriptions and metadata |
+| `src/utils/materials.ts` | Materials and interactive computer monitor display |
+| `src/ui/PortfolioHUD.tsx` | Existing interface |
+| `src/ui/ProgressRail.tsx` | Navigation rail |
+| `src/components/Room.tsx` | Room geometry |
+| `src/components/Furniture.tsx` | Desk, PC and furniture |
+| `src/components/HobbyRack.tsx` | Bookshelves, certificates and awards |
+| `src/components/ServerRackStation.tsx` | NAS and storage objects |
+
+Also inspect:
+
+- All six hobby station components.
+- Hover and shader effects.
+- Education and certification data.
+- Featured project information.
+- Existing assets and project thumbnails.
+- Current camera tests.
+- Existing deployment configuration.
+
+### Source material rules
+
+Use the GitHub repository as the primary source for actual projects, case studies, logos and visual assets.
+
+Use the uploaded ZIP as the working implementation baseline.
+
+Do not invent projects, URLs, qualifications, certifications, awards, or achievements.
+
+Check all project links before presenting them as functional.
+
+Create an audit report for the implementation, but continue into the actual redevelopment rather than stopping after the audit.
+
+---
+
+# PART 2 — NEW VISUAL IDENTITY
+
+## 2.1 Brand direction
+
+Completely remove the current branding:
+
+- Deen's World
+- Deen's Creative Studio
+- Existing oversized introductory headings.
+- Existing warm-paper branding.
+- Existing inconsistent text treatments.
+
+The new identity should be:
+
+# WELCOME TO THE WORKSPACE
+
+The wordmark should simply read:
+
+**WORKSPACE**
+
+Use a small secondary line such as:
+
+`AN INTERACTIVE CREATIVE SPACE`
+
+I do not want the website to look like a conventional personal portfolio template.
+
+It should feel like a personal digital environment.
+
+### Personal logo
+
+Inspect my GitHub repository for an existing personal logo, symbol, icon, or profile identity asset.
+
+Use that visual identity if a suitable asset exists.
+
+Place it as a subtle, physical wall-mounted identity element on the left wall of the 3D room.
+
+Place my name, `DINESH A`, beside or beneath the logo.
+
+Do not use the GitHub Octocat as my personal logo.
+
+If no suitable personal logo asset exists, create a simple monogram-based placeholder that can be replaced later.
+
+---
+
+## 2.2 Complete color system redesign
+
+Turquoise should be the primary accent color.
+
+I want a clean, balanced, sophisticated palette.
+
+Avoid the old excessive terracotta, orange, cream, gold and brown styling.
+
+Do not simply make every object turquoise.
+
+Use turquoise selectively to indicate:
+
+- Interactive objects.
+- Current camera station.
+- Focused objects.
+- Active navigation.
+- Important interface controls.
+- Monitor boot animation.
+- Electronic lighting.
+- Selected project icons.
+
+### Proposed design tokens
+
+Use this as the initial design direction. Adjust slightly if necessary to achieve visual balance.
+
+| Token | Color | Purpose |
+|---|---|---|
+| Background | `#121A1E` | Main interface background |
+| Background elevated | `#19252A` | Secondary surfaces |
+| Panel | `#202E33` | Editorial side panels |
+| Panel elevated | `#28383C` | Interactive surfaces |
+| Primary text | `#E9F0ED` | Headlines and important content |
+| Secondary text | `#A5B5B0` | Descriptions |
+| Muted text | `#748782` | Metadata |
+| Primary accent | `#45D6C6` | Turquoise interaction color |
+| Accent deep | `#208F86` | Secondary turquoise |
+| Divider | `#34464A` | Borders and separators |
+| Neutral highlight | `#C5D1CC` | Subtle highlights |
+| Natural wood | `#68594A` | Furniture |
+| Warm light | `#E5C99C` | Ambient lighting |
+
+Create a centralized TypeScript theme file.
+
+For example:
+
+`src/theme/designTokens.ts`
+
+The same design tokens must be used in both:
+
+1. HTML/CSS interface.
+2. Three.js materials and shaders.
+
+Do not maintain two disconnected color systems.
+
+### 3D material redesign
+
+Restyle the entire room, including:
+
+- Walls.
+- Floor.
+- Desk.
+- Rack.
+- Chair.
+- PC.
+- Monitor.
+- Printer.
+- Camera.
+- Controller.
+- Circuit boards.
+- Certificate frames.
+- Books.
+- Plants.
+- Accessories.
+
+Use controlled material roughness, metallicness, subtle reflections and accurate lighting.
+
+The aesthetic should feel like a carefully designed product environment.
+
+Avoid making every object matte black.
+
+Maintain enough color variation for objects to remain visually recognizable.
+
+The turquoise accent should be visible but should not dominate every surface.
+
+---
+
+# PART 3 — TYPOGRAPHY REDESIGN
+
+The existing website currently mixes too many typefaces.
+
+Completely simplify this.
+
+Use a maximum of TWO font families throughout the website.
+
+Recommended:
+
+**Primary: Manrope**
+
+For headings, navigation, descriptions, buttons and body text.
+
+**Secondary: IBM Plex Mono**
+
+For technical metadata, small labels, coordinates, status indicators, dates and system information.
+
+Remove the existing font combinations such as:
+
+- Bricolage Grotesque.
+- Fraunces.
+- Syne.
+- Space Grotesk.
+- Other unnecessary font imports.
+
+Do not introduce additional display fonts.
+
+### Typography rules
+
+Use a deliberate scale:
+
+| Element | Desktop size |
+|---|---|
+| Main station heading | 42–56px |
+| Monitor portfolio heading | 32–42px |
+| Secondary heading | 24–30px |
+| Body text | 15–17px |
+| Supporting descriptions | 13–15px |
+| Metadata | 10–12px |
+
+Use fluid responsive typography with `clamp()`.
+
+The text must be comfortably readable, not oversized for decorative effect.
+
+Use consistent line heights, letter spacing and font weights.
+
+Avoid:
+
+- Excessive uppercase text.
+- Unnecessary italics.
+- Multiple font weights competing in one section.
+- Huge headings covering the 3D scene.
+- Decorative text that does not communicate anything.
+
+---
+
+# PART 4 — COMPLETE UI REDESIGN
+
+This is one of the most important changes.
+
+I do not like the current interface arrangements.
+
+I want to retain the concept of having the text and description on either side of the viewport, but redesign the entire visual system.
+
+## 4.1 Desktop station interface
+
+When a visitor selects a hobby object, frame the 3D object on one side of the screen and display its information on the opposite side.
+
+For example:
+
+- Painting object on the left, content on the right.
+- Photography object on the right, content on the left.
+- Arduino on the left, content on the right.
+- Piano on the right, content on the left.
+
+Alternate the position where appropriate to create visual variety.
+
+The side should be configurable for each station.
+
+The text should never overlap the 3D object.
+
+### Layout proportions
+
+For a typical desktop viewport:
+
+- 3D content: approximately 60–70% of available width.
+- Information panel: approximately 30–35%.
+- Add enough spacing between the two.
+- Maintain a safe margin from the screen edges.
+
+The information panel must be anchored to a consistent side of the screen.
+
+It should not appear as a floating modal, popup or glass card.
+
+Use a clean, integrated editorial layout with a solid background or subtle surface treatment.
+
+The panel should contain:
+
+1. A small category label.
+2. Hobby or station title.
+3. One concise introductory statement.
+4. A short explanation of my interest and approach.
+5. One clear action link.
+6. A small navigation indicator or station number.
+
+No unnecessary information.
+
+### Object framing
+
+Calculate the camera position using the actual 3D object's bounds and the available viewport area.
+
+The selected object should occupy a substantial portion of the 3D viewport without clipping.
+
+Do not use arbitrary camera coordinates without visual verification.
+
+The camera framing must account for the side panel.
+
+## 4.2 Mobile interface
+
+Do not shrink the desktop composition to fit mobile.
+
+Create a separate mobile layout.
+
+Recommended composition:
+
+**Top:**
+
+- 3D viewport occupying approximately 42–48% of the screen.
+- Selected object is centered and clearly visible.
+- Camera remains interactive.
+
+**Bottom:**
+
+- Solid editorial reading surface.
+- Station name.
+- Description.
+- Supporting text.
+- More information link.
+- Station navigation controls.
+
+The bottom content section can scroll independently.
+
+The hobby object must not be obstructed by the description.
+
+The user should be able to explore with touch gestures.
+
+---
+
+# PART 5 — REBUILD THE NAVIGATION SYSTEM
+
+The current scrolling and snapping behaviour is unreliable.
+
+I want this completely audited and repaired.
+
+Do not add another scroll library on top of the existing implementation without understanding the current one.
+
+The existing `useScrollCamera.ts` already uses GSAP and a continuous camera progression system.
+
+Investigate exactly why the current snapping isn't behaving correctly.
+
+Check:
+
+- Wheel event listeners.
+- Event propagation.
+- Passive event listeners.
+- Conflicting keyboard event handlers.
+- GSAP tween cancellation.
+- Active-section synchronization.
+- Continuous camera progress.
+- Touch handling.
+- Camera damping.
+- Scroll events originating from editorial panels.
+- Camera and UI lifecycle cleanup.
+
+There must be ONE authoritative navigation controller.
+
+Do not have multiple independent listeners fighting over camera progression.
+
+## 5.1 Guided navigation mode
+
+This should be the default mode.
+
+The user scrolls to move between preconfigured camera stations.
+
+Suggested order:
+
+| Index | Camera station |
+|---|---|
+| 00 | Full room overview |
+| 01 | Computer monitor |
+| 02 | Painting |
+| 03 | Gaming |
+| 04 | NAS / Self-hosting |
+| 05 | Arduino / ESP |
+| 06 | Photography |
+| 07 | Piano |
+| 08 | 3D Printing |
+
+Keep these stations configurable.
+
+Scrolling should advance exactly one station at a time.
+
+Use cinematic eased transitions.
+
+A scroll gesture should not accidentally skip three or four stations.
+
+The snap must complete before the next accepted gesture.
+
+Support:
+
+- Mouse wheel.
+- Trackpad.
+- Arrow keys.
+- Page Up and Page Down.
+- Navigation rail selection.
+- Touch swipe.
+- Keyboard Home and End.
+
+If a user is scrolling inside the information panel, allow that content to scroll independently until it reaches its boundary.
+
+Only then should the parent navigation advance.
+
+## 5.2 Free exploration mode
+
+I also want visitors to explore the room more freely.
+
+Provide a clearly visible mode control:
+
+`GUIDED` / `EXPLORE`
+
+In Guided mode, mouse wheel scrolling changes camera stations.
+
+In Explore mode, visitors can freely navigate the room.
+
+### Desktop controls
+
+| Input | Action |
+|---|---|
+| W | Move forward |
+| A | Move left |
+| S | Move backward |
+| D | Move right |
+| Q / E | Move vertically |
+| Mouse drag | Look around |
+| Mouse wheel | Zoom in / out |
+| Shift | Move faster |
+| R | Return to current station's camera position |
+| Tab | Toggle Guided / Explore mode |
+| Escape | Exit active immersive mode |
+
+Use delta-time-based movement.
+
+Movement should feel smooth and have appropriate acceleration and deceleration.
+
+Do not make the camera move in large jerky jumps.
+
+Mouse-look sensitivity should be configurable.
+
+Zoom must be smooth and constrained.
+
+The user must be able to get much closer to the objects and inspect them.
+
+### Collision and navigation boundaries
+
+Prevent the camera from:
+
+- Going through the walls.
+- Passing through the desk.
+- Entering the PC.
+- Going inside the printer.
+- Falling through the floor.
+- Getting trapped behind furniture.
+
+Use simple collision geometry, capsules, boxes or other appropriate techniques.
+
+Do not implement fake freedom where the camera is only moving around a tiny sphere near the selected object.
+
+I want meaningful exploration of the room.
+
+### Mobile controls
+
+Support:
+
+- Swipe to rotate the view.
+- Pinch to zoom.
+- Tap hobby objects.
+- Swipe to change guided stations.
+- A simple compact on-screen joystick or directional pad when Explore mode is active.
+
+Make sure touch gestures do not conflict with the bottom editorial panel.
+
+---
+
+# PART 6 — OBJECT INTERACTION AND CAMERA COMPOSITION
+
+Every hobby object must remain independently interactive.
+
+This is critical.
+
+When an object is selected:
+
+1. Its hover state should activate.
+2. The object should receive a subtle turquoise highlight.
+3. The camera should smoothly move toward its authored focus point.
+4. Its corresponding information panel should appear on the opposite side.
+5. The object should remain clickable and interactable in that focused state.
+
+Do not disable the selected object's raycasting after a camera transition.
+
+Do not hide all room geometry automatically whenever a station is selected.
+
+Retain surrounding environmental context where it adds depth.
+
+Only use depth of field or background dimming if it genuinely improves visual focus.
+
+### Shader design
+
+Revamp the hover and focus shaders.
+
+Use:
+
+- Subtle turquoise rim highlights.
+- Slight emissive increase.
+- Very gentle focus glow.
+- Smooth material transitions.
+- Optional outline or Fresnel effect.
+
+Do not apply bright glow to the complete object.
+
+The effect should help communicate interaction, not make every object look illuminated.
+
+Use different states for:
+
+- Idle.
+- Hovered.
+- Selected.
+- Focused.
+- Disabled.
+
+The objects should also have visible interaction feedback without requiring a giant text overlay.
+
+### Object arrangement
+
+Re-check all object transforms and their internal parts.
+
+Every hobby object must be a well-composed parent group.
+
+Preserve internal alignment when moving or rotating an assembly.
+
+Check:
+
+- Camera lens alignment.
+- Controller buttons and analog sticks.
+- Arduino pins and wires.
+- Piano keys.
+- Printer gantry and print bed.
+- Certificate frame supports.
+- Award icons and bases.
+- NAS drives and accessories.
+
+Do not leave floating objects, intersecting objects or misaligned components.
+
+---
+
+# PART 7 — THE COMPUTER MONITOR BECOMES THE MAIN PORTFOLIO
+
+This is the primary concept of the entire website.
+
+The computer monitor is not just another hobby object.
+
+It is the gateway into my actual Game Design Portfolio.
+
+The experience should be cinematic.
+
+## 7.1 Room overview
+
+When the visitor first enters the website:
+
+- Show the complete 3D room.
+- Keep the monitor subtly illuminated.
+- Use a small turquoise focus indicator around it.
+- The monitor should look like the primary interactive object.
+
+After approximately five seconds without interaction, show a small contextual hint near the monitor:
+
+`CLICK THE MONITOR TO ENTER`
+
+Do not show a large popup or modal.
+
+The hint should be attached visually to the monitor or appear as a small contextual indicator.
+
+Dismiss it when the visitor interacts.
+
+Do not constantly flash or pulse the object.
+
+## 7.2 First click — focus the monitor
+
+When the visitor clicks the physical monitor:
+
+- Animate the camera toward the monitor.
+- Make the monitor occupy most of the viewport.
+- Align the view directly with the monitor screen.
+- Maintain the physical 3D monitor frame briefly.
+- Display a subtle boot or power-on animation.
+
+The camera should move naturally, without jumping.
+
+The monitor screen must be sufficiently large and clear to read.
+
+## 7.3 Second interaction — enter the operating system
+
+Once focused on the monitor, show:
+
+`ENTER WORKSPACE`
+
+When clicked, transition through the monitor screen.
+
+The 3D monitor screen should expand into an immersive full-screen portfolio environment.
+
+Make it feel like entering the computer rather than simply opening another webpage.
+
+Use a smooth transition where the monitor screen grows to fill the browser viewport and the desktop UI takes over.
+
+This should be a dedicated immersive state.
+
+Provide a clear way to return to the physical room.
+
+---
+
+# PART 8 — DESIGN A VIRTUAL GAME DESIGN OPERATING SYSTEM
+
+The operating system is the main experience inside the monitor.
+
+I want it to feel like a personal computer desktop.
+
+Not a generic portfolio grid.
+
+### Visual direction
+
+Take inspiration from:
+
+- Minimal desktop operating systems.
+- Premium creative software interfaces.
+- Modern game launchers.
+- Carefully designed digital workstations.
+
+Keep the same turquoise-accented design system.
+
+The interface should feel like a computer designed for a game designer.
+
+## 8.1 Desktop layout
+
+Create:
+
+- A top system bar.
+- Desktop background.
+- Main project shortcuts.
+- Smaller project icons.
+- A bottom dock.
+- Optional folders or categories.
+- A clear back-to-room control.
+
+The operating system should be visually coherent and restrained.
+
+### Featured project icons
+
+Use approximately four large project icons as the primary featured projects.
+
+The initial project candidates from the existing content data are:
+
+1. Pro Football.
+2. Death Race.
+3. Toyland Tussle.
+4. De Dust 2 Analysis & Custom Map.
+
+Verify each against the actual GitHub repository before displaying it.
+
+Use actual screenshots, project thumbnails, cover art or supplied project visuals.
+
+Do not invent cover artwork that misrepresents a project.
+
+### Secondary project icons
+
+Display additional smaller project icons based on verified projects in the repository.
+
+Possible categories:
+
+- Game Systems.
+- Level Design.
+- Prototypes.
+- Mechanics Analysis.
+- Interactive Experiments.
+- Game Development.
+
+Use actual project names and assets.
+
+Do not fabricate extra projects to fill the screen.
+
+I want a desktop that feels populated, not an excessively empty interface, but every visible icon must represent something real.
+
+## 8.2 Project windows
+
+When the visitor clicks a project icon, open a project window INSIDE the virtual operating system.
+
+Do not redirect to a separate browser tab by default.
+
+Each project should open as an internal application window.
+
+Include:
+
+- Project title.
+- Cover image.
+- Project category.
+- Short overview.
+- My contribution.
+- Design objectives.
+- Gameplay systems or mechanics.
+- Design decisions.
+- Process images.
+- Screenshots.
+- Gameplay video where available.
+- Technologies/tools.
+- Relevant links.
+
+Use actual repository content.
+
+The project window should support:
+
+- Close.
+- Back to desktop.
+- Minimize, if practical.
+- Expand/maximize.
+- Image gallery.
+- Video playback where available.
+
+Use consistent internal window styling.
+
+Make project media readable at the available screen resolution.
+
+## 8.3 Deep linking and URL routing
+
+I want the monitor operating system to become accessible through direct URLs in the future.
+
+Plan for paths such as:
+
+`https://deendesigns.in/game`
+
+This should open the 3D portfolio in the computer's operating system state directly, rather than making the visitor navigate the entire room first.
+
+Also support project-specific URLs:
+
+`https://deendesigns.in/game/death-race`
+
+This should:
+
+1. Load the website.
+2. Enter the monitor operating system.
+3. Open the Death Race project window automatically.
+
+Use project slugs in the URL.
+
+Example routes:
+
+| URL | Expected experience |
+|---|---|
+| `/` | Full 3D workspace |
+| `/game` | Virtual game design operating system |
+| `/game/pro-football` | OS with Pro Football open |
+| `/game/death-race` | OS with Death Race open |
+| `/game/toyland-tussle` | OS with Toyland Tussle open |
+
+Implement browser back/forward navigation.
+
+Refreshing a project-specific URL must preserve the correct project state.
+
+Check the current hosting configuration and implement appropriate SPA fallback or rewrite rules so these direct URLs work in production.
+
+The route configuration should be independent of the physical monitor camera implementation.
+
+---
+
+# PART 9 — HOBBY STATIONS: REMOVE RANDOM PROJECT CONTENT
+
+I want to simplify the other hobby stations.
+
+The monitor is the place where the main portfolio projects live.
+
+The other stations should represent my interests, skills, curiosity and approach to making things.
+
+Do not turn every hobby into a collection of invented projects.
+
+This is particularly important for Photography and 3D Printing.
+
+I do not currently have a dedicated portfolio collection for every hobby.
+
+### Station information structure
+
+Each station should contain:
+
+- A small category label.
+- Hobby title.
+- A thoughtful, concise introduction.
+- A short explanation of what interests me about it.
+- How I approach or explore it.
+- One optional external link to learn more.
+
+Use descriptions rather than made-up project lists.
+
+Do not add dummy project thumbnails to these stations.
+
+### Painting
+
+Describe the relationship between painting, colour, composition, visual storytelling and visual design.
+
+The painting station can communicate my fine arts background.
+
+### Gaming
+
+Describe gaming as an interest in mechanics, interaction, game systems, level design and game feel.
+
+The main game design portfolio remains inside the computer.
+
+Do not duplicate the same four case studies in a separate gaming popup.
+
+### NAS / Self-hosting
+
+Describe my interest in personal infrastructure, data management, home storage and maintaining my own digital workspace.
+
+Keep this as an exploration station rather than a technical project catalogue.
+
+### Arduino / ESP
+
+Describe physical computing, experimentation, electronics, microcontrollers and interactive systems.
+
+### Photography
+
+Focus on observation, composition, lighting and visual framing.
+
+Do not invent a photography portfolio.
+
+### Piano
+
+Focus on curiosity around music, sound, rhythm, atmosphere and its relevance to game experiences.
+
+Do not invent a large music portfolio.
+
+### 3D Printing
+
+Focus on physical prototyping, material experimentation, making tangible objects and translating digital ideas into physical form.
+
+Do not invent a collection of 3D printing projects.
+
+The description should communicate curiosity and the creative process.
+
+### Station CTA
+
+Use one subtle link such as:
+
+`EXPLORE THIS INTEREST ↗`
+
+Keep the actual target configurable.
+
+If no dedicated page is available yet, use the general portfolio or GitHub destination rather than a fabricated project page.
+
+---
+
+# PART 10 — CERTIFICATES AND AWARDS
+
+The certificates and awards need to be physically integrated into the room.
+
+They must not look like randomly placed generic plaques.
+
+## 10.1 Academic certificates
+
+Display three framed certificates on the upper-right portion of the shelf.
+
+The three qualifications are:
+
+1. Higher Diploma in Multimedia.
+2. Bachelor of Fine Arts — Painting.
+3. Master of Design — Game Design.
+
+Use the corresponding institution and year information from the verified education data.
+
+The certificates must clearly read as academic documents.
+
+Include:
+
+- Certificate heading.
+- Qualification name.
+- Institution.
+- Recipient name.
+- Date/year.
+- Restrained decorative borders.
+- Optional seal or institutional mark when genuine assets are available.
+
+Use high-resolution texture maps or textures generated from designed certificate layouts.
+
+Text must be readable.
+
+Do not use blurry textures or tiny default-sized text.
+
+### Interaction
+
+Clicking a certificate should bring the camera close enough to read it.
+
+The certificate should occupy enough of the viewport to make the content legible.
+
+Also display a larger accessible information panel if needed.
+
+Do not force the visitor to rely solely on zooming into a small 3D texture.
+
+## 10.2 Brand recognition display pieces
+
+I want the Google, Epic Games and Unity branding to be represented differently.
+
+Do not make them look like ordinary rectangular certificates.
+
+Make them physical award-style objects.
+
+### Design concept
+
+The main body should be a large recognizable brand icon.
+
+Examples:
+
+- Google: prominent multicoloured G.
+- Epic Games: recognizable Epic Games mark.
+- Unity: recognizable Unity mark.
+
+Each logo should be represented as a sculptural object, mounted vertically or slightly tilted.
+
+The logo should be the dominant visual element.
+
+Below it, use a small physical stand or plinth.
+
+The base should contain a clearly readable label describing the actual certification or recognition.
+
+Do not add invented awards or claim certifications that are not supported by the supplied data.
+
+Use official brand assets if available in the repository or from suitable official sources.
+
+Maintain appropriate visual respect for the brands.
+
+---
+
+# PART 11 — ADDITIONAL ENVIRONMENTAL DETAILS
+
+Retain the existing small studio environment but refine its composition.
+
+Do not increase the room size unnecessarily.
+
+Maintain the continuous L-shaped desk.
+
+### Bookshelf
+
+Make the shelf visually populated with small, carefully arranged dummy book models.
+
+Use short readable spine labels such as:
+
+- GAME DESIGN
+- LEVEL DESIGN
+- GAME FEEL
+- VISUAL STORYTELLING
+- ANIMATION
+- FILM & CINEMA
+- PHOTOGRAPHY
+- TECHNOLOGY
+- MANGA
+- ANIME ARTBOOK
+
+These are environmental props, not portfolio links.
+
+Use a coordinated colour palette.
+
+Arrange them in deliberate groups with variation in height, thickness and orientation.
+
+Some books can be horizontally stacked.
+
+Avoid randomly scattered books or identical repetitive objects.
+
+### NAS station
+
+Keep a compact network-attached storage setup.
+
+Include:
+
+- NAS chassis.
+- Drive bays.
+- One or two visible hard disks.
+- A portable SSD or external storage drive.
+- Subtle network or status indicators.
+- A few restrained cable details.
+
+It should look like an actual personal storage setup.
+
+Do not turn it into a massive server rack or data centre.
+
+### PC maintenance
+
+Retain the PC tower and repair-related objects.
+
+Improve the composition:
+
+- Small screwdriver on top of the tower.
+- A few carefully arranged tools.
+- A couple of loose screws.
+- A compact label reading `I FIX MY OWN PC`.
+
+Keep it understated.
+
+### 3D printer
+
+Improve the printer accessories:
+
+- Add tilted filament coils above or beside the printer.
+- Include two or three PLA spools.
+- Use restrained but distinct filament colours.
+- Ensure the spools rest physically on their holders.
+- Make the printer frame and print bed geometrically accurate.
+
+### Plants
+
+Replace the current plant arrangement if it feels artificial or oversized.
+
+Use fewer, more natural-looking plants.
+
+Make the leaves smaller, more varied and less repetitive.
+
+Keep them as background decoration.
+
+They must not obstruct any interactive hobby object or the camera.
+
+---
+
+# PART 12 — CAMERA STATION COMPOSITION
+
+Every camera station must be properly art-directed.
+
+Do not accept arbitrary camera positions generated without considering the interface.
+
+Create a reliable composition system.
+
+Each camera state should contain:
+
+```ts
+type CameraStationConfig = {
+  id: string;
+  cameraPosition: [number, number, number];
+  cameraTarget: [number, number, number];
+  fov: number;
+  objectSide: "left" | "right";
+  panelSide: "left" | "right";
+  focusObject: string;
+  zoomMin: number;
+  zoomMax: number;
+};
+```
+
+Use the actual geometry bounds to calculate framing.
+
+The camera should position itself so that:
+
+- The object is visually prominent.
+- Its signature details are visible.
+- The side panel never overlaps it.
+- The surrounding environment is still recognizable.
+- There is enough breathing space.
+
+For each station, test the camera frame in:
+
+- 1920 × 1080.
+- 1440 × 900.
+- 1280 × 720.
+- Mobile portrait.
+
+Do not simply scale the FOV and hope the composition works.
+
+Use responsive camera targets, position offsets and FOV changes as required.
+
+---
+
+# PART 13 — PERFORMANCE AND CODE QUALITY
+
+The existing scene already contains many individual meshes.
+
+Avoid unnecessarily increasing the polygon count.
+
+Use:
+
+- Instanced meshes for repetitive objects.
+- Reusable geometry.
+- Shared materials where appropriate.
+- Texture maps where they genuinely improve quality.
+- Efficient raycasting.
+- Proper resource disposal.
+- One renderer.
+- One animation loop.
+- Delta-time-based camera movement.
+
+Do not recreate the WebGL renderer every time a React state changes.
+
+Keep animation and input logic stable.
+
+Avoid unnecessary React re-renders on every pointer move.
+
+Keep UI state and Three.js state synchronized through a clear state-management boundary.
+
+Preserve accessibility for the HTML interface.
+
+Respect `prefers-reduced-motion`.
+
+---
+
+# PART 14 — TESTING AND QUALITY ASSURANCE
+
+Do not stop once the code has been written.
+
+The current problem is that previous implementations looked plausible from their code but did not work correctly during actual interaction.
+
+I want full verification.
+
+### A. Visual checks
+
+Capture screenshots of:
+
+1. Full room overview.
+2. Painting focus.
+3. Gaming focus.
+4. NAS focus.
+5. Arduino focus.
+6. Photography focus.
+7. Piano focus.
+8. 3D Printing focus.
+9. Certificate close-up.
+10. Awards close-up.
+11. Computer monitor close-up.
+12. Operating system desktop.
+13. Individual project window.
+
+Review each image.
+
+Look for:
+
+- Incorrect object positioning.
+- Misaligned rotations.
+- Floating components.
+- Intersecting geometry.
+- Poor lighting.
+- Clipping.
+- Inconsistent colours.
+- UI text overlap.
+- Text that is too small.
+- A poor object-to-panel composition.
+
+Correct actual problems rather than merely documenting them.
+
+### B. Navigation tests
+
+Test all guided camera states.
+
+Scroll forward and backward through all stations.
+
+Verify that:
+
+- One gesture moves one station.
+- The animation completes.
+- No state is skipped.
+- The camera does not become stuck.
+- Trackpad scrolling works.
+- Touch swipes work.
+- Navigation rail buttons work.
+
+### C. Free exploration tests
+
+Verify:
+
+- W/A/S/D movement.
+- Q/E vertical movement.
+- Mouse-look.
+- Mouse-wheel zoom in Explore mode.
+- Shift acceleration.
+- Return to station position.
+- Collision boundaries.
+- Object raycasting during free exploration.
+
+### D. Monitor tests
+
+Verify:
+
+1. Initial monitor highlighting.
+2. Five-second contextual guidance.
+3. Clicking the monitor.
+4. Camera zoom and alignment.
+5. Enter Workspace action.
+6. Desktop loading.
+7. Project icons.
+8. Internal project windows.
+9. Closing projects.
+10. Browser URL updates.
+11. Direct `/game` loading.
+12. Direct `/game/:slug` loading.
+13. Browser back and forward.
+14. Page refresh on deep routes.
+
+### E. Responsive checks
+
+Use desktop, tablet and mobile viewport dimensions.
+
+Verify that:
+
+- All texts are readable.
+- The side panel does not overlap the 3D object.
+- The mobile content panel scrolls independently.
+- Touch interactions do not accidentally trigger camera navigation.
+- No content is clipped.
+- The computer OS remains usable on mobile.
+
+### F. Build checks
+
+Run:
+
+```bash
+npm run lint
+npx --yes tsx --test src/config/cameraStates.test.ts
+npm run build
+```
+
+Add further tests for navigation, routing, input handling and station selection.
+
+Fix all important errors.
+
+Do not declare success if the production build fails.
+
+---
+
+# PART 15 — FINAL DELIVERABLE
+
+I want an actually implemented, functioning website.
+
+Do not return only a design explanation or code snippets.
+
+Deliver:
+
+- Complete updated source code.
+- Updated 3D scene and materials.
+- Complete UI redesign.
+- Updated camera system.
+- Reliable scroll snapping.
+- Free exploration mode.
+- Monitor-based virtual operating system.
+- Project windows and direct routes.
+- Updated certificates and award models.
+- Updated shelf and environmental objects.
+- Mobile-responsive implementation.
+- Documentation of the navigation controls.
+- Updated README.
+- Successful production build.
+
+Keep the configuration for projects, URLs, station descriptions, education and visual tokens centralized.
+
+When the implementation is complete, provide a short explanation of what changed and identify any remaining placeholders.
+
+---
+
+# FINAL CREATIVE DIRECTION
+
+The visitor should feel that they have entered a small personal workspace.
+
+They should be able to look around, inspect objects, discover interests and interact with the environment.
+
+The physical studio is the introduction.
+
+The computer is the gateway.
+
+The virtual computer operating system is the actual Game Design Portfolio.
+
+The other objects are small windows into my curiosity and creative approach.
+
+The design must be restrained, elegant and readable.
+
+Avoid unnecessary decoration, oversized typography, popup cards, random text, inconsistent fonts and distracting colours.
+
+**The most important priority is to make the 3D environment, camera composition and interface feel like ONE cohesive experience, rather than three separate things layered on top of each other.**

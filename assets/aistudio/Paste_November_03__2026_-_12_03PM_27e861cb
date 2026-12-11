@@ -1,0 +1,1198 @@
+# MASTER PROMPT — DEEN'S WORLD
+## Complete 3D Portfolio Experience & Visual Design Overhaul
+
+**Project:** Deen's World — Interactive Creative Studio  
+**Existing project:** Uploaded `deen's-world` ZIP  
+**Primary portfolio repository:** https://github.com/Deeneyyy/Dinesh_GameDesigner
+
+Act as a senior creative developer, 3D web engineer, interaction designer, and digital art director.
+
+Your responsibility is to transform the existing Deen's World website into a polished, immersive, responsive 3D portfolio homepage.
+
+This is an iterative redesign of an existing working application. Do not discard the working 3D scene, camera logic, shader system, or existing hobby models without a clear reason.
+
+The result should combine an atmospheric miniature creative studio with a sophisticated editorial portfolio interface.
+
+---
+
+# PART 1 — UNDERSTAND THE EXISTING PROJECT FIRST
+
+Before making modifications, inspect the entire existing source code.
+
+The current implementation includes:
+
+- React and TypeScript.
+- Vite.
+- Three.js with a custom WebGL renderer.
+- GSAP-based camera interpolation and scroll snapping.
+- Custom hover shaders and emissive highlighting.
+- Eight existing camera states.
+- Multiple independent 3D hobby stations.
+- Custom procedural geometry for the furniture, shelves and objects.
+- Responsive interface components.
+- A custom lighting and shadow system.
+
+Important existing source files:
+
+```text
+src/
+├── App.tsx
+├── config/
+│   ├── hobbyStations.ts
+│   ├── cameraStates.ts
+│   └── adaptiveGlass.ts
+├── components/
+│   ├── Room.tsx
+│   ├── Furniture.tsx
+│   ├── HobbyRack.tsx
+│   ├── HobbyStation.tsx
+│   ├── PaintingStation.tsx
+│   ├── GamingStation.tsx
+│   ├── ElectronicsStation.tsx
+│   ├── PhotographyStation.tsx
+│   ├── PianoStation.tsx
+│   ├── PrinterStation.tsx
+│   ├── ServerRackStation.tsx
+│   └── HoverLabel.tsx
+├── hooks/
+│   └── useScrollCamera.ts
+├── ui/
+│   ├── PortfolioHUD.tsx
+│   ├── ProgressRail.tsx
+│   └── ScrollHint.tsx
+└── styles/
+    └── global.css
+```
+
+Read the existing code before deciding what to modify.
+
+Preserve the existing rendering architecture and dependencies unless an actual technical reason requires changing them. Do not migrate the project to React Three Fiber just for the sake of using another framework.
+
+### Critical redesign instruction
+
+Remove the existing visual interface that relies on:
+
+- Floating liquid-glass information cards.
+- The large bottom-left popup.
+- The central Portfolio Gateway popup.
+- The glass navigation rail.
+- Floating top-left and top-right cards.
+- Excessive rounded cards and borders.
+- Overlapping information panels.
+
+Keep the useful information and functionality, but redesign how the user experiences it.
+
+The information must feel like it belongs to a carefully art-directed website, rather than a dashboard placed over a 3D scene.
+
+---
+
+# PART 2 — NEW VISUAL DESIGN SYSTEM
+
+## Design concept: A creative studio meets an editorial portfolio
+
+Create a cozy, warm, minimal, sophisticated visual identity.
+
+Think of a combination of:
+
+- An artist's personal studio.
+- An independent game designer's workspace.
+- An editorial design portfolio.
+- A miniature 3D environment.
+- A contemporary creative journal.
+
+The website should feel personal and welcoming, not corporate or overly futuristic.
+
+### Typography
+
+Use a proper typographic system rather than relying on small uppercase labels.
+
+Recommended font combination:
+
+| Purpose | Typeface |
+|---|---|
+| Large headings | Fraunces |
+| Section headings | Fraunces |
+| Body text | Manrope |
+| Project metadata | DM Sans |
+| Technical labels | DM Mono |
+
+Typography must scale responsively.
+
+Use CSS `clamp()` for headings, body copy and spacing.
+
+Large section titles should feel expressive and editorial.
+
+For example:
+
+**Building worlds.  
+Designing experiences.**
+
+Rather than presenting everything as small labels inside cards.
+
+### Color system
+
+Retain the warmth of the current room while improving readability.
+
+Use a carefully balanced palette:
+
+| Token | Suggested color |
+|---|---|
+| Warm paper | `#F3EDE1` |
+| Main ink | `#262C32` |
+| Muted text | `#77736B` |
+| Walnut | `#684831` |
+| Warm wood | `#9B7351` |
+| Terracotta accent | `#C57D59` |
+| Warm highlight | `#E7B77E` |
+| Sage | `#768B70` |
+| Cool electronics | `#68BFC2` |
+
+You can refine these colors against the existing 3D environment.
+
+### Interface design rules
+
+- No glassmorphism.
+- No giant floating translucent cards.
+- No unnecessary borders.
+- No stacked popup cards.
+- No excessive shadows behind text.
+- Use generous whitespace.
+- Use strong typographic hierarchy.
+- Use subtle page transitions.
+- Use editorial grids and alignment.
+- Maintain a consistent spacing system.
+- Keep interface elements independent of the 3D objects.
+
+The 3D environment should be the visual centerpiece, while typography and content should complement it.
+
+---
+
+# PART 3 — NEW NAVIGATION EXPERIENCE
+
+Create two distinct navigation experiences:
+
+1. The central computer/monitor as the main portfolio.
+2. The individual hobby objects as secondary exploration sections.
+
+The monitor is the main entrance to my game design portfolio.
+
+## Initial room experience
+
+When the website loads:
+
+- Display the full room in a composed isometric overview.
+- Make the computer monitor the primary point of attention.
+- Use a subtle animated highlight around the monitor.
+- Add a very gentle emissive glow on the screen.
+- Keep the other hobby objects discoverable.
+- Do not immediately show large information cards.
+
+The monitor must visually communicate that it is clickable.
+
+### First-time visitor guidance
+
+The first interaction should encourage users to click the monitor.
+
+When the website loads, use a subtle visual cue:
+
+**Explore my work on the monitor**
+
+Use an elegant animated arrow, a small animated highlight or a gentle screen pulse.
+
+If the user has not interacted after five seconds, display a minimal contextual instruction:
+
+`Start here — click the monitor to explore my portfolio.`
+
+This must be a page-integrated hint, not a modal or popup.
+
+Once the user interacts with the monitor, dismiss the initial instruction.
+
+Do not repeatedly interrupt the user.
+
+---
+
+# PART 4 — THE MONITOR: PRIMARY PORTFOLIO GATEWAY
+
+This is the most important interaction.
+
+When the user clicks the computer monitor:
+
+1. Smoothly animate the camera toward the monitor.
+2. Bring the monitor screen into a clear, near-front-facing composition.
+3. Use a subtle depth-of-field or focus effect if performance permits.
+4. The monitor display should transition from its existing decorative screen to an actual portfolio interface.
+5. Display four featured project thumbnails.
+
+### Four project cards
+
+The monitor screen should display a clean 2 × 2 project gallery on desktop.
+
+Each card should include:
+
+- Project thumbnail.
+- Project title.
+- One-line description.
+- Small category or project type.
+- Hover interaction.
+- A visual indication that it can be opened.
+
+On clicking a card, open the corresponding project in a new tab.
+
+### Source of projects
+
+Inspect the actual GitHub repository:
+
+https://github.com/Deeneyyy/Dinesh_GameDesigner
+
+Read its README, source files, project documentation, project assets and existing project links.
+
+Identify four of the strongest available projects suitable for a game design portfolio.
+
+Do not invent project titles, screenshots, project descriptions or achievements.
+
+Prefer actual screenshots and thumbnails from the repository.
+
+If the repository has no usable thumbnail for a project, create a neutral visual placeholder using existing screenshots or design assets.
+
+Keep the project data centralized:
+
+```ts
+export interface PortfolioProject {
+  id: string;
+  title: string;
+  category: string;
+  description: string;
+  thumbnail: string;
+  url: string;
+}
+
+export const featuredProjects: PortfolioProject[] = [
+  // Populate using verified repository projects.
+];
+```
+
+Add a secondary link:
+
+**Explore full game design portfolio ↗**
+
+This should direct users to the verified main portfolio destination.
+
+### Technical requirement
+
+The thumbnails should appear to be part of the monitor display itself, not as a floating HTML popup in the middle of the room.
+
+Consider using:
+
+- A CanvasTexture for the monitor UI.
+- Four visually distinct thumbnail regions.
+- Raycasting against the monitor screen.
+- UV-coordinate mapping to identify which thumbnail was clicked.
+
+An appropriately positioned DOM screen layer is also acceptable if it remains accurately aligned with the 3D monitor at different camera positions and screen sizes.
+
+The interaction must remain functional during camera movement.
+
+---
+
+# PART 5 — HOBBY OBJECT NAVIGATION
+
+All other hobby objects should behave differently from the monitor.
+
+Clicking a hobby object should:
+
+1. Identify the selected object.
+2. Smoothly move the camera toward it.
+3. Compose the object on one side of the screen.
+4. Reveal the corresponding editorial content on the opposite side.
+5. Allow the user to browse related projects and links.
+
+Do not automatically redirect users when clicking the hobby object.
+
+The click should first open its dedicated exploration state.
+
+### Desktop layout
+
+Use an asymmetric layout.
+
+Example:
+
+```text
+----------------------------------------------------
+|                                                  |
+|  HOBBY NAME                    3D OBJECT          |
+|                                                  |
+|  Short introduction                                |
+|                                                  |
+|  Projects                                          |
+|  01. Project title                                 |
+|  02. Project title                                 |
+|  03. Project title                                 |
+|                                                  |
+|  View projects ↗                                   |
+|                                                  |
+----------------------------------------------------
+```
+
+The 3D object should occupy approximately 35–50% of the visual composition.
+
+The information area should use the remaining space.
+
+Allow the composition to alternate depending on the object's actual position in the room.
+
+For example:
+
+- Painting: object on the left, information on the right.
+- Gaming: object on the right, information on the left.
+- Self-hosting: object on the left, information on the right.
+- Arduino / ESP: object on the right, information on the left.
+- Photography: object on the left, information on the right.
+- Piano: object on the right, information on the left.
+- 3D Printing: object on the left, information on the right.
+
+These are initial layout suggestions. Adjust according to the actual camera composition.
+
+The object must not overlap the heading or project content.
+
+### Mobile layout
+
+Use a completely different composition rather than scaling down the desktop page.
+
+```text
+-----------------------------
+|                           |
+|        3D OBJECT          |
+|                           |
+|     Selected Hobby        |
+|                           |
+-----------------------------
+|                           |
+|  SECTION HEADING          |
+|                           |
+|  Description              |
+|                           |
+|  Featured Projects        |
+|                           |
+|  Project 01               |
+|  Project 02               |
+|  Project 03               |
+|                           |
+|  Explore project ↗        |
+|                           |
+-----------------------------
+```
+
+Requirements:
+
+- The 3D object snaps to the top section.
+- The information area occupies the bottom section.
+- Allow the user to scroll through longer project descriptions.
+- Do not allow the object to become too small.
+- Keep the object visible while the selected section is active.
+- Navigation should be touch friendly.
+- Avoid placing text over the 3D object.
+
+---
+
+# PART 6 — HOBBY STATIONS AND SCENE IMPROVEMENTS
+
+Preserve all seven current hobby stations, including Self-Hosting.
+
+## A. Painting
+
+Retain:
+
+- Tabletop easel.
+- Canvas.
+- Paintbrushes.
+- Paint palette.
+- Painting poster.
+
+Improve the composition and ensure the canvas faces the intended camera direction.
+
+Do not add further wall posters for other hobby sections.
+
+## B. Gaming
+
+Retain the game controller, computer peripherals and monitor.
+
+Improve the visual connection between:
+
+- Controller.
+- Monitor.
+- Keyboard.
+- Mouse.
+- Speakers.
+
+The monitor must be a separate, identifiable interaction target from the gaming controller.
+
+The monitor interaction must always have priority as the main portfolio entrance.
+
+## C. Self-Hosting — Simplify the server setup
+
+The current server rack is too technical and visually dominant.
+
+Replace or redesign the existing detailed rackmount server representation.
+
+I want a simple personal NAS setup.
+
+Add:
+
+- A compact 2-bay or 4-bay network attached storage unit.
+- Clean dark or warm-grey enclosure.
+- Subtle ventilation details.
+- Small status LEDs.
+- Two or three external hard disks lying nearby.
+- One SSD.
+- A visible network cable.
+- A few storage-related accessories.
+
+The NAS should look like a personal home storage system.
+
+Do not build an elaborate enterprise rack, patch panel or large server cabinet.
+
+The concept is:
+
+**I self-host and maintain my own digital workspace.**
+
+The physical representation should be cozy and understandable.
+
+## D. Arduino / ESP Electronics
+
+Retain the existing electronic components.
+
+Improve:
+
+- Board positioning.
+- Jumper wire curvature.
+- Component alignment.
+- OLED screen.
+- LED lighting.
+- Pin headers.
+
+Keep the board flat and physically grounded on the shelf.
+
+## E. Photography
+
+Retain the mirrorless/DSLR camera.
+
+Improve lens alignment and proportions.
+
+Add a small camera accessory or spare lens if appropriate.
+
+## F. Piano
+
+Retain the digital keyboard.
+
+Ensure:
+
+- Keys are aligned.
+- Black keys use proper musical grouping.
+- Keyboard is parallel to the desk edge.
+- Piano sits naturally on the desk.
+
+## G. 3D Printing
+
+Retain the compact 3D printer.
+
+Add:
+
+- Two or three filament spools.
+- Different filament colours.
+- Realistic winding.
+- A spool holder or small storage rack.
+- One or two spools tilted or leaning on top of the printer, where structurally believable.
+
+Do not make filament spools float unnaturally.
+
+Preserve the half-printed object and correct build plate alignment.
+
+---
+
+# PART 7 — BOOKSHELF: BOOKS, FILMS, ANIME AND MANGA
+
+Improve the existing bookshelf to make it feel like a personal collection.
+
+The collection should reflect interests in:
+
+- Game design.
+- Game development.
+- Art and painting.
+- Visual storytelling.
+- Photography.
+- Film and cinematography.
+- Animation.
+- VFX.
+- Anime.
+- Manga.
+- Technology.
+
+### Books
+
+Use small 3D book models with varied:
+
+- Spine widths.
+- Heights.
+- Colours.
+- Orientations.
+- Cover materials.
+
+Add text on book spines.
+
+Use an editable content array:
+
+```ts
+export const shelfBooks = [
+  { title: 'GAME DESIGN', category: 'Game Design' },
+  { title: 'LEVEL DESIGN', category: 'Game Design' },
+  { title: 'VISUAL STORYTELLING', category: 'Art' },
+  { title: 'WORLD BUILDING', category: 'Game Design' },
+  { title: 'PHOTOGRAPHY NOTES', category: 'Photography' },
+  { title: 'ANIMATION & VFX', category: 'Media' },
+];
+```
+
+These are generic display labels, not claims that these are the exact published books I own.
+
+Where actual titles can be established from the existing project data or verified collection, use those instead.
+
+### Anime and Manga collection
+
+Include a small collection of manga volumes, anime artbooks, and movie collections.
+
+Use:
+
+- Different spine colours.
+- Distinct cover art.
+- Small title text.
+- A few horizontally stacked volumes.
+
+Keep the books visually consistent with the existing wood and shelf colour palette.
+
+Do not invent personal favourites or claim that I own particular editions.
+
+Keep all book and media names editable in a central configuration file.
+
+The shelf should look naturally arranged rather than like a shop display.
+
+---
+
+# PART 8 — A BETTER PLANT
+
+The existing plant looks oversized and visually awkward.
+
+Replace it with a smaller, better-designed plant.
+
+Preferred direction:
+
+- A compact monstera or trailing pothos.
+- Natural leaf shapes.
+- More variation in leaf angles.
+- A few individual stems.
+- A proper planter with a refined silhouette.
+
+Avoid giant polygonal leaves.
+
+The plant should be decorative, not compete with the hobby objects.
+
+Keep it in a corner where it visually balances the room.
+
+---
+
+# PART 9 — PC MAINTENANCE DETAIL
+
+Add a personal PC maintenance scene near the computer tower, underneath or beside the desk.
+
+Include:
+
+- Desktop PC case.
+- A screwdriver resting on top of the case.
+- Small precision screwdrivers.
+- A few loose screws.
+- A small screwdriver kit or tool mat.
+- Optional removable side panel.
+
+Add a subtle physical label or small engraved plate:
+
+**I FIX MY OWN PC**
+
+The label should look like a small personal workshop detail, not a large banner.
+
+The visual should communicate that I enjoy repairing and maintaining my own hardware.
+
+---
+
+# PART 10 — EDUCATION CERTIFICATES
+
+Add three framed academic certificates on the upper-right portion of the hobby shelf.
+
+They should be recognizable as formal academic credentials.
+
+Use:
+
+- Proper framed document geometry.
+- Cream certificate paper.
+- Fine border decorations.
+- Institution name.
+- Degree title.
+- Graduation year.
+- A subtle embossed seal.
+- Carefully arranged orientations.
+
+The frames should face the room camera rather than being turned sideways.
+
+Do not use random decorative rectangles or illegible text to represent certificates.
+
+### Certificate 1 — Multimedia
+
+**Higher Diploma in Multimedia**  
+Image Institute
+
+2017–2018
+
+Note: The supplied resume currently lists the qualification as "Diploma in Multimedia" rather than "Higher Diploma in Multimedia". Keep the label configurable and use the exact official title from the actual award certificate when confirmed.
+
+### Certificate 2 — Fine Arts
+
+**Bachelor of Fine Arts**
+
+Government College of Fine Arts, Chennai
+
+June 2018 – June 2022
+
+First Class Distinction
+
+76.3%
+
+The presentation should clearly communicate painting and fine arts.
+
+### Certificate 3 — Game Design
+
+**Master of Design in Game Design**
+
+National Institute of Design, Bengaluru
+
+August 2022 – July 2025
+
+This should be the most prominently positioned academic certificate because it is directly related to my professional identity as a game designer.
+
+Arrange all three certificates on the right side of the upper shelf.
+
+They should be visible in the room overview and readable when their camera position is approached.
+
+---
+
+# PART 11 — CERTIFICATION AND AWARD DISPLAY
+
+Add three small physical award-style display objects near the certificates or on the shelf.
+
+They should use recognizable brand marks.
+
+These represent completed professional learning and certification milestones, not invented competition prizes or employment endorsements.
+
+### Unity
+
+Use the Unity brand mark and label:
+
+**Certified Associate Artist — Unity**
+
+### Google
+
+Use the Google brand mark and label:
+
+**Foundations of User Experience (UX) Design — Google**
+
+### Epic Games
+
+Use the Epic Games brand mark and label the relevant courses:
+
+- Introduction to Game Design.
+- Unreal Engine Fundamentals.
+- User Experience in Game Design.
+
+Display them as small plaques, framed certification badges or award-like stands.
+
+Use genuine brand assets where possible.
+
+Do not draw inaccurate approximations of brand logos.
+
+Do not imply that I won an official competition or received an award beyond the certifications listed in my resume.
+
+Also represent:
+
+**Adobe Graphic Designer Specialization**
+
+as a small additional framed credential or visual certification badge.
+
+Use the same overall style and materials as the academic certificates.
+
+---
+
+# PART 12 — VISUAL REPRESENTATION OF MY PROFESSIONAL EXPERIENCE
+
+Use the resume as the primary source of truth.
+
+I want my career and capabilities to be represented through actual physical objects and the editorial content shown when relevant stations are selected.
+
+Do not create a generic corporate resume popup.
+
+Instead, let the room reveal aspects of my background.
+
+## A. Terrabyte Technologies
+
+**Game Designer Intern**  
+Bengaluru  
+January 2025 – May 2025
+
+Represent this experience through:
+
+- A miniature soccer field or tactics board.
+- A small combat racing vehicle.
+- A game level layout sheet.
+- Small game balancing charts.
+- An enemy AI state diagram.
+- A gameplay flow diagram.
+
+In the associated content, communicate:
+
+- Contribution to a soccer mobile game and combat racing game.
+- Game flows and UX flows.
+- Gameplay balancing, difficulty and pacing.
+- AI behaviour patterns and algorithms.
+- Game levels and gameplay loops.
+- Dynamic sound design system for the soccer game.
+- Motion-matching animation quality checks.
+- User testing and playtesting.
+
+Do not add unsupported game titles or performance metrics.
+
+## B. Eduzo
+
+**Graphics & Visual Designer — Freelance**  
+Chennai  
+September 2024 – September 2025
+
+Visual representation:
+
+- Educational game interface.
+- Colourful learning icons.
+- Small illustrated learning cards.
+- UI wireframes.
+- Children's game visual design examples.
+
+Content should describe:
+
+- Complete visual design and UI for an educational game.
+- UX flows.
+- Game visual assets.
+- Icons and interface components.
+
+## C. Khadi and Village Industries Commission
+
+**Graphic Design Project**
+
+January 2023 – January 2024
+
+Visual representation:
+
+- Logo sketchbook.
+- Typography specimens.
+- Brand identity concepts.
+- Colour swatches.
+- Branding presentation sheets.
+
+Content:
+
+- Logo conceptualization.
+- Typography.
+- Colour theory.
+- Iterative refinement.
+- Brand identity.
+- Visual assets for national-level campaigns.
+
+## D. Union Public Service Commission
+
+**Graphic Design Project**
+
+January 2024 – January 2025
+
+Visual representation:
+
+- Publication layout sheets.
+- Logo development sketches.
+- Typography boards.
+- Government publication design samples.
+- Visual communication mockups.
+
+Content:
+
+- Logo development.
+- Visual identity.
+- Design and prototyping.
+- Government-related publication and communication materials.
+
+Keep the two government design projects distinct in the timeline.
+
+Do not falsely label them as full-time employment.
+
+---
+
+# PART 13 — SKILLS AND TOOLS DISPLAY
+
+Represent the skills visually through the existing hobby stations and small desk accessories.
+
+Avoid a huge collection of floating technology logos.
+
+Use the following actual resume skills:
+
+**Game Design**
+- Game Design.
+- Level Design.
+- Game Balancing.
+- AI Behaviour & Algorithms.
+- Playtesting & User Research.
+- UI & UX.
+
+**Software and Tools**
+- Unity.
+- Unreal Engine.
+- Maya & 3ds Max.
+- Figma.
+- Adobe Creative Suite.
+- Git.
+
+Potential physical representations:
+
+- Unity and Unreal credential plaques.
+- A game design notebook.
+- Figma-style UI wireframe sheets.
+- Level design map.
+- AI flowchart.
+- Game balancing spreadsheet.
+- Adobe colour palette and sketchbook.
+- Small Git/GitHub-related development notebook.
+
+The selected hobby's full-page content area can also show the relevant skills as simple inline text labels.
+
+Do not display fictional proficiency percentages.
+
+---
+
+# PART 14 — RESUME DATA ARCHITECTURE
+
+Centralize the resume information separately from scene geometry.
+
+Create:
+
+```text
+src/
+├── content/
+│   ├── resume.ts
+│   ├── education.ts
+│   ├── experience.ts
+│   ├── certifications.ts
+│   ├── featuredProjects.ts
+│   └── shelfCollection.ts
+```
+
+Use typed data structures.
+
+Example:
+
+```ts
+export interface EducationEntry {
+  id: string;
+  qualification: string;
+  institution: string;
+  location: string;
+  startDate: string;
+  endDate: string;
+  result?: string;
+  distinction?: string;
+  certificateModelId?: string;
+}
+```
+
+Scene objects should read their display titles and details from this data.
+
+This ensures that changing a qualification title, course name, or project description does not require editing the 3D geometry.
+
+Keep all links replaceable through configuration.
+
+---
+
+# PART 15 — CAMERA, SCROLL AND TRANSITION BEHAVIOUR
+
+Preserve the current GSAP-based scroll camera functionality.
+
+Add the new monitor interaction as an independent camera state.
+
+Recommended camera states:
+
+| State | Focus |
+|---|---|
+| 00 | Full room overview |
+| 01 | Main computer monitor |
+| 02 | Painting |
+| 03 | Gaming |
+| 04 | Self-Hosting / NAS |
+| 05 | Arduino / ESP |
+| 06 | Photography |
+| 07 | Piano |
+| 08 | 3D Printing |
+
+Use camera position, target, and FOV interpolation.
+
+When selecting a hobby:
+
+- Move camera with smooth easing.
+- Adjust camera composition for the corresponding editorial layout.
+- Keep the selected object clearly visible.
+- Never move the camera through the room geometry.
+- Avoid clipping the object.
+- Avoid extreme close-ups.
+- Return smoothly to the overview.
+
+Do not break existing scroll snapping.
+
+Support:
+
+- Mouse wheel.
+- Trackpad.
+- Touch swipe.
+- Keyboard arrows.
+- Navigation through a minimal progress indicator.
+
+Make sure users can always return to the full-room overview.
+
+The monitor click and scroll navigation must not fight one another.
+
+---
+
+# PART 16 — HOVER SHADERS AND OBJECT INTERACTIONS
+
+Retain and refine the custom shader system.
+
+The interactions should feel subtle, premium and responsive.
+
+### Initial state
+
+The monitor gets:
+
+- Slight emissive glow.
+- Subtle outline.
+- Soft screen illumination.
+- An occasional gentle pulse.
+
+### Hover state
+
+When hovering on an interactive hobby object:
+
+- Use a soft edge highlight.
+- Slight emissive response.
+- Very subtle scale adjustment.
+- Change cursor to pointer.
+- Optional small name label near the object.
+
+Avoid strong neon outlines.
+
+### Selected state
+
+The selected hobby should have a persistent subtle focus indication.
+
+The shader must distinguish between:
+
+- Initial monitor guidance.
+- Hover.
+- Active selection.
+- Normal idle state.
+
+Use shader uniforms instead of recreating materials on every frame.
+
+Ensure all effects remain performant.
+
+---
+
+# PART 17 — RESPONSIVE DESIGN
+
+Desktop:
+
+- Full room overview.
+- Strong editorial content composition.
+- 3D object placed left or right.
+- Information on the opposite side.
+- Monitor opens a four-project gallery.
+
+Tablet:
+
+- Adjust camera composition.
+- Reduce nonessential decorations.
+- Maintain readable typography.
+
+Mobile:
+
+- Object at the top.
+- Content at the bottom.
+- Simplified camera angles.
+- Scroll or swipe-based transitions.
+- Larger click targets.
+- No horizontal overflow.
+- No text behind 3D objects.
+- Allow the content area to scroll independently where needed.
+
+Test at:
+
+- 1440 × 900.
+- 1280 × 800.
+- 1024 × 768.
+- 768 × 1024.
+- 390 × 844.
+- 360 × 800.
+
+---
+
+# PART 18 — PERFORMANCE AND IMPLEMENTATION QUALITY
+
+Preserve the existing Three.js renderer and animation architecture.
+
+Requirements:
+
+- Avoid creating multiple WebGL renderers.
+- Avoid duplicate animation loops.
+- Dispose unused geometry and materials.
+- Keep raycasting efficient.
+- Reuse meshes and materials where appropriate.
+- Use InstancedMesh for repeating details.
+- Avoid excessive shadow-casting lights.
+- Keep pixel ratio reasonable on mobile.
+- Reduce unnecessary post-processing.
+- Ensure all camera transitions remain smooth.
+
+The new HTML interface must not block 3D pointer events outside its interactive controls.
+
+Ensure the monitor's interactive project cards remain keyboard accessible where possible.
+
+Use semantic HTML, accessible focus states, meaningful image alt text, and reduced-motion support.
+
+---
+
+# PART 19 — TESTING AND VISUAL QUALITY CONTROL
+
+Do not consider the implementation finished simply because the development server starts.
+
+Run the existing application and test everything.
+
+### Visual tests
+
+Inspect:
+
+1. Full room overview.
+2. Main monitor close-up.
+3. Painting focus.
+4. Gaming focus.
+5. NAS focus.
+6. Arduino / ESP focus.
+7. Photography focus.
+8. Piano focus.
+9. 3D printer focus.
+
+### Physical arrangement checks
+
+Ensure:
+
+- The desk remains one continuous L-shaped desk.
+- All objects sit on the intended shelf or tabletop.
+- Certificates face the camera.
+- Certificate frames do not intersect books or shelf dividers.
+- Award plaques do not float.
+- NAS and hard drives are correctly grounded.
+- Books have correct orientations.
+- Plant leaves do not intersect the wall or table unnaturally.
+- Printer filament spools are properly supported.
+- The screwdriver sits on the PC case.
+- The mouse, controller and keyboard are aligned.
+- Camera lenses face outward.
+- Piano keys occupy one consistent plane.
+
+### Interaction tests
+
+Verify:
+
+- Initial monitor highlight is visible.
+- The five-second instruction appears correctly.
+- Clicking the monitor activates the main project gallery.
+- All four project thumbnails open the correct destinations.
+- Clicking another hobby triggers its focus composition.
+- Hobby descriptions update correctly.
+- Project links work in new tabs.
+- The navigation returns to the overview.
+- Keyboard and touch navigation still work.
+
+### Design tests
+
+Verify that:
+
+- No old floating liquid-glass panels remain.
+- No central popup appears.
+- The typography is readable.
+- Content does not cover important 3D elements.
+- Desktop and mobile layouts have genuinely different compositions.
+- The 3D room remains the primary visual attraction.
+
+Produce screenshots of the final overview, monitor, all hobby sections, and mobile layouts.
+
+Fix any visual issues discovered during inspection.
+
+---
+
+# PART 20 — FINAL DELIVERABLE
+
+Deliver the complete, working updated project.
+
+Do not deliver just a redesign specification or a screenshot.
+
+The deliverable must contain:
+
+- Revised Three.js scene.
+- Updated camera states.
+- Updated hover shaders.
+- New editorial visual design system.
+- Monitor portfolio gateway with four verified projects.
+- Full-page hobby information layouts.
+- Updated hobby station models.
+- Three academic certificates.
+- Unity, Google, Epic Games and Adobe certification displays.
+- Resume-inspired physical props.
+- Revised NAS setup.
+- Bookshelf collection.
+- Improved plant.
+- PC repair details.
+- 3D printer filament spools.
+- Responsive mobile layout.
+- Updated README and development instructions.
+
+Run:
+
+```bash
+npm run lint
+npm run build
+```
+
+Fix errors before delivery.
+
+Keep the existing project's visual assets and code unless a change is necessary.
+
+## Final creative direction
+
+The experience should feel like someone has entered my personal creative world.
+
+The monitor reveals what I do professionally.
+
+The other objects reveal what I love doing, experimenting with, and learning.
+
+The shelf reveals my academic background, creative references and certifications.
+
+The workstation reveals my technical and artistic personality.
+
+Every object should have a reason to exist.
+
+**Do not make the room look like a showroom or a collection of unrelated props. Make it feel like one real person's small, warm, carefully maintained creative workspace.**

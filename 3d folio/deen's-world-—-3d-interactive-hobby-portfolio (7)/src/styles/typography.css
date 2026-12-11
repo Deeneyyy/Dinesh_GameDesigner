@@ -1,0 +1,93 @@
+/* ==========================================================================
+   TYPOGRAPHY SYSTEM — MANROPE (PRIMARY) + IBM PLEX MONO (TECHNICAL METADATA)
+   ========================================================================== */
+
+.font-sans,
+.font-body {
+  font-family: var(--font-sans);
+}
+
+.font-mono,
+.font-meta {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Main Introduction: Desktop 48px | Mobile 34px | Weight 700 */
+.type-main-intro {
+  font-family: var(--font-sans);
+  font-size: clamp(2.125rem, 3.3vw, 3rem);
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+
+/* Station Heading: Desktop 42px | Mobile 30px | Weight 700 */
+.type-station-heading {
+  font-family: var(--font-sans);
+  font-size: clamp(1.875rem, 2.9vw, 2.625rem);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.022em;
+  text-wrap: balance;
+}
+
+/* Secondary Heading: Desktop 26px | Mobile 21px | Weight 600 */
+.type-secondary-heading {
+  font-family: var(--font-sans);
+  font-size: clamp(1.3125rem, 1.8vw, 1.625rem);
+  font-weight: 600;
+  line-height: 1.24;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+
+/* Project Title: Desktop 22px | Mobile 19px | Weight 700 */
+.type-project-title {
+  font-family: var(--font-sans);
+  font-size: clamp(1.1875rem, 1.5vw, 1.375rem);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+}
+
+/* Body: Desktop 16px | Mobile 15px | Weight 400 */
+.type-body {
+  font-family: var(--font-sans);
+  font-size: clamp(0.9375rem, 1.08vw, 1rem);
+  font-weight: 400;
+  line-height: 1.62;
+  letter-spacing: 0em;
+  max-width: 62ch;
+}
+
+/* Supporting Text: Desktop 14px | Mobile 13px | Weight 400 */
+.type-support {
+  font-family: var(--font-sans);
+  font-size: clamp(0.8125rem, 0.95vw, 0.875rem);
+  font-weight: 400;
+  line-height: 1.56;
+  letter-spacing: 0em;
+  max-width: 60ch;
+}
+
+/* Navigation: Desktop 13px | Mobile 12px | Weight 600 */
+.type-nav {
+  font-family: var(--font-sans);
+  font-size: clamp(0.75rem, 0.88vw, 0.8125rem);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: 0.04em;
+}
+
+/* Metadata: Desktop 11px | Mobile 10px | Weight 500 */
+.type-meta {
+  font-family: var(--font-mono);
+  font-size: clamp(0.625rem, 0.76vw, 0.6875rem);
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
+}
