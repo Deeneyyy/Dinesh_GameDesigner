@@ -356,12 +356,26 @@ export const Editorial2DView: React.FC<Editorial2DViewProps> = ({
   const lastHandledScrollRequestNonceRef = useRef<number | null>(null);
   const wheelGateRef = useRef<WheelSnapGateState>(createWheelSnapGateState());
 
-  // Compute continuous single-stage scroll progress ("Same Section, Objects & Elements Come and Go")
+  // Compute continuous single-stage scroll progress on desktop, and zero-state section sync on mobile
   const updateScrollChoreography = useCallback(() => {
     const container = scrollContainerRef.current;
     if (!container) return;
 
     const totalSteps = Math.max(1, EDITORIAL_2D_SECTIONS.length - 1);
+    if (isMobileStickerMode) {
+      const slideHeight = Math.max(1, container.clientHeight);
+      const rawIdx = Math.round(container.scrollTop / slideHeight);
+      const activeIdx = Math.max(0, Math.min(totalSteps, rawIdx));
+      if (performance.now() >= programmaticScrollUntilRef.current) {
+        currentSectionIdxRef.current = activeIdx;
+      }
+      if (activeIdx !== lastEmittedActiveIdxRef.current) {
+        lastEmittedActiveIdxRef.current = activeIdx;
+        onActiveSectionChangeRef.current(activeIdx);
+      }
+      return;
+    }
+
     const maxScroll = Math.max(
       1,
       container.scrollHeight - container.clientHeight,
@@ -373,7 +387,7 @@ export const Editorial2DView: React.FC<Editorial2DViewProps> = ({
       currentSectionIdxRef.current = activeIdx;
     }
 
-    const fadeSpan = isMobileStickerMode ? 0.56 : 0.78;
+    const fadeSpan = 0.78;
     for (const spec of EDITORIAL_2D_SECTIONS) {
       // delta > 0 means incoming from below; delta === 0 means active; delta < 0 means exiting above
       const delta = spec.index - clampedProgress;
@@ -407,7 +421,36 @@ export const Editorial2DView: React.FC<Editorial2DViewProps> = ({
 
       const totalSteps = Math.max(1, EDITORIAL_2D_SECTIONS.length - 1);
       const targetIndex = Math.max(0, Math.min(totalSteps, Math.round(rawTargetIndex)));
-      const fadeSpan = isMobileStickerMode ? 0.56 : 0.78;
+
+      if (isMobileStickerMode) {
+        const applyMobileJump = (behavior: ScrollBehavior) => {
+          const slideHeight = Math.max(1, container.clientHeight);
+          const targetTop = targetIndex * slideHeight;
+          currentSectionIdxRef.current = targetIndex;
+          programmaticScrollUntilRef.current =
+            performance.now() + (behavior === 'smooth' ? 280 : 100);
+          if (behavior === 'smooth') {
+            container.scrollTo({ top: targetTop, behavior: 'smooth' });
+          } else {
+            container.scrollTop = targetTop;
+          }
+          if (targetIndex !== lastEmittedActiveIdxRef.current) {
+            lastEmittedActiveIdxRef.current = targetIndex;
+            onActiveSectionChangeRef.current(targetIndex);
+          }
+        };
+
+        if (immediate) {
+          applyMobileJump('auto');
+          return window.requestAnimationFrame(() => {
+            applyMobileJump('auto');
+          });
+        }
+        applyMobileJump('smooth');
+        return 0;
+      }
+
+      const fadeSpan = 0.78;
 
       const applyImmediateScroll = () => {
         if (scrollTweenRef.current) {
@@ -463,16 +506,15 @@ export const Editorial2DView: React.FC<Editorial2DViewProps> = ({
       );
       const targetTop = (targetIndex / totalSteps) * maxScroll;
       currentSectionIdxRef.current = targetIndex;
-      const tweenDuration = isMobileStickerMode ? 0.24 : 0.52;
-      programmaticScrollUntilRef.current =
-        performance.now() + (isMobileStickerMode ? 280 : 650);
+      const tweenDuration = 0.52;
+      programmaticScrollUntilRef.current = performance.now() + 650;
 
       // Temporarily suspend CSS mandatory scroll-snap during GSAP animation so Chromium never fights programmatic scrollTo
       container.style.scrollSnapType = 'none';
       scrollTweenRef.current = gsap.to(container, {
         scrollTop: targetTop,
         duration: tweenDuration,
-        ease: isMobileStickerMode ? 'power2.out' : 'power3.out',
+        ease: 'power3.out',
         overwrite: 'auto',
         onUpdate: () => {
           updateScrollChoreography();
@@ -646,10 +688,12 @@ export const Editorial2DView: React.FC<Editorial2DViewProps> = ({
     };
 
     container.addEventListener('scroll', handleScroll, { passive: true });
-    window.addEventListener('wheel', handleWheelSnap, {
-      passive: false,
-      capture: true,
-    });
+    if (!isMobileStickerMode) {
+      window.addEventListener('wheel', handleWheelSnap, {
+        passive: false,
+        capture: true,
+      });
+    }
     window.addEventListener('keydown', handleKeyDownSnap);
     window.addEventListener('resize', handleScroll);
 
@@ -661,11 +705,13 @@ export const Editorial2DView: React.FC<Editorial2DViewProps> = ({
       }
       container.style.scrollSnapType = '';
       container.removeEventListener('scroll', handleScroll);
-      window.removeEventListener('wheel', handleWheelSnap, true);
+      if (!isMobileStickerMode) {
+        window.removeEventListener('wheel', handleWheelSnap, true);
+      }
       window.removeEventListener('keydown', handleKeyDownSnap);
       window.removeEventListener('resize', handleScroll);
     };
-  }, [isActive, scrollToSectionIndex, updateScrollChoreography]);
+  }, [isActive, isMobileStickerMode, scrollToSectionIndex, updateScrollChoreography]);
 
   // Pointer drag-to-orbit & sub-prop raycast handlers for any 3D vignette stage
   const handleStagePointerDown = (
@@ -843,10 +889,16 @@ export const Editorial2DView: React.FC<Editorial2DViewProps> = ({
       } ${!isActive ? 'invisible' : ''}`}
     >
       {/* ============================================================================
-          PERSISTENT STICKY STAGE: Stays locked in place while 3D objects & UI elements
-          animate in and out as the user scrolls through the virtual scroll track.
+          MOBILE (< 768px): Native compositor-driven normal-flow snap stack.
+          DESKTOP (>= 768px): Sticky single stage synced with live WebGL vignettes.
           ============================================================================ */}
-      <div className="sticky top-0 left-0 w-full h-dvh overflow-hidden select-none">
+      <div
+        className={
+          isMobileStickerMode
+            ? 'w-full flex flex-col select-none'
+            : 'sticky top-0 left-0 w-full h-dvh overflow-hidden select-none'
+        }
+      >
         {/* ==========================================================================
             SLIDE 0: HERO OVERVIEW (Architectural Split-Screen Editorial Monograph
             + Framed Live 3D Studio Diorama + Full-Width Selected Works Strip)
@@ -854,15 +906,26 @@ export const Editorial2DView: React.FC<Editorial2DViewProps> = ({
         <section
           data-section-id="overview"
           aria-label="Workspace Hero Overview"
-          aria-hidden={!isActive || !heroChoreo.isVisible}
-          style={{
-            opacity: heroChoreo.presence,
-            visibility: isActive && heroChoreo.isVisible ? 'visible' : 'hidden',
-          }}
-          className={`absolute inset-0 w-full h-full flex flex-col justify-between pt-[54px] sm:pt-[70px] lg:pt-[74px] pb-[max(0.625rem,env(safe-area-inset-bottom))] sm:pb-4 lg:pb-6 pl-7 pr-3 sm:px-8 md:pl-20 lg:pl-24 md:pr-10 lg:pr-12 ${
-            isActive && heroChoreo.isPrimary
-              ? 'z-20 pointer-events-auto'
-              : 'z-10 pointer-events-none'
+          aria-hidden={
+            isMobileStickerMode ? !isActive : !isActive || !heroChoreo.isVisible
+          }
+          style={
+            isMobileStickerMode
+              ? undefined
+              : {
+                  opacity: heroChoreo.presence,
+                  visibility:
+                    isActive && heroChoreo.isVisible ? 'visible' : 'hidden',
+                }
+          }
+          className={`w-full flex flex-col justify-between pt-[54px] sm:pt-[70px] lg:pt-[74px] pb-[max(0.625rem,env(safe-area-inset-bottom))] sm:pb-4 lg:pb-6 pl-7 pr-3 sm:px-8 md:pl-20 lg:pl-24 md:pr-10 lg:pr-12 ${
+            isMobileStickerMode
+              ? 'relative h-dvh shrink-0 overflow-hidden snap-start snap-always z-10 pointer-events-auto'
+              : `absolute inset-0 h-full ${
+                  isActive && heroChoreo.isPrimary
+                    ? 'z-20 pointer-events-auto'
+                    : 'z-10 pointer-events-none'
+                }`
           }`}
         >
           <div className="w-full max-w-[1380px] mx-auto flex-1 min-h-0 flex flex-col justify-start sm:justify-between gap-2 sm:gap-4 lg:gap-5">
@@ -870,13 +933,15 @@ export const Editorial2DView: React.FC<Editorial2DViewProps> = ({
             <div className="shrink-0 sm:flex-1 sm:min-h-0 flex flex-col-reverse sm:justify-between lg:grid lg:grid-cols-12 gap-1.5 sm:gap-5 lg:gap-8 items-stretch">
               {/* LEFT COLUMN: Editorial Typographic Stage + Interactive Discipline Index */}
               <div
-                style={{
-                  transform: isMobileStickerMode
-                    ? `translate3d(0, ${(heroChoreo.delta * 16).toFixed(1)}px, 0)`
-                    : `translate3d(${(heroChoreo.delta * -22).toFixed(1)}px, ${(
-                        heroChoreo.delta * 42
-                      ).toFixed(1)}px, 0)`,
-                }}
+                style={
+                  isMobileStickerMode
+                    ? undefined
+                    : {
+                        transform: `translate3d(${(heroChoreo.delta * -22).toFixed(1)}px, ${(
+                          heroChoreo.delta * 42
+                        ).toFixed(1)}px, 0)`,
+                      }
+                }
                 className="lg:col-span-5 flex flex-col justify-between min-w-0 py-0 lg:py-2"
               >
                 <div className="flex flex-col justify-center lg:my-auto">
@@ -1075,16 +1140,18 @@ export const Editorial2DView: React.FC<Editorial2DViewProps> = ({
 
               {/* RIGHT COLUMN (TOP ON MOBILE): Open Floating 3D Miniature Studio Diorama */}
               <div
-                style={{
-                  transform: isMobileStickerMode
-                    ? `translate3d(0, ${(heroChoreo.delta * 12).toFixed(1)}px, 0)`
-                    : `translate3d(${(heroChoreo.delta * 20).toFixed(1)}px, ${(
-                        heroChoreo.delta * 34
-                      ).toFixed(1)}px, 0) scale(${(
-                        0.88 +
-                        0.12 * heroChoreo.presence
-                      ).toFixed(3)})`,
-                }}
+                style={
+                  isMobileStickerMode
+                    ? undefined
+                    : {
+                        transform: `translate3d(${(heroChoreo.delta * 20).toFixed(1)}px, ${(
+                          heroChoreo.delta * 34
+                        ).toFixed(1)}px, 0) scale(${(
+                          0.88 +
+                          0.12 * heroChoreo.presence
+                        ).toFixed(3)})`,
+                      }
+                }
                 className="lg:col-span-7 relative flex flex-col shrink-0 h-[clamp(118px,20dvh,178px)] sm:h-auto sm:flex-1 sm:max-h-[42dvh] lg:flex-none lg:max-h-none lg:min-h-0"
               >
                 {/* Soft Sculpted Contact Shadow Beneath the Floating 3D Miniature (Desktop WebGL) */}
@@ -1131,9 +1198,13 @@ export const Editorial2DView: React.FC<Editorial2DViewProps> = ({
             {/* FULL-WIDTH BOTTOM SHOWCASE STRIP: Adaptive 2x2 Visual Grid on Mobile, 4-Col Bar on Tablet/Desktop */}
             <div
               data-testid="hero-selected-works-strip"
-              style={{
-                transform: `translate3d(0, ${(heroChoreo.delta * (isMobileStickerMode ? 18 : 52)).toFixed(1)}px, 0)`,
-              }}
+              style={
+                isMobileStickerMode
+                  ? undefined
+                  : {
+                      transform: `translate3d(0, ${(heroChoreo.delta * 52).toFixed(1)}px, 0)`,
+                    }
+              }
               className={`flex-1 min-h-0 sm:flex-none sm:shrink-0 pt-2 sm:pt-3.5 border-t flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 sm:gap-4 ${
                 isNightMode ? 'border-white/[0.10]' : 'border-[#142024]/[0.11]'
               }`}
@@ -1187,8 +1258,8 @@ export const Editorial2DView: React.FC<Editorial2DViewProps> = ({
                     }
                     className={`group w-full h-auto min-h-[44px] flex flex-col sm:flex-row sm:items-center sm:gap-2.5 sm:p-2 rounded-xl border text-left overflow-hidden transition-all duration-150 cursor-pointer min-w-0 active:scale-[0.98] focus:outline-none focus-visible:ring-2 ${
                       isNightMode
-                        ? 'bg-[#0B1422]/86 hover:bg-[#101D30] border-white/[0.11] hover:border-[#42C2C9]/45 focus-visible:ring-[#42C2C9]'
-                        : 'bg-[#FAF8F4]/92 hover:bg-white border-[#142024]/[0.10] hover:border-[#0C636A]/45 shadow-[0_2px_10px_rgba(20,32,36,0.04)] focus-visible:ring-[#095C63]'
+                        ? 'bg-[#0B1422]/92 hover:bg-[#101D30] border-white/[0.11] hover:border-[#42C2C9]/45 focus-visible:ring-[#42C2C9]'
+                        : 'bg-[#FAF8F4]/95 hover:bg-white border-[#142024]/[0.10] hover:border-[#0C636A]/45 sm:shadow-[0_2px_10px_rgba(20,32,36,0.04)] focus-visible:ring-[#095C63]'
                     }`}
                   >
                     <div className="relative w-full h-[clamp(68px,13.2dvh,122px)] sm:w-[54px] sm:h-[42px] sm:rounded-lg overflow-hidden bg-[#06090C] shrink-0 flex items-center justify-center">
@@ -1266,31 +1337,48 @@ export const Editorial2DView: React.FC<Editorial2DViewProps> = ({
         <section
           data-section-id="monitor"
           aria-label="Featured Games Showcase"
-          aria-hidden={!isActive || !monitorChoreo.isVisible}
-          style={{
-            opacity: monitorChoreo.presence,
-            visibility: isActive && monitorChoreo.isVisible ? 'visible' : 'hidden',
-            background: isNightMode
-              ? 'linear-gradient(180deg, rgba(7,22,32,0.97) 0%, rgba(5,13,22,0.99) 50%, rgba(7,20,30,0.97) 100%)'
-              : 'linear-gradient(180deg, rgba(13,92,99,0.96) 0%, rgba(9,72,78,0.98) 50%, rgba(11,82,89,0.96) 100%)',
-          }}
-          className={`absolute inset-0 w-full h-full flex items-center justify-center pt-[60px] sm:pt-[76px] pb-[max(0.625rem,env(safe-area-inset-bottom))] sm:pb-6 pl-7 pr-2.5 sm:px-8 md:pl-20 lg:pl-24 md:pr-12 ${
-            isActive && monitorChoreo.isPrimary
-              ? 'z-20 pointer-events-auto'
-              : 'z-10 pointer-events-none'
+          aria-hidden={
+            isMobileStickerMode ? !isActive : !isActive || !monitorChoreo.isVisible
+          }
+          style={
+            isMobileStickerMode
+              ? undefined
+              : {
+                  opacity: monitorChoreo.presence,
+                  visibility:
+                    isActive && monitorChoreo.isVisible ? 'visible' : 'hidden',
+                  background: isNightMode
+                    ? 'linear-gradient(180deg, rgba(7,22,32,0.97) 0%, rgba(5,13,22,0.99) 50%, rgba(7,20,30,0.97) 100%)'
+                    : 'linear-gradient(180deg, rgba(13,92,99,0.96) 0%, rgba(9,72,78,0.98) 50%, rgba(11,82,89,0.96) 100%)',
+                }
+          }
+          className={`w-full flex items-center justify-center pt-[60px] sm:pt-[76px] pb-[max(0.625rem,env(safe-area-inset-bottom))] sm:pb-6 pl-7 pr-2.5 sm:px-8 md:pl-20 lg:pl-24 md:pr-12 ${
+            isMobileStickerMode
+              ? `relative h-dvh shrink-0 overflow-hidden snap-start snap-always z-10 pointer-events-auto ${
+                  isNightMode ? 'bg-[#06111B]' : 'bg-[#094A50]'
+                }`
+              : `absolute inset-0 h-full ${
+                  isActive && monitorChoreo.isPrimary
+                    ? 'z-20 pointer-events-auto'
+                    : 'z-10 pointer-events-none'
+                }`
           }`}
         >
           <div
-            style={{
-              transform: `translate3d(0, ${(monitorChoreo.delta * 72).toFixed(1)}px, 0) scale(${(
-                0.86 +
-                0.14 * monitorChoreo.presence
-              ).toFixed(3)})`,
-            }}
+            style={
+              isMobileStickerMode
+                ? undefined
+                : {
+                    transform: `translate3d(0, ${(monitorChoreo.delta * 72).toFixed(1)}px, 0) scale(${(
+                      0.86 +
+                      0.14 * monitorChoreo.presence
+                    ).toFixed(3)})`,
+                  }
+            }
             className="w-full max-w-[1320px] h-full max-h-[calc(100dvh-74px)] sm:h-[82dvh] sm:max-h-[820px] mx-auto flex flex-col"
           >
             {/* Stylized Widescreen Studio Monitor Outer Bezel */}
-            <div className="relative flex-1 min-h-0 flex flex-col rounded-[18px] sm:rounded-[30px] bg-[#161D22] p-1.5 sm:p-3.5 lg:p-4 border-2 sm:border-[6px] border-[#222C33] shadow-[0_28px_80px_rgba(0,0,0,0.52),inset_0_1px_0_rgba(255,255,255,0.12)]">
+            <div className="relative flex-1 min-h-0 flex flex-col rounded-[18px] sm:rounded-[30px] bg-[#161D22] p-1.5 sm:p-3.5 lg:p-4 border-2 sm:border-[6px] border-[#222C33] shadow-sm sm:shadow-[0_28px_80px_rgba(0,0,0,0.52),inset_0_1px_0_rgba(255,255,255,0.12)]">
               {/* Inner Monitor Screen Panel */}
               <div className="relative flex-1 min-h-0 rounded-[13px] sm:rounded-[20px] bg-[#0B1013] text-[#F4EFE8] overflow-hidden border border-white/[0.08] flex flex-col justify-between">
                 {/* Monitor Header Bar */}
@@ -1614,15 +1702,26 @@ export const Editorial2DView: React.FC<Editorial2DViewProps> = ({
               key={spec.id}
               data-section-id={spec.id}
               aria-label={station.name}
-              aria-hidden={!isActive || !choreo.isVisible}
-              style={{
-                opacity: choreo.presence,
-                visibility: isActive && choreo.isVisible ? 'visible' : 'hidden',
-              }}
-              className={`absolute inset-0 w-full h-full flex items-center pt-[56px] sm:pt-18 lg:pt-16 pb-[max(0.625rem,env(safe-area-inset-bottom))] sm:pb-6 pl-7 pr-3 sm:px-8 md:pl-20 lg:pl-24 md:pr-12 ${
-                isActive && choreo.isPrimary
-                  ? 'z-20 pointer-events-auto'
-                  : 'z-10 pointer-events-none'
+              aria-hidden={
+                isMobileStickerMode ? !isActive : !isActive || !choreo.isVisible
+              }
+              style={
+                isMobileStickerMode
+                  ? undefined
+                  : {
+                      opacity: choreo.presence,
+                      visibility:
+                        isActive && choreo.isVisible ? 'visible' : 'hidden',
+                    }
+              }
+              className={`w-full flex items-center pt-[56px] sm:pt-18 lg:pt-16 pb-[max(0.625rem,env(safe-area-inset-bottom))] sm:pb-6 pl-7 pr-3 sm:px-8 md:pl-20 lg:pl-24 md:pr-12 ${
+                isMobileStickerMode
+                  ? 'relative h-dvh shrink-0 overflow-hidden snap-start snap-always z-10 pointer-events-auto'
+                  : `absolute inset-0 h-full ${
+                      isActive && choreo.isPrimary
+                        ? 'z-20 pointer-events-auto'
+                        : 'z-10 pointer-events-none'
+                    }`
               }`}
             >
               <div className="max-w-[1320px] mx-auto w-full h-full lg:h-auto flex flex-col justify-center sm:justify-between lg:grid lg:grid-cols-12 gap-2 sm:gap-6 lg:gap-12 items-center">
@@ -1635,17 +1734,12 @@ export const Editorial2DView: React.FC<Editorial2DViewProps> = ({
                   {isMobileStickerMode ? (
                     <div
                       data-testid={`vignette-stage-${spec.id}`}
-                      style={{
-                        transform: `translate3d(0, ${(choreo.delta * 14).toFixed(1)}px, 0) scale(${(0.95 + 0.05 * choreo.presence).toFixed(3)})`,
-                      }}
                       className="relative w-full h-[24dvh] sm:h-[36dvh] flex items-center justify-center py-1 select-none"
                     >
                       <MobileStickerStage
                         stageId={spec.id}
                         alt={station.name}
                         isNightMode={isNightMode}
-                        scrollDelta={choreo.delta}
-                        presence={choreo.presence}
                         onTap={() => {
                           const targetRoute = resolveRouteForStudioTarget({
                             hobbyId: station.id,
@@ -1683,11 +1777,13 @@ export const Editorial2DView: React.FC<Editorial2DViewProps> = ({
                 {/* Bottom on Mobile / 50% Opposite Side on Desktop: Stagger-Animated Accessible Station Card */}
                 <div
                   data-touch-scroll="true"
-                  style={{
-                    transform: isMobileStickerMode
-                      ? `translate3d(0, ${(choreo.delta * 20).toFixed(1)}px, 0)`
-                      : `translate3d(${cardShiftX.toFixed(1)}px, ${cardShiftY.toFixed(1)}px, 0) scale(${cardScale.toFixed(3)})`,
-                  }}
+                  style={
+                    isMobileStickerMode
+                      ? undefined
+                      : {
+                          transform: `translate3d(${cardShiftX.toFixed(1)}px, ${cardShiftY.toFixed(1)}px, 0) scale(${cardScale.toFixed(3)})`,
+                        }
+                  }
                   className={`w-full lg:col-span-6 max-h-[62dvh] sm:max-h-none overflow-y-auto editorial-scroll sm:my-auto lg:my-0 ${
                     spec.objectOnRight ? 'lg:order-1' : 'lg:order-2'
                   }`}
@@ -1695,8 +1791,8 @@ export const Editorial2DView: React.FC<Editorial2DViewProps> = ({
                   <div
                     className={`rounded-2xl sm:backdrop-blur-md p-3.5 sm:p-7 lg:p-10 md:transition-colors md:duration-300 ${
                       isNightMode
-                        ? 'bg-[#0B1320]/88 border border-white/15 ring-1 ring-[#42C2C9]/20 shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_20px_50px_rgba(0,0,0,0.55)]'
-                        : 'bg-[#FAF8F4]/94 border border-white/95 ring-1 ring-[#1C1B18]/[0.07] shadow-[inset_0_1px_0_rgba(255,255,255,0.98),0_16px_40px_rgba(28,25,22,0.08)]'
+                        ? 'bg-[#0B1320]/94 border border-white/15 ring-1 ring-[#42C2C9]/20 shadow-sm sm:shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_20px_50px_rgba(0,0,0,0.55)]'
+                        : 'bg-[#FAF8F4]/98 border border-white/95 ring-1 ring-[#1C1B18]/[0.07] shadow-sm sm:shadow-[inset_0_1px_0_rgba(255,255,255,0.98),0_16px_40px_rgba(28,25,22,0.08)]'
                     }`}
                   >
                     {/* Category Eyebrow (Stagger Step 1) */}
@@ -1873,15 +1969,26 @@ export const Editorial2DView: React.FC<Editorial2DViewProps> = ({
         <section
           data-section-id="contact"
           aria-label="Get in Touch & Contact Profile"
-          aria-hidden={!isActive || !contactChoreo.isVisible}
-          style={{
-            opacity: contactChoreo.presence,
-            visibility: isActive && contactChoreo.isVisible ? 'visible' : 'hidden',
-          }}
-          className={`absolute inset-0 w-full h-full flex items-center pt-[56px] sm:pt-18 lg:pt-16 pb-[max(0.625rem,env(safe-area-inset-bottom))] sm:pb-6 pl-7 pr-3 sm:px-8 md:pl-20 lg:pl-24 md:pr-12 ${
-            isActive && contactChoreo.isPrimary
-              ? 'z-20 pointer-events-auto'
-              : 'z-10 pointer-events-none'
+          aria-hidden={
+            isMobileStickerMode ? !isActive : !isActive || !contactChoreo.isVisible
+          }
+          style={
+            isMobileStickerMode
+              ? undefined
+              : {
+                  opacity: contactChoreo.presence,
+                  visibility:
+                    isActive && contactChoreo.isVisible ? 'visible' : 'hidden',
+                }
+          }
+          className={`w-full flex items-center pt-[56px] sm:pt-18 lg:pt-16 pb-[max(0.625rem,env(safe-area-inset-bottom))] sm:pb-6 pl-7 pr-3 sm:px-8 md:pl-20 lg:pl-24 md:pr-12 ${
+            isMobileStickerMode
+              ? 'relative h-dvh shrink-0 overflow-hidden snap-start snap-always z-10 pointer-events-auto'
+              : `absolute inset-0 h-full ${
+                  isActive && contactChoreo.isPrimary
+                    ? 'z-20 pointer-events-auto'
+                    : 'z-10 pointer-events-none'
+                }`
           }`}
         >
           <div className="sr-only" role="status" aria-live="polite">
@@ -1893,17 +2000,12 @@ export const Editorial2DView: React.FC<Editorial2DViewProps> = ({
               {isMobileStickerMode ? (
                 <div
                   data-testid="vignette-stage-contact"
-                  style={{
-                    transform: `translate3d(0, ${(contactChoreo.delta * 14).toFixed(1)}px, 0) scale(${(0.95 + 0.05 * contactChoreo.presence).toFixed(3)})`,
-                  }}
                   className="relative w-full h-[23dvh] sm:h-[36dvh] flex items-center justify-center py-1 select-none"
                 >
                   <MobileStickerStage
                     stageId="contact"
                     alt={HOBBY_STATION_MAP.contact.name}
                     isNightMode={isNightMode}
-                    scrollDelta={contactChoreo.delta}
-                    presence={contactChoreo.presence}
                     onTap={() => onOpenRoute?.({ page: 'contact' })}
                   />
                 </div>
@@ -1932,23 +2034,25 @@ export const Editorial2DView: React.FC<Editorial2DViewProps> = ({
             {/* Bottom on Mobile / Right 50% on Desktop: "Get in Touch" Card */}
             <div
               data-touch-scroll="true"
-              style={{
-                transform: isMobileStickerMode
-                  ? `translate3d(0, ${(contactChoreo.delta * 20).toFixed(1)}px, 0)`
-                  : `translate3d(${(
-                      (1 - contactChoreo.presence) * 38
-                    ).toFixed(1)}px, ${(contactChoreo.delta * 68).toFixed(1)}px, 0) scale(${(
-                      0.88 +
-                      0.12 * contactChoreo.presence
-                    ).toFixed(3)})`,
-              }}
+              style={
+                isMobileStickerMode
+                  ? undefined
+                  : {
+                      transform: `translate3d(${(
+                        (1 - contactChoreo.presence) * 38
+                      ).toFixed(1)}px, ${(contactChoreo.delta * 68).toFixed(1)}px, 0) scale(${(
+                        0.88 +
+                        0.12 * contactChoreo.presence
+                      ).toFixed(3)})`,
+                    }
+              }
               className="w-full lg:col-span-6 max-h-[62dvh] sm:max-h-[54vh] lg:max-h-none overflow-y-auto editorial-scroll sm:my-auto lg:my-0"
             >
               <div
                 className={`rounded-2xl p-3.5 sm:p-7 lg:p-9 md:transition-colors md:duration-300 ${
                   isNightMode
-                    ? 'bg-[#091822]/92 border border-[#42C2C9]/40 ring-1 ring-[#42C2C9]/20 shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_20px_52px_rgba(0,0,0,0.58)]'
-                    : 'bg-white/95 border-2 border-[#2EC4B6]/65 ring-1 ring-[#0D9494]/20 shadow-[inset_0_1px_0_rgba(255,255,255,1),0_18px_48px_rgba(13,148,148,0.14)]'
+                    ? 'bg-[#091822]/96 border border-[#42C2C9]/40 ring-1 ring-[#42C2C9]/20 shadow-sm sm:shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_20px_52px_rgba(0,0,0,0.58)]'
+                    : 'bg-white/98 border-2 border-[#2EC4B6]/65 ring-1 ring-[#0D9494]/20 shadow-sm sm:shadow-[inset_0_1px_0_rgba(255,255,255,1),0_18px_48px_rgba(13,148,148,0.14)]'
                 }`}
               >
                 <p
@@ -2261,24 +2365,26 @@ export const Editorial2DView: React.FC<Editorial2DViewProps> = ({
       </div>
 
       {/* ============================================================================
-          VIRTUAL SCROLL WAYPOINT TRACK: Drives native scrolling & snap points while
-          keeping the Sticky Stage locked in the viewport.
+          VIRTUAL SCROLL WAYPOINT TRACK (Desktop >= 768px only): Drives native
+          scrolling & snap points while keeping the Sticky Stage locked in the viewport.
           ============================================================================ */}
-      <div
-        aria-hidden="true"
-        className="relative -mt-[100dvh] w-full pointer-events-none"
-      >
-        {EDITORIAL_2D_SECTIONS.map((spec) => (
-          <div
-            key={`waypoint-${spec.id}`}
-            ref={(el) => {
-              if (el) waypointElsRef.current.set(spec.index, el);
-            }}
-            data-waypoint-index={spec.index}
-            className="w-full h-[100dvh] snap-start snap-always"
-          />
-        ))}
-      </div>
+      {!isMobileStickerMode && (
+        <div
+          aria-hidden="true"
+          className="relative -mt-[100dvh] w-full pointer-events-none"
+        >
+          {EDITORIAL_2D_SECTIONS.map((spec) => (
+            <div
+              key={`waypoint-${spec.id}`}
+              ref={(el) => {
+                if (el) waypointElsRef.current.set(spec.index, el);
+              }}
+              data-waypoint-index={spec.index}
+              className="w-full h-[100dvh] snap-start snap-always"
+            />
+          ))}
+        </div>
+      )}
     </div>
   );
 };

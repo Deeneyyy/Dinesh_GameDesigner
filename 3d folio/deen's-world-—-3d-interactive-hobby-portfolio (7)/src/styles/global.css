@@ -241,11 +241,11 @@ body {
 }
 
 @media (max-width: 767px) {
-  .animate-rail-expand {
-    animation-duration: 120ms;
-  }
+  .animate-scroll-beam,
+  .animate-scroll-chevron,
+  .animate-rail-expand,
   .animate-rail-collapse {
-    animation-duration: 100ms;
+    animation: none !important;
   }
 }
 

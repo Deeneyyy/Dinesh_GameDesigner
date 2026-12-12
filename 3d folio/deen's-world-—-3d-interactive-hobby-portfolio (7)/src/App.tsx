@@ -3769,21 +3769,23 @@ export default function App() {
       data-open-drawer={openDrawerId ?? ''}
       onContextMenu={(e) => e.preventDefault()}
       style={{
-        backgroundImage: isNightMode
-          ? isContactView
-            ? 'radial-gradient(circle at 42% 46%, #0C2833 0%, #071722 52%, #040B14 100%)'
-            : is2DMode
-              ? 'radial-gradient(circle at 46% 42%, #111D30 0%, #09111F 56%, #040812 100%)'
-              : isIsolatedObjectView
-                ? 'radial-gradient(circle at 38% 50%, #101F32 0%, #091220 58%, #040914 100%)'
-                : 'radial-gradient(circle at 48% 46%, #131E33 0%, #09111F 54%, #040812 100%)'
-          : isContactView
-            ? 'linear-gradient(135deg, #E0F2FE 0%, #E4FBF8 48%, #F0FDFA 100%)'
-            : is2DMode
-              ? 'radial-gradient(circle at 46% 42%, #FAF8F4 0%, #F4F2EE 58%, #E8E1D5 100%)'
-              : isIsolatedObjectView
-                ? 'radial-gradient(circle at 38% 50%, #FBF9F5 0%, #F5F1E9 62%, #ECE5DA 100%)'
-                : 'radial-gradient(circle at 46% 44%, #EBE1D4 0%, #DFD3C3 56%, #D1C2B0 100%)',
+        backgroundImage: !isDesktopViewport
+          ? undefined
+          : isNightMode
+            ? isContactView
+              ? 'radial-gradient(circle at 42% 46%, #0C2833 0%, #071722 52%, #040B14 100%)'
+              : is2DMode
+                ? 'radial-gradient(circle at 46% 42%, #111D30 0%, #09111F 56%, #040812 100%)'
+                : isIsolatedObjectView
+                  ? 'radial-gradient(circle at 38% 50%, #101F32 0%, #091220 58%, #040914 100%)'
+                  : 'radial-gradient(circle at 48% 46%, #131E33 0%, #09111F 54%, #040812 100%)'
+            : isContactView
+              ? 'linear-gradient(135deg, #E0F2FE 0%, #E4FBF8 48%, #F0FDFA 100%)'
+              : is2DMode
+                ? 'radial-gradient(circle at 46% 42%, #FAF8F4 0%, #F4F2EE 58%, #E8E1D5 100%)'
+                : isIsolatedObjectView
+                  ? 'radial-gradient(circle at 38% 50%, #FBF9F5 0%, #F5F1E9 62%, #ECE5DA 100%)'
+                  : 'radial-gradient(circle at 46% 44%, #EBE1D4 0%, #DFD3C3 56%, #D1C2B0 100%)',
       }}
       className={`fixed inset-0 w-screen h-dvh overflow-hidden select-none transition-colors duration-200 md:duration-700 ${
         isNightMode
