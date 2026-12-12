@@ -42,6 +42,7 @@ export const MobileStickerStage: React.FC<MobileStickerStageProps> = ({
   className = '',
 }) => {
   const src = getMobileStickerSrc(stageId);
+  const isAboveTheFoldHero = stageId === 'overview';
 
   return (
     <div
@@ -55,7 +56,8 @@ export const MobileStickerStage: React.FC<MobileStickerStageProps> = ({
         src={src}
         alt={alt}
         loading="eager"
-        decoding="async"
+        decoding={isAboveTheFoldHero ? 'sync' : 'async'}
+        fetchPriority={isAboveTheFoldHero ? 'high' : 'auto'}
         draggable={false}
         className="block w-full h-full max-w-full max-h-full object-contain pointer-events-none"
       />
