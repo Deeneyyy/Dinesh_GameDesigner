@@ -3785,7 +3785,7 @@ export default function App() {
                 ? 'radial-gradient(circle at 38% 50%, #FBF9F5 0%, #F5F1E9 62%, #ECE5DA 100%)'
                 : 'radial-gradient(circle at 46% 44%, #EBE1D4 0%, #DFD3C3 56%, #D1C2B0 100%)',
       }}
-      className={`fixed inset-0 w-screen h-dvh overflow-hidden select-none transition-colors duration-700 ${
+      className={`fixed inset-0 w-screen h-dvh overflow-hidden select-none transition-colors duration-200 md:duration-700 ${
         isNightMode
           ? isContactView
             ? 'bg-[#06141F] text-[#F1F5F9]'
@@ -3858,10 +3858,10 @@ export default function App() {
         />
       )}
 
-      {/* Smooth 400ms Mode Switch Crossfade & Backdrop Blur Transition Overlay */}
+      {/* Smooth Mode Switch Crossfade & Backdrop Blur Transition Overlay (Desktop only) */}
       <div
         aria-hidden="true"
-        className={`pointer-events-none fixed inset-0 z-25 backdrop-blur-md transition-opacity duration-400 ${
+        className={`hidden md:block pointer-events-none fixed inset-0 z-25 backdrop-blur-md transition-opacity duration-300 ${
           isNightMode ? 'bg-[#070E1A]/55' : 'bg-[#F4F2EE]/45'
         } ${isModeTransitioning ? 'opacity-100' : 'opacity-0'}`}
       />

@@ -285,7 +285,7 @@ export const PortfolioHUD: React.FC<PortfolioHUDProps> = ({
           type="button"
           onClick={() => onSelectSection(0)}
           aria-label="Deen's Workspace Home"
-          className={`inline-flex items-center justify-center min-h-[44px] sm:min-h-[40px] h-11 sm:h-10 px-3 sm:px-4.5 text-left group focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0C636A] cursor-pointer shrink-0 rounded-lg backdrop-blur-md backdrop-saturate-150 transition-all duration-300 ${
+          className={`inline-flex items-center justify-center min-h-[44px] sm:min-h-[40px] h-11 sm:h-10 px-3 sm:px-4.5 text-left group focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0C636A] cursor-pointer shrink-0 rounded-lg md:backdrop-blur-md md:backdrop-saturate-150 transition-colors duration-150 md:duration-250 ${
             isNightMode
               ? 'bg-[#0C1524]/74 hover:bg-[#142238]/88 border border-white/15 ring-1 ring-white/[0.06] hover:border-[#38B6BE]/45 shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_8px_24px_rgba(0,0,0,0.42)]'
               : 'bg-[#F4EFE8]/90 hover:bg-white border border-white/90 ring-1 ring-[#142024]/[0.08] hover:ring-[#0C636A]/30 shadow-[inset_0_1px_0_rgba(255,255,255,0.95),0_6px_20px_rgba(20,32,36,0.08)]'
@@ -373,7 +373,7 @@ export const PortfolioHUD: React.FC<PortfolioHUDProps> = ({
               onClick={onToggleNightMode}
               aria-label={isNightMode ? 'Switch to Day Mode' : 'Switch to Night Mode'}
               title={isNightMode ? 'Switch to Day Mode' : 'Switch to Night Mode'}
-              className={`inline-flex items-center justify-center w-11 h-11 sm:w-10 sm:h-10 rounded-lg backdrop-blur-md backdrop-saturate-150 transition-all duration-300 cursor-pointer focus-visible:ring-2 focus-visible:ring-[#0C636A] ${
+              className={`inline-flex items-center justify-center w-11 h-11 sm:w-10 sm:h-10 rounded-lg md:backdrop-blur-md md:backdrop-saturate-150 transition-colors duration-150 md:duration-250 cursor-pointer focus-visible:ring-2 focus-visible:ring-[#0C636A] ${
                 isNightMode
                   ? 'bg-[#0C1524]/74 hover:bg-[#142238]/88 text-[#42C2C9] border border-white/15 ring-1 ring-white/[0.06] shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_8px_24px_rgba(0,0,0,0.42)]'
                   : 'bg-[#F4EFE8]/90 hover:bg-white text-[#0C636A] border border-white/90 ring-1 ring-[#142024]/[0.08] shadow-[inset_0_1px_0_rgba(255,255,255,0.95),0_6px_20px_rgba(20,32,36,0.08)]'
@@ -444,7 +444,7 @@ export const PortfolioHUD: React.FC<PortfolioHUDProps> = ({
                 ? onOpenRoute({ page: 'resume' })
                 : setIsResumeOpen(true)
             }
-            className={`inline-flex items-center justify-center min-h-[44px] sm:min-h-[40px] h-11 sm:h-10 px-3.5 sm:px-4 rounded-lg type-nav uppercase backdrop-blur-md backdrop-saturate-150 transition-all duration-300 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0C636A] whitespace-nowrap ${
+            className={`inline-flex items-center justify-center min-h-[44px] sm:min-h-[40px] h-11 sm:h-10 px-3.5 sm:px-4 rounded-lg type-nav uppercase md:backdrop-blur-md md:backdrop-saturate-150 transition-colors duration-150 md:duration-250 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0C636A] whitespace-nowrap ${
               isNightMode
                 ? 'bg-[#0C1524]/74 hover:bg-[#142238]/88 text-[#E6EEF6] hover:text-[#4ED2D8] border border-white/15 ring-1 ring-white/[0.06] shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_8px_24px_rgba(0,0,0,0.42)]'
                 : 'bg-[#F4EFE8]/90 hover:bg-white text-[#142024] hover:text-[#0C636A] border border-white/90 ring-1 ring-[#142024]/[0.08] hover:ring-[#0C636A]/25 shadow-[inset_0_1px_0_rgba(255,255,255,0.95),0_6px_20px_rgba(20,32,36,0.08)]'

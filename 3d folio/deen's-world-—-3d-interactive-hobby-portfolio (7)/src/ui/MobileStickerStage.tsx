@@ -49,9 +49,9 @@ export const MobileStickerStage: React.FC<MobileStickerStageProps> = ({
   });
 
   const src = getMobileStickerSrc(stageId);
-  const clampedPresence = Math.max(0.15, Math.min(1, presence));
-  const scrollTiltDeg = Math.max(-2.5, Math.min(2.5, -scrollDelta * 2.2));
-  const sheenOffsetPct = Math.max(-35, Math.min(35, scrollDelta * 36 + tilt.ry * 3));
+  const clampedPresence = Math.max(0.25, Math.min(1, presence));
+  const scrollTiltDeg = tilt.active ? 0 : Math.max(-1.6, Math.min(1.6, -scrollDelta * 1.4));
+  const sheenOffsetPct = tilt.active ? Math.max(-28, Math.min(28, tilt.ry * 3.2)) : 0;
 
   const updateTiltFromPointer = (e: React.PointerEvent<HTMLDivElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
@@ -59,8 +59,8 @@ export const MobileStickerStage: React.FC<MobileStickerStageProps> = ({
     const nx = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
     const ny = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
     setTilt({
-      rx: Math.max(-7, Math.min(7, -ny * 7)),
-      ry: Math.max(-8, Math.min(8, nx * 8)),
+      rx: Math.max(-6, Math.min(6, -ny * 6)),
+      ry: Math.max(-7, Math.min(7, nx * 7)),
       active: true,
     });
   };
@@ -83,20 +83,22 @@ export const MobileStickerStage: React.FC<MobileStickerStageProps> = ({
       className={`relative w-full h-full flex items-center justify-center select-none ${
         onTap ? 'cursor-pointer' : ''
       } ${className}`}
-      style={{ perspective: '760px' }}
+      style={{
+        perspective: '760px',
+        filter: isNightMode
+          ? 'drop-shadow(0 6px 10px rgba(0, 0, 0, 0.38))'
+          : 'drop-shadow(0 5px 8px rgba(24, 20, 16, 0.14))',
+      }}
     >
       <div
-        className="relative w-full h-full flex items-center justify-center transition-transform duration-200 ease-out will-change-transform"
+        className="relative w-full h-full flex items-center justify-center transition-transform duration-100 ease-out will-change-transform"
         style={{
           transform: `rotateX(${tilt.rx.toFixed(2)}deg) rotateY(${tilt.ry.toFixed(
             2,
           )}deg) rotateZ(${scrollTiltDeg.toFixed(2)}deg) scale(${(
-            (tilt.active ? 1.03 : 1) *
-            (0.92 + 0.08 * clampedPresence)
+            (tilt.active ? 1.035 : 1) *
+            (0.95 + 0.05 * clampedPresence)
           ).toFixed(3)})`,
-          filter: isNightMode
-            ? 'drop-shadow(0 10px 16px rgba(0, 0, 0, 0.45)) drop-shadow(0 0 10px rgba(66, 194, 201, 0.14))'
-            : 'drop-shadow(0 8px 14px rgba(24, 20, 16, 0.16)) drop-shadow(0 2px 4px rgba(24, 20, 16, 0.08))',
         }}
       >
         <img

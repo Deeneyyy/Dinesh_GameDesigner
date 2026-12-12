@@ -373,11 +373,12 @@ export const Editorial2DView: React.FC<Editorial2DViewProps> = ({
       currentSectionIdxRef.current = activeIdx;
     }
 
+    const fadeSpan = isMobileStickerMode ? 0.56 : 0.78;
     for (const spec of EDITORIAL_2D_SECTIONS) {
       // delta > 0 means incoming from below; delta === 0 means active; delta < 0 means exiting above
       const delta = spec.index - clampedProgress;
       const absDelta = Math.abs(delta);
-      const rawPresence = Math.max(0, Math.min(1, 1 - absDelta / 0.78));
+      const rawPresence = Math.max(0, Math.min(1, 1 - absDelta / fadeSpan));
       const smoothPresence =
         rawPresence * rawPresence * (3 - 2 * rawPresence);
       const signedOffset = Math.max(-1.25, Math.min(1.25, -delta));
@@ -397,7 +398,7 @@ export const Editorial2DView: React.FC<Editorial2DViewProps> = ({
       lastEmittedActiveIdxRef.current = activeIdx;
       onActiveSectionChangeRef.current(activeIdx);
     }
-  }, [vignetteStagesRef]);
+  }, [isMobileStickerMode, vignetteStagesRef]);
 
   const scrollToSectionIndex = useCallback(
     (rawTargetIndex: number, immediate = false): number => {
@@ -406,6 +407,7 @@ export const Editorial2DView: React.FC<Editorial2DViewProps> = ({
 
       const totalSteps = Math.max(1, EDITORIAL_2D_SECTIONS.length - 1);
       const targetIndex = Math.max(0, Math.min(totalSteps, Math.round(rawTargetIndex)));
+      const fadeSpan = isMobileStickerMode ? 0.56 : 0.78;
 
       const applyImmediateScroll = () => {
         if (scrollTweenRef.current) {
@@ -419,13 +421,13 @@ export const Editorial2DView: React.FC<Editorial2DViewProps> = ({
         );
         const targetTop = (targetIndex / totalSteps) * maxScroll;
         currentSectionIdxRef.current = targetIndex;
-        programmaticScrollUntilRef.current = performance.now() + 140;
+        programmaticScrollUntilRef.current = performance.now() + 100;
         container.scrollTop = targetTop;
 
         for (const spec of EDITORIAL_2D_SECTIONS) {
           const delta = spec.index - targetIndex;
           const absDelta = Math.abs(delta);
-          const rawPresence = Math.max(0, Math.min(1, 1 - absDelta / 0.78));
+          const rawPresence = Math.max(0, Math.min(1, 1 - absDelta / fadeSpan));
           const smoothPresence =
             rawPresence * rawPresence * (3 - 2 * rawPresence);
           const signedOffset = Math.max(-1.25, Math.min(1.25, -delta));
@@ -461,14 +463,16 @@ export const Editorial2DView: React.FC<Editorial2DViewProps> = ({
       );
       const targetTop = (targetIndex / totalSteps) * maxScroll;
       currentSectionIdxRef.current = targetIndex;
-      programmaticScrollUntilRef.current = performance.now() + 650;
+      const tweenDuration = isMobileStickerMode ? 0.24 : 0.52;
+      programmaticScrollUntilRef.current =
+        performance.now() + (isMobileStickerMode ? 280 : 650);
 
       // Temporarily suspend CSS mandatory scroll-snap during GSAP animation so Chromium never fights programmatic scrollTo
       container.style.scrollSnapType = 'none';
       scrollTweenRef.current = gsap.to(container, {
         scrollTop: targetTop,
-        duration: 0.52,
-        ease: 'power3.out',
+        duration: tweenDuration,
+        ease: isMobileStickerMode ? 'power2.out' : 'power3.out',
         overwrite: 'auto',
         onUpdate: () => {
           updateScrollChoreography();
@@ -483,7 +487,7 @@ export const Editorial2DView: React.FC<Editorial2DViewProps> = ({
       });
       return 0;
     },
-    [updateScrollChoreography, vignetteStagesRef],
+    [isMobileStickerMode, updateScrollChoreography, vignetteStagesRef],
   );
 
   // Respond to external navigation requests ONCE per nonce (e.g. ProgressRail click, Top Bar Home, or 3D -> 2D sync)
@@ -814,7 +818,8 @@ export const Editorial2DView: React.FC<Editorial2DViewProps> = ({
   const getSlideChoreography = (index: number) => {
     const delta = index - scrollProgress;
     const absDelta = Math.abs(delta);
-    const rawPresence = Math.max(0, Math.min(1, 1 - absDelta / 0.78));
+    const fadeSpan = isMobileStickerMode ? 0.56 : 0.78;
+    const rawPresence = Math.max(0, Math.min(1, 1 - absDelta / fadeSpan));
     const presence = rawPresence * rawPresence * (3 - 2 * rawPresence);
     const isPrimary = index === activeSectionIdx;
     const isVisible = presence > 0.004;
@@ -831,7 +836,7 @@ export const Editorial2DView: React.FC<Editorial2DViewProps> = ({
       data-testid="editorial-2d-scroll-container"
       data-touch-scroll={isActive ? 'true' : undefined}
       aria-hidden={!isActive}
-      className={`fixed inset-0 z-10 w-screen h-dvh overflow-y-auto overflow-x-hidden editorial-scroll snap-y snap-mandatory transition-opacity duration-400 ${
+      className={`fixed inset-0 z-10 w-screen h-dvh overflow-y-auto overflow-x-hidden editorial-scroll snap-y snap-mandatory transition-opacity duration-200 md:duration-400 ${
         isActive
           ? 'block visible opacity-100 pointer-events-auto'
           : 'hidden opacity-0 pointer-events-none'
@@ -866,9 +871,11 @@ export const Editorial2DView: React.FC<Editorial2DViewProps> = ({
               {/* LEFT COLUMN: Editorial Typographic Stage + Interactive Discipline Index */}
               <div
                 style={{
-                  transform: `translate3d(${(heroChoreo.delta * -22).toFixed(1)}px, ${(
-                    heroChoreo.delta * 42
-                  ).toFixed(1)}px, 0)`,
+                  transform: isMobileStickerMode
+                    ? `translate3d(0, ${(heroChoreo.delta * 16).toFixed(1)}px, 0)`
+                    : `translate3d(${(heroChoreo.delta * -22).toFixed(1)}px, ${(
+                        heroChoreo.delta * 42
+                      ).toFixed(1)}px, 0)`,
                 }}
                 className="lg:col-span-5 flex flex-col justify-between min-w-0 py-0 lg:py-2"
               >
@@ -1069,12 +1076,14 @@ export const Editorial2DView: React.FC<Editorial2DViewProps> = ({
               {/* RIGHT COLUMN (TOP ON MOBILE): Open Floating 3D Miniature Studio Diorama */}
               <div
                 style={{
-                  transform: `translate3d(${(heroChoreo.delta * 20).toFixed(1)}px, ${(
-                    heroChoreo.delta * 34
-                  ).toFixed(1)}px, 0) scale(${(
-                    0.88 +
-                    0.12 * heroChoreo.presence
-                  ).toFixed(3)})`,
+                  transform: isMobileStickerMode
+                    ? `translate3d(0, ${(heroChoreo.delta * 12).toFixed(1)}px, 0)`
+                    : `translate3d(${(heroChoreo.delta * 20).toFixed(1)}px, ${(
+                        heroChoreo.delta * 34
+                      ).toFixed(1)}px, 0) scale(${(
+                        0.88 +
+                        0.12 * heroChoreo.presence
+                      ).toFixed(3)})`,
                 }}
                 className="lg:col-span-7 relative flex flex-col shrink-0 h-[clamp(118px,20dvh,178px)] sm:h-auto sm:flex-1 sm:max-h-[42dvh] lg:flex-none lg:max-h-none lg:min-h-0"
               >
@@ -1123,7 +1132,7 @@ export const Editorial2DView: React.FC<Editorial2DViewProps> = ({
             <div
               data-testid="hero-selected-works-strip"
               style={{
-                transform: `translate3d(0, ${(heroChoreo.delta * 52).toFixed(1)}px, 0)`,
+                transform: `translate3d(0, ${(heroChoreo.delta * (isMobileStickerMode ? 18 : 52)).toFixed(1)}px, 0)`,
               }}
               className={`flex-1 min-h-0 sm:flex-none sm:shrink-0 pt-2 sm:pt-3.5 border-t flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 sm:gap-4 ${
                 isNightMode ? 'border-white/[0.10]' : 'border-[#142024]/[0.11]'
@@ -1403,7 +1412,7 @@ export const Editorial2DView: React.FC<Editorial2DViewProps> = ({
                       testIdPrefix="editorial-monitor-card"
                       imageLoading="lazy"
                       maxGridWidth={1180}
-                      staggerDelta={monitorChoreo.delta}
+                      staggerDelta={isMobileStickerMode ? 0 : monitorChoreo.delta}
                     />
                   ) : filterMode === 'visuals' ? (
                     <div
@@ -1412,8 +1421,9 @@ export const Editorial2DView: React.FC<Editorial2DViewProps> = ({
                     >
                       {BEHANCE_SHOWCASE_PROJECTS.map((proj, idx) => {
                         const nativeSlug = resolveNativeSlugForBehanceProject(proj);
-                        const cardStaggerY =
-                          monitorChoreo.delta * (28 + (idx % 4) * 14);
+                        const cardStaggerY = isMobileStickerMode
+                          ? 0
+                          : monitorChoreo.delta * (28 + (idx % 4) * 14);
                         return (
                           <button
                             key={proj.id}
@@ -1470,8 +1480,9 @@ export const Editorial2DView: React.FC<Editorial2DViewProps> = ({
                     <div className="w-full my-auto grid gap-2.5 sm:gap-4 grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                       {displayedProjects.map((proj, idx) => {
                         const isHovered = hoveredMonitorProjectIndex === idx;
-                        const cardStaggerY =
-                          monitorChoreo.delta * (28 + (idx % 4) * 14);
+                        const cardStaggerY = isMobileStickerMode
+                          ? 0
+                          : monitorChoreo.delta * (28 + (idx % 4) * 14);
                         return (
                           <button
                             key={proj.id}
@@ -1625,7 +1636,7 @@ export const Editorial2DView: React.FC<Editorial2DViewProps> = ({
                     <div
                       data-testid={`vignette-stage-${spec.id}`}
                       style={{
-                        transform: `translate3d(${(stageShiftX * 0.45).toFixed(1)}px, ${(stageShiftY * 0.45).toFixed(1)}px, 0) scale(${stageScale.toFixed(3)})`,
+                        transform: `translate3d(0, ${(choreo.delta * 14).toFixed(1)}px, 0) scale(${(0.95 + 0.05 * choreo.presence).toFixed(3)})`,
                       }}
                       className="relative w-full h-[24dvh] sm:h-[36dvh] flex items-center justify-center py-1 select-none"
                     >
@@ -1673,14 +1684,16 @@ export const Editorial2DView: React.FC<Editorial2DViewProps> = ({
                 <div
                   data-touch-scroll="true"
                   style={{
-                    transform: `translate3d(${cardShiftX.toFixed(1)}px, ${cardShiftY.toFixed(1)}px, 0) scale(${cardScale.toFixed(3)})`,
+                    transform: isMobileStickerMode
+                      ? `translate3d(0, ${(choreo.delta * 20).toFixed(1)}px, 0)`
+                      : `translate3d(${cardShiftX.toFixed(1)}px, ${cardShiftY.toFixed(1)}px, 0) scale(${cardScale.toFixed(3)})`,
                   }}
                   className={`w-full lg:col-span-6 max-h-[62dvh] sm:max-h-none overflow-y-auto editorial-scroll sm:my-auto lg:my-0 ${
                     spec.objectOnRight ? 'lg:order-1' : 'lg:order-2'
                   }`}
                 >
                   <div
-                    className={`rounded-2xl sm:backdrop-blur-md p-3.5 sm:p-7 lg:p-10 transition-colors duration-300 ${
+                    className={`rounded-2xl sm:backdrop-blur-md p-3.5 sm:p-7 lg:p-10 md:transition-colors md:duration-300 ${
                       isNightMode
                         ? 'bg-[#0B1320]/88 border border-white/15 ring-1 ring-[#42C2C9]/20 shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_20px_50px_rgba(0,0,0,0.55)]'
                         : 'bg-[#FAF8F4]/94 border border-white/95 ring-1 ring-[#1C1B18]/[0.07] shadow-[inset_0_1px_0_rgba(255,255,255,0.98),0_16px_40px_rgba(28,25,22,0.08)]'
@@ -1688,9 +1701,11 @@ export const Editorial2DView: React.FC<Editorial2DViewProps> = ({
                   >
                     {/* Category Eyebrow (Stagger Step 1) */}
                     <div
-                      style={{
-                        transform: `translate3d(0, ${(choreo.delta * 16).toFixed(1)}px, 0)`,
-                      }}
+                      style={
+                        isMobileStickerMode
+                          ? undefined
+                          : { transform: `translate3d(0, ${(choreo.delta * 16).toFixed(1)}px, 0)` }
+                      }
                       className="flex items-start sm:items-center justify-between gap-2 mb-1 sm:mb-2"
                     >
                       <p
@@ -1713,9 +1728,11 @@ export const Editorial2DView: React.FC<Editorial2DViewProps> = ({
 
                     {/* Bold Editorial Heading (Stagger Step 2) */}
                     <h2
-                      style={{
-                        transform: `translate3d(0, ${(choreo.delta * 28).toFixed(1)}px, 0)`,
-                      }}
+                      style={
+                        isMobileStickerMode
+                          ? undefined
+                          : { transform: `translate3d(0, ${(choreo.delta * 28).toFixed(1)}px, 0)` }
+                      }
                       className={`font-sans text-xl sm:text-3xl lg:text-[34px] font-black tracking-tight leading-[1.1] text-balance ${
                         isNightMode ? 'text-[#F8FAFC]' : 'text-[#1C1B18]'
                       }`}
@@ -1725,9 +1742,11 @@ export const Editorial2DView: React.FC<Editorial2DViewProps> = ({
 
                     {/* Secondary Editorial Tagline (Stagger Step 3) */}
                     <p
-                      style={{
-                        transform: `translate3d(0, ${(choreo.delta * 38).toFixed(1)}px, 0)`,
-                      }}
+                      style={
+                        isMobileStickerMode
+                          ? undefined
+                          : { transform: `translate3d(0, ${(choreo.delta * 38).toFixed(1)}px, 0)` }
+                      }
                       className={`font-sans text-xs sm:text-base font-bold mt-1.5 sm:mt-2.5 text-balance ${
                         isNightMode ? 'text-[#42C2C9]' : 'text-[#6E4F37]'
                       }`}
@@ -1737,9 +1756,11 @@ export const Editorial2DView: React.FC<Editorial2DViewProps> = ({
 
                     {/* Primary Summary Copy (Stagger Step 4) */}
                     <p
-                      style={{
-                        transform: `translate3d(0, ${(choreo.delta * 48).toFixed(1)}px, 0)`,
-                      }}
+                      style={
+                        isMobileStickerMode
+                          ? undefined
+                          : { transform: `translate3d(0, ${(choreo.delta * 48).toFixed(1)}px, 0)` }
+                      }
                       className={`font-sans text-[13px] sm:text-[15px] leading-relaxed mt-2 sm:mt-3.5 max-w-[62ch] ${
                         isNightMode ? 'text-[#C6D5E4]' : 'text-[#36332E]'
                       }`}
@@ -1749,9 +1770,11 @@ export const Editorial2DView: React.FC<Editorial2DViewProps> = ({
 
                     {/* Featured Project / Craft Note (Stagger Step 5) */}
                     <div
-                      style={{
-                        transform: `translate3d(0, ${(choreo.delta * 58).toFixed(1)}px, 0)`,
-                      }}
+                      style={
+                        isMobileStickerMode
+                          ? undefined
+                          : { transform: `translate3d(0, ${(choreo.delta * 58).toFixed(1)}px, 0)` }
+                      }
                       className={`mt-3 sm:mt-5 pt-2.5 sm:pt-4 border-t ${
                         isNightMode ? 'border-white/12' : 'border-[#DFD5C5]/80'
                       }`}
@@ -1775,9 +1798,11 @@ export const Editorial2DView: React.FC<Editorial2DViewProps> = ({
 
                     {/* Primary Solid Turquoise CTA Button + 44px Prev/Next Controls (Stagger Step 6) */}
                     <div
-                      style={{
-                        transform: `translate3d(0, ${(choreo.delta * 70).toFixed(1)}px, 0)`,
-                      }}
+                      style={
+                        isMobileStickerMode
+                          ? undefined
+                          : { transform: `translate3d(0, ${(choreo.delta * 70).toFixed(1)}px, 0)` }
+                      }
                       className="mt-3.5 sm:mt-6 flex flex-wrap items-center justify-between gap-2.5"
                     >
                       <button
@@ -1869,7 +1894,7 @@ export const Editorial2DView: React.FC<Editorial2DViewProps> = ({
                 <div
                   data-testid="vignette-stage-contact"
                   style={{
-                    transform: `translate3d(${(-(1 - contactChoreo.presence) * 18).toFixed(1)}px, ${(contactChoreo.delta * 26).toFixed(1)}px, 0) scale(${(0.78 + 0.22 * contactChoreo.presence).toFixed(3)})`,
+                    transform: `translate3d(0, ${(contactChoreo.delta * 14).toFixed(1)}px, 0) scale(${(0.95 + 0.05 * contactChoreo.presence).toFixed(3)})`,
                   }}
                   className="relative w-full h-[23dvh] sm:h-[36dvh] flex items-center justify-center py-1 select-none"
                 >
@@ -1908,17 +1933,19 @@ export const Editorial2DView: React.FC<Editorial2DViewProps> = ({
             <div
               data-touch-scroll="true"
               style={{
-                transform: `translate3d(${(
-                  (1 - contactChoreo.presence) * 38
-                ).toFixed(1)}px, ${(contactChoreo.delta * 68).toFixed(1)}px, 0) scale(${(
-                  0.88 +
-                  0.12 * contactChoreo.presence
-                ).toFixed(3)})`,
+                transform: isMobileStickerMode
+                  ? `translate3d(0, ${(contactChoreo.delta * 20).toFixed(1)}px, 0)`
+                  : `translate3d(${(
+                      (1 - contactChoreo.presence) * 38
+                    ).toFixed(1)}px, ${(contactChoreo.delta * 68).toFixed(1)}px, 0) scale(${(
+                      0.88 +
+                      0.12 * contactChoreo.presence
+                    ).toFixed(3)})`,
               }}
               className="w-full lg:col-span-6 max-h-[62dvh] sm:max-h-[54vh] lg:max-h-none overflow-y-auto editorial-scroll sm:my-auto lg:my-0"
             >
               <div
-                className={`rounded-2xl p-3.5 sm:p-7 lg:p-9 transition-colors duration-300 ${
+                className={`rounded-2xl p-3.5 sm:p-7 lg:p-9 md:transition-colors md:duration-300 ${
                   isNightMode
                     ? 'bg-[#091822]/92 border border-[#42C2C9]/40 ring-1 ring-[#42C2C9]/20 shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_20px_52px_rgba(0,0,0,0.58)]'
                     : 'bg-white/95 border-2 border-[#2EC4B6]/65 ring-1 ring-[#0D9494]/20 shadow-[inset_0_1px_0_rgba(255,255,255,1),0_18px_48px_rgba(13,148,148,0.14)]'

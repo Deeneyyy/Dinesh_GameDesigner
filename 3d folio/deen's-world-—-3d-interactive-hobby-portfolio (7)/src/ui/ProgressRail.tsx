@@ -71,7 +71,7 @@ export const ProgressRail: React.FC<ProgressRailProps> = ({
       >
         <span
           style={{ transform: `scaleY(${progressRatio.toFixed(4)})` }}
-          className={`block w-full h-full origin-top transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] rounded-full ${
+          className={`block w-full h-full origin-top transition-transform duration-150 md:duration-350 ease-[cubic-bezier(0.16,1,0.3,1)] rounded-full ${
             isNightMode ? 'bg-[#42C2C9]' : 'bg-[#0C636A]'
           }`}
         />
@@ -95,7 +95,7 @@ export const ProgressRail: React.FC<ProgressRailProps> = ({
             onMouseLeave={() => setHoveredIndex(null)}
             aria-label={state.name}
             aria-current={isActive ? 'step' : undefined}
-            className={`group relative z-10 flex flex-col items-center justify-center rounded-md transition-colors duration-200 cursor-pointer focus:outline-none focus-visible:ring-2 ${
+            className={`group relative z-10 flex flex-col items-center justify-center rounded-md transition-colors duration-120 cursor-pointer focus:outline-none focus-visible:ring-2 ${
               isNightMode
                 ? 'focus-visible:ring-[#42C2C9]'
                 : 'focus-visible:ring-[#0C636A]'
@@ -107,7 +107,7 @@ export const ProgressRail: React.FC<ProgressRailProps> = ({
                   isDenseRail
                     ? 'py-1.5 md:py-2 px-0.5 md:px-1.5'
                     : 'py-2 md:py-2.5 px-1 md:px-1.5'
-                } border backdrop-blur-md backdrop-saturate-150 overflow-hidden animate-rail-expand transition-[background-color,border-color,color,padding] duration-250 ease-out ${
+                } border md:backdrop-blur-md md:backdrop-saturate-150 overflow-hidden animate-rail-expand transition-colors duration-120 ease-out ${
                   isNightMode
                     ? isActive
                       ? 'bg-[#0C1524]/88 border-white/20 ring-1 ring-[#38B6BE]/45 text-[#F0FDFA] shadow-[inset_0_1px_0_rgba(255,255,255,0.1),0_6px_18px_rgba(0,0,0,0.45)]'
@@ -165,7 +165,7 @@ export const ProgressRail: React.FC<ProgressRailProps> = ({
         >
           {isInspectingCredentials || hoveredIndex === 99 ? (
             <span
-              className={`inline-flex flex-col items-center justify-center rounded-md py-2.5 px-1.5 border backdrop-blur-md backdrop-saturate-150 overflow-hidden animate-rail-expand transition-[background-color,border-color,color,padding] duration-250 ease-out ${
+              className={`inline-flex flex-col items-center justify-center rounded-md py-2.5 px-1.5 border md:backdrop-blur-md md:backdrop-saturate-150 overflow-hidden animate-rail-expand transition-colors duration-120 ease-out ${
                 isNightMode
                   ? isInspectingCredentials
                     ? 'bg-[#0C1524]/84 border-white/20 ring-1 ring-[#38B6BE]/45 text-[#F0FDFA] shadow-[inset_0_1px_0_rgba(255,255,255,0.1),0_6px_18px_rgba(0,0,0,0.45)]'

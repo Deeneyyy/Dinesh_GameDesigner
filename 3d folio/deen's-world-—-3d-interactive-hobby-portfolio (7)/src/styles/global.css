@@ -232,12 +232,21 @@ body {
 
 .animate-rail-expand {
   transform-origin: center center;
-  animation: railSqueezeExpand 320ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: railSqueezeExpand 180ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 .animate-rail-collapse {
   transform-origin: center center;
-  animation: railSqueezeCollapse 260ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: railSqueezeCollapse 140ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@media (max-width: 767px) {
+  .animate-rail-expand {
+    animation-duration: 120ms;
+  }
+  .animate-rail-collapse {
+    animation-duration: 100ms;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
