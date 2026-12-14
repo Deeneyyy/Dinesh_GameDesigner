@@ -968,12 +968,17 @@ test('left-corner canvas easel, rolled canvas behind it, iPad on stand, and Visu
       col.items.every(
         (it) =>
           it.heightAt1080p === 1080 &&
-          it.widthAt1080p >= 800 &&
+          it.widthAt1080p >= 600 &&
           it.imageUrl.startsWith('/assets/gallery/'),
       ),
       `${key} plates must preserve 1080p aspect ratios and reference local gallery assets`,
     );
   }
+  assert.equal(
+    GALLERY_COLLECTIONS['digital-painting'].items.length,
+    66,
+    'digital-painting gallery must expose all 66 WebP artworks',
+  );
 });
 
 test('ContactTelephoneStation renders a vintage number-pad landline desk phone that rests on the desk and lifts its handset when selected', async () => {

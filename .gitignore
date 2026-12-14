@@ -12,6 +12,9 @@ __pycache__/
 # Temporary scratch scripts
 scratch/
 
+# Local raw asset staging drop (integrated into public/assets/ & assets/)
+assets added/
+
 # Local project source workspace (deployed to /dearting/)
 ting-senior-visualiser-portfolio/
 
