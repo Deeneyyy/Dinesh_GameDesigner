@@ -1741,13 +1741,15 @@ export const Editorial2DView: React.FC<Editorial2DViewProps> = ({
                         alt={station.name}
                         isNightMode={isNightMode}
                         onTap={() => {
+                          if (galleryId) {
+                            onOpenGallery(galleryId);
+                            return;
+                          }
                           const targetRoute = resolveRouteForStudioTarget({
                             hobbyId: station.id,
                           });
                           if (onOpenRoute && targetRoute) {
                             onOpenRoute(targetRoute);
-                          } else if (galleryId) {
-                            onOpenGallery(galleryId);
                           } else {
                             onOpenSubpage({
                               url: station.url,
@@ -1905,13 +1907,15 @@ export const Editorial2DView: React.FC<Editorial2DViewProps> = ({
                         type="button"
                         data-testid={`editorial-cta-${station.id}`}
                         onClick={() => {
+                          if (galleryId) {
+                            onOpenGallery(galleryId);
+                            return;
+                          }
                           const targetRoute = resolveRouteForStudioTarget({
                             hobbyId: station.id,
                           });
                           if (onOpenRoute && targetRoute) {
                             onOpenRoute(targetRoute);
-                          } else if (galleryId) {
-                            onOpenGallery(galleryId);
                           } else {
                             onOpenSubpage({
                               url: station.url,

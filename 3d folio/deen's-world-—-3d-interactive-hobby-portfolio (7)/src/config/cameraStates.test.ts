@@ -979,6 +979,20 @@ test('left-corner canvas easel, rolled canvas behind it, iPad on stand, and Visu
     66,
     'digital-painting gallery must expose all 66 WebP artworks',
   );
+
+  // 4. Mobile & 2D Editorial view opens the fullscreen kinetic gallery modal before route fallback
+  const fs = await import('node:fs');
+  const path = await import('node:path');
+  const editorialSource = fs.readFileSync(
+    path.resolve(process.cwd(), 'src/ui/Editorial2DView.tsx'),
+    'utf8',
+  );
+  const firstGalleryIdx = editorialSource.indexOf('if (galleryId) {\n                            onOpenGallery(galleryId);');
+  const firstGalleryCrIdx = editorialSource.indexOf('if (galleryId) {\r\n                            onOpenGallery(galleryId);');
+  assert.ok(
+    firstGalleryIdx !== -1 || firstGalleryCrIdx !== -1,
+    'Editorial2DView must prioritize onOpenGallery(galleryId) so mobile opens the same fullscreen kinetic gallery as PC',
+  );
 });
 
 test('ContactTelephoneStation renders a vintage number-pad landline desk phone that rests on the desk and lifts its handset when selected', async () => {
