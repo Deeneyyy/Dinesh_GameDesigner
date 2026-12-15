@@ -1,0 +1,15 @@
+{
+  "name": "deendesigns-portfolio",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Dinesh A (Deen Designs) GitHub Pages portfolio root and 3D/2D studio workspace.",
+  "scripts": {
+    "dev": "npm --prefix 3d-folio run dev",
+    "preview": "npm --prefix 3d-folio run preview",
+    "lint": "npm --prefix 3d-folio run lint",
+    "test": "npm --prefix 3d-folio test",
+    "build:studio": "npm --prefix 3d-folio run build",
+    "sync": "node scripts/sync-studio-dist.mjs",
+    "build": "npm run build:studio && npm run sync"
+  }
+}

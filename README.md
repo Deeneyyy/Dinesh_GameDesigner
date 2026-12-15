@@ -1,96 +1,46 @@
-# Dinesh A (Deen) Portfolio - Structure, Flow, and Hierarchy Map
+# DEEN DESIGNS (`deendesigns.in`) — Portfolio Monorepo
 
-Welcome to Dinesh A's (Deen) professional portfolio project. This website is a fully functional, static portfolio mirrored from Adobe Portfolio.
-
-This mapping document defines how the pages link and interface with one another.
+Static GitHub Pages deployment root (`CNAME` = `deendesigns.in`, `.nojekyll`) and source workspace for **Dinesh A (Deen)** — Game Designer & Visual Artist.
 
 ---
 
-## 📂 Project Directory Structure
+## Project Directory Structure
 
-Now organized in a clean flat hierarchy directly under the root domain (`https://deendesigns.in/`):
+### 1. Primary 3D / 2D Interactive Studio (`3d-folio/` → Root `/`)
+- **`3d-folio/`**: Vite + React + TypeScript + Three.js source application for the interactive 3D/2D studio workspace.
+- **`scripts/sync-studio-dist.mjs`**: Syncs `3d-folio/dist/` into the GitHub Pages publishing root (`index.html`, `404.html`, `visuals.html`, `visuals2d.html`, `contact.html`, `assets/`, favicons, `_redirects`, and isolated static routes).
+- **Root SPA entrypoints**:
+  - `index.html` (`/`) — Main 3D/2D Interactive Studio
+  - `visuals.html` (`/visuals`) & `visuals2d.html` (`/visuals2d`) — Visuals workspace preset entrypoints
+  - `contact.html` (`/contact`) — Direct contact view entrypoint
+  - `404.html` — GitHub Pages SPA fallback redirect
+  - `assets/` — Built JS/CSS bundles and static media (`aistudio/`, `behance/`, `case-studies/`, `gallery/`, `mobile-stickers/`, `portfolio/`, `software-logos/`)
 
-- **`index.html`** / **`home.html`** (Root): The main landing/homepage of the portfolio displaying featured projects.
-- **`work.html`**: Gallery and index for **Game Design** projects.
-- **`visual-design.html`**: Gallery and index for **Visual Design** projects.
-- **`resume.html`**: Professional resume and contact page.
-- **`sitemap.json`**: Machine-readable JSON representation of the flow, internal links, and page categories.
-- **`sitemap.xml`**: Standard crawler/bot sitemap representing all page URLs.
-- **`cdn.myportfolio.com/`**: Storage for all media resources, design sheets, fonts, and styles.
-- **`use.typekit.net/`**: Custom fonts and typography resources.
-- **`dist/`** & **`site/`**: Styling modules, scripts, and local web assets.
+### 2. Dedicated Sub-Portfolios
+- **`GameplayFolio/`** (with `GameplayFolio.html` redirect) — Dedicated Game Design & Systems portfolio (`/GameplayFolio/`)
+- **`dearting/`** (with `dearting.html`, `dear-ting/`, `dear_ting/` redirects) — Senior Visualiser portfolio (`/dearting/`)
+- **`visualdesigner/`** (with `visualdesigner.html` redirect) — Universal Visual Designer portfolio (`/visualdesigner/`)
+- **`dear_studio_monkeys/`** (with `dear-studio-monkeys.html`, `dear-studio-monkeys/` redirects) — Isolated direct-URL page (intentionally unlisted from the main studio navigation)
+
+### 3. Legacy Case Study Archive (Backward Compatibility)
+- Root `.html` pages (`home.html`, `work.html`, `visual-design.html`, `resume.html`, and 23 individual project pages such as `pro-football.html`, `death-race.html`, `toyland-tussle.html`, etc.)
+- `dist/`, `site/`, and `cdn.myportfolio.com/` — Styles, scripts, and media supporting the legacy static `.html` archive
+- `sitemap.json` & `sitemap.xml` — Site metadata and crawler index
 
 ---
 
-## 🗺️ Website Flow and Connection Diagram
+## Development & Deployment Commands
 
-The hierarchy of links and navigation transitions operates in a clear parent-child structure:
+Run from the repository root:
 
-```mermaid
-graph TD
-    %% Base Redirect
-    Root[index.html (Root)] --- Home[home.html]
-    
-    %% Primary Navigation Hubs
-    Home --> NavResume[resume.html]
-    Home --> NavGame[work.html]
-    Home --> NavVisual[visual-design.html]
-    
-    %% Main Gallery Links
-    subgraph Game Design Gallery (work.html)
-        NavGame --> GD1[pro-football.html]
-        NavGame --> GD2[death-race.html]
-        NavGame --> GD3[toyland-tussle.html]
-        NavGame --> GD4[edge-runner.html]
-        NavGame --> GD5[edge-runner-20.html]
-        NavGame --> GD6[octophase.html]
-        NavGame --> GD7[pothole-project.html]
-        NavGame --> GD8[skip-conquer.html]
-        NavGame --> GD9[zombie-crossing.html]
-        NavGame --> GD10[de-dust-2-map-analysis-and-custom-map.html]
-        NavGame --> GD11[marvel-snap-deconstruction.html]
-        NavGame --> GD12[solace-in-solitude.html]
-        NavGame --> GD13[unearthed-secrets.html]
-        NavGame --> GD14[ancient-recall.html]
-    end
+```bash
+# Start local 3D/2D studio dev server
+npm run dev
 
-    subgraph Visual Design Gallery (visual-design.html)
-        NavVisual --> VD1[octapuss.html]
-        NavVisual --> VD2[thawn.html]
-        NavVisual --> VD3[thadaaladi-crew-1.html]
-        NavVisual --> VD4[three-robots-cats.html]
-        NavVisual --> VD5[dhee.html]
-        NavVisual --> VD6[gloomsmile.html]
-        NavVisual --> VD7[sightrail.html]
-        NavVisual --> VD8[mukti.html]
-        NavVisual --> VD9[astra-veil.html]
-    end
+# Type-check & run unit tests
+npm run lint
+npm test
 
-    %% Project-to-Project Flows (Cross-linking)
-    GD9 -->|Links To| GD5
-    GD9 -->|Links To| GD4
-    GD9 -->|Links To| GD6
-    GD9 -->|Links To| GD13
-    GD9 -->|Links To| GD8
-    GD9 -->|Links To| GD11
-    GD9 -->|Links To| GD2
-    GD9 -->|Links To| GD12
-    GD9 -->|Links To| GD1
-    GD9 -->|Links To| GD3
-
-    %% Styling
-    style Root fill:#f9f,stroke:#333,stroke-width:2px
-    style Home fill:#bbf,stroke:#333,stroke-width:2px
-    style NavResume fill:#dfd,stroke:#333,stroke-width:1px
-    style NavGame fill:#fdd,stroke:#333,stroke-width:1px
-    style NavVisual fill:#ffd,stroke:#333,stroke-width:1px
+# Build 3d-folio and sync production output into the GitHub Pages root
+npm run build
 ```
-
----
-
-## 🤖 Guide for AI Assistants Parsing this Project
-
-If you are an AI assistant processing or analyzing this workspace:
-1. **Sitemap Metadata**: Read [sitemap.json](file:///e:/AI/portfolio/sitemap.json) at the root to immediately get a structured map of all page titles, classifications (`Game Design Project`, `Visual Design Gallery`, etc.), and active cross-links.
-2. **URLs**: Standard site paths are registered inside [sitemap.xml](file:///e:/AI/portfolio/sitemap.xml).
-3. **Flat Hierarchy**: All pages load directly under the main host domain, and all assets resolve locally via `./cdn.myportfolio.com/` and other root-relative paths.
