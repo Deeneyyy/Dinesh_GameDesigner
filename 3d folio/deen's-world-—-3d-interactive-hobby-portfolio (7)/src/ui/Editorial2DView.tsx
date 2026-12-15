@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import gsap from 'gsap';
 import {
   ArrowLeft,
@@ -197,13 +197,37 @@ export const EDITORIAL_2D_SECTIONS: EditorialSectionSpec[] = [
   },
 ];
 
-export const EDITORIAL_2D_RAIL_ITEMS: ProgressRailItem[] =
-  EDITORIAL_2D_SECTIONS.map((s) => ({
+export const MOBILE_EXCLUDED_2D_SECTION_IDS: ReadonlySet<VignetteStageId> =
+  new Set<VignetteStageId>([
+    'painting',
+    'printing',
+    'electronics',
+    'selfhosting',
+    'photography',
+    'piano',
+    'gaming',
+  ]);
+
+export function getEditorial2DSections(
+  isMobile: boolean,
+): EditorialSectionSpec[] {
+  if (!isMobile) return EDITORIAL_2D_SECTIONS;
+  return EDITORIAL_2D_SECTIONS.filter(
+    (s) => !MOBILE_EXCLUDED_2D_SECTION_IDS.has(s.id),
+  ).map((s, idx) => ({ ...s, index: idx }));
+}
+
+export function getEditorial2DRailItems(isMobile: boolean): ProgressRailItem[] {
+  return getEditorial2DSections(isMobile).map((s) => ({
     id: s.id,
     index: s.index,
     name: s.name,
     shortLabel: s.shortLabel,
   }));
+}
+
+export const EDITORIAL_2D_RAIL_ITEMS: ProgressRailItem[] =
+  getEditorial2DRailItems(false);
 
 type Editorial2DViewProps = {
   isActive: boolean;
@@ -275,6 +299,11 @@ export const Editorial2DView: React.FC<Editorial2DViewProps> = ({
     window.addEventListener('resize', syncViewportFlag);
     return () => window.removeEventListener('resize', syncViewportFlag);
   }, []);
+
+  const activeSections = useMemo(
+    () => getEditorial2DSections(isMobileStickerMode),
+    [isMobileStickerMode],
+  );
 
   const dragStateRef = useRef<{
     stageId: VignetteStageId | null;
@@ -361,7 +390,7 @@ export const Editorial2DView: React.FC<Editorial2DViewProps> = ({
     const container = scrollContainerRef.current;
     if (!container) return;
 
-    const totalSteps = Math.max(1, EDITORIAL_2D_SECTIONS.length - 1);
+    const totalSteps = Math.max(1, activeSections.length - 1);
     if (isMobileStickerMode) {
       const slideHeight = Math.max(1, container.clientHeight);
       const rawIdx = Math.round(container.scrollTop / slideHeight);
@@ -388,7 +417,7 @@ export const Editorial2DView: React.FC<Editorial2DViewProps> = ({
     }
 
     const fadeSpan = 0.78;
-    for (const spec of EDITORIAL_2D_SECTIONS) {
+    for (const spec of activeSections) {
       // delta > 0 means incoming from below; delta === 0 means active; delta < 0 means exiting above
       const delta = spec.index - clampedProgress;
       const absDelta = Math.abs(delta);
@@ -412,14 +441,14 @@ export const Editorial2DView: React.FC<Editorial2DViewProps> = ({
       lastEmittedActiveIdxRef.current = activeIdx;
       onActiveSectionChangeRef.current(activeIdx);
     }
-  }, [isMobileStickerMode, vignetteStagesRef]);
+  }, [activeSections, isMobileStickerMode, vignetteStagesRef]);
 
   const scrollToSectionIndex = useCallback(
     (rawTargetIndex: number, immediate = false): number => {
       const container = scrollContainerRef.current;
       if (!container) return 0;
 
-      const totalSteps = Math.max(1, EDITORIAL_2D_SECTIONS.length - 1);
+      const totalSteps = Math.max(1, activeSections.length - 1);
       const targetIndex = Math.max(0, Math.min(totalSteps, Math.round(rawTargetIndex)));
 
       if (isMobileStickerMode) {
@@ -467,7 +496,7 @@ export const Editorial2DView: React.FC<Editorial2DViewProps> = ({
         programmaticScrollUntilRef.current = performance.now() + 100;
         container.scrollTop = targetTop;
 
-        for (const spec of EDITORIAL_2D_SECTIONS) {
+        for (const spec of activeSections) {
           const delta = spec.index - targetIndex;
           const absDelta = Math.abs(delta);
           const rawPresence = Math.max(0, Math.min(1, 1 - absDelta / fadeSpan));
@@ -529,7 +558,7 @@ export const Editorial2DView: React.FC<Editorial2DViewProps> = ({
       });
       return 0;
     },
-    [isMobileStickerMode, updateScrollChoreography, vignetteStagesRef],
+    [activeSections, isMobileStickerMode, updateScrollChoreography, vignetteStagesRef],
   );
 
   // Respond to external navigation requests ONCE per nonce (e.g. ProgressRail click, Top Bar Home, or 3D -> 2D sync)
@@ -651,7 +680,7 @@ export const Editorial2DView: React.FC<Editorial2DViewProps> = ({
       const nextIdx = Math.max(
         0,
         Math.min(
-          EDITORIAL_2D_SECTIONS.length - 1,
+          activeSections.length - 1,
           currentSectionIdxRef.current + direction,
         ),
       );
@@ -670,7 +699,7 @@ export const Editorial2DView: React.FC<Editorial2DViewProps> = ({
       if (e.key === 'ArrowDown' || e.key === 'PageDown') {
         e.preventDefault();
         const nextIdx = Math.min(
-          EDITORIAL_2D_SECTIONS.length - 1,
+          activeSections.length - 1,
           currentSectionIdxRef.current + 1,
         );
         scrollToSectionIndex(nextIdx);
@@ -683,7 +712,7 @@ export const Editorial2DView: React.FC<Editorial2DViewProps> = ({
         scrollToSectionIndex(0);
       } else if (e.key === 'End') {
         e.preventDefault();
-        scrollToSectionIndex(EDITORIAL_2D_SECTIONS.length - 1);
+        scrollToSectionIndex(activeSections.length - 1);
       }
     };
 
@@ -711,7 +740,7 @@ export const Editorial2DView: React.FC<Editorial2DViewProps> = ({
       window.removeEventListener('keydown', handleKeyDownSnap);
       window.removeEventListener('resize', handleScroll);
     };
-  }, [isActive, isMobileStickerMode, scrollToSectionIndex, updateScrollChoreography]);
+  }, [activeSections, isActive, isMobileStickerMode, scrollToSectionIndex, updateScrollChoreography]);
 
   // Pointer drag-to-orbit & sub-prop raycast handlers for any 3D vignette stage
   const handleStagePointerDown = (
@@ -874,7 +903,10 @@ export const Editorial2DView: React.FC<Editorial2DViewProps> = ({
 
   const heroChoreo = getSlideChoreography(0);
   const monitorChoreo = getSlideChoreography(1);
-  const contactChoreo = getSlideChoreography(10);
+  const contactSectionIndex =
+    activeSections.find((s) => s.id === 'contact')?.index ??
+    activeSections.length - 1;
+  const contactChoreo = getSlideChoreography(contactSectionIndex);
 
   return (
     <div
@@ -1637,7 +1669,7 @@ export const Editorial2DView: React.FC<Editorial2DViewProps> = ({
                       onClick={() => scrollToSectionIndex(2)}
                       className="inline-flex items-center gap-1 min-h-[44px] sm:min-h-0 px-3 py-1.5 sm:py-1 rounded-md bg-white/[0.06] hover:bg-white/[0.12] font-mono text-[10px] sm:text-[11px] uppercase tracking-wider text-[#D0DFE3] transition-colors cursor-pointer whitespace-nowrap focus:outline-none focus-visible:ring-2 focus-visible:ring-[#40E8F5]"
                     >
-                      <span>Painting &gt;</span>
+                      <span>{isMobileStickerMode ? 'Digital Painting >' : 'Painting >'}</span>
                     </button>
                   </div>
 
@@ -1682,7 +1714,7 @@ export const Editorial2DView: React.FC<Editorial2DViewProps> = ({
             SLIDES 2..9: HOBBY & CRAFT STATIONS (Same Persistent Stage; 3D Objects
             and Editorial Elements Come & Go with Choreographed Motion)
             ========================================================================== */}
-        {EDITORIAL_2D_SECTIONS.filter((s) => s.kind === 'hobby').map((spec) => {
+        {activeSections.filter((s) => s.kind === 'hobby').map((spec) => {
           const station = spec.station!;
           const choreo = getSlideChoreography(spec.index);
           const galleryId = resolveGalleryIdForTarget(station.id);
@@ -1820,7 +1852,8 @@ export const Editorial2DView: React.FC<Editorial2DViewProps> = ({
                             : 'text-[#0C636A] bg-[#0C636A]/10'
                         }`}
                       >
-                        {String(spec.index).padStart(2, '0')} / 10
+                        {String(spec.index).padStart(2, '0')} /{' '}
+                        {String(activeSections.length - 1).padStart(2, '0')}
                       </span>
                     </div>
 
@@ -2377,7 +2410,7 @@ export const Editorial2DView: React.FC<Editorial2DViewProps> = ({
           aria-hidden="true"
           className="relative -mt-[100dvh] w-full pointer-events-none"
         >
-          {EDITORIAL_2D_SECTIONS.map((spec) => (
+          {activeSections.map((spec) => (
             <div
               key={`waypoint-${spec.id}`}
               ref={(el) => {

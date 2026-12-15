@@ -656,4 +656,23 @@ test('mobile renders 2D paper stickers without booting Three.js WebGL', async ()
       editorialSrc.includes('mobile-pc-experience-hint'),
     'Editorial2DView.tsx must use MobileStickerStage and subtle PC-experience note on mobile',
   );
+
+  const { getEditorial2DSections, getEditorial2DRailItems } = await import(
+    '../ui/Editorial2DView'
+  );
+  const mobileSections = getEditorial2DSections(true);
+  assert.deepEqual(
+    mobileSections.map((s) => s.id),
+    ['overview', 'monitor', 'digitalpainting', 'contact'],
+    'Mobile home must exclude painting, 3D printing, arduino, NAS, photography, piano, and gaming',
+  );
+  assert.deepEqual(
+    mobileSections.map((s) => s.index),
+    [0, 1, 2, 3],
+  );
+  assert.deepEqual(
+    getEditorial2DRailItems(true).map((r) => r.id),
+    ['overview', 'monitor', 'digitalpainting', 'contact'],
+  );
+  assert.equal(getEditorial2DSections(false).length, 11);
 });

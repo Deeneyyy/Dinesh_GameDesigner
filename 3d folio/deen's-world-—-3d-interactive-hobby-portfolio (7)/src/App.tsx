@@ -48,11 +48,12 @@ import {
 import { useScrollCamera } from './hooks/useScrollCamera';
 import { PortfolioHUD, WorkspaceViewMode } from './ui/PortfolioHUD';
 import {
-  EDITORIAL_2D_RAIL_ITEMS,
   EDITORIAL_2D_SECTIONS,
   Editorial2DView,
   VignetteStageId,
   VignetteStageRuntime,
+  getEditorial2DRailItems,
+  getEditorial2DSections,
 } from './ui/Editorial2DView';
 import { SubpagePopupTarget } from './ui/SubpagePopupModal';
 import { LoadingScreen } from './ui/LoadingScreen';
@@ -635,7 +636,9 @@ export default function App() {
   useEffect(() => {
     if (activeRoute.page !== 'home') return;
     const sections =
-      viewMode === '2d' ? EDITORIAL_2D_SECTIONS : CAMERA_STATES;
+      viewMode === '2d'
+        ? getEditorial2DSections(!isDesktopViewport)
+        : CAMERA_STATES;
     const stationMeta = sections[activeSection];
     if (!stationMeta) return;
 
@@ -656,7 +659,7 @@ export default function App() {
         );
       }
     };
-  }, [activeRoute.page, activeSection, viewMode, workspacePersona]);
+  }, [activeRoute.page, activeSection, isDesktopViewport, viewMode, workspacePersona]);
 
   useEffect(() => {
     document.documentElement.classList.toggle('dark', isNightMode);
@@ -4016,7 +4019,9 @@ export default function App() {
           onToggleViewMode={(mode) =>
             setViewMode(mode ?? (viewMode === '3d' ? '2d' : '3d'))
           }
-          customRailItems={is2DMode ? EDITORIAL_2D_RAIL_ITEMS : undefined}
+          customRailItems={
+            is2DMode ? getEditorial2DRailItems(!isDesktopViewport) : undefined
+          }
           externalResumeOpen={isResumeOpen}
           onExternalResumeChange={setIsResumeOpen}
           isSceneReady={isSceneReady}
