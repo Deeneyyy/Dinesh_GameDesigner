@@ -960,6 +960,9 @@ test('left-corner canvas easel, rolled canvas behind it, iPad on stand, and Visu
   assert.equal(resolveGalleryIdForTarget('ipad'), 'digital-painting');
   assert.equal(resolveGalleryIdForTarget('apple-pencil'), 'digital-painting');
   assert.equal(resolveGalleryIdForTarget('photography'), 'photography');
+  assert.equal(resolveGalleryIdForTarget('photography-camera'), 'photography');
+  assert.equal(resolveGalleryIdForTarget('camera-lens'), 'photography');
+  assert.equal(resolveGalleryIdForTarget('station-photography'), 'photography');
 
   const digitalCol = GALLERY_COLLECTIONS['digital-painting'];
   assert.equal(digitalCol.comingSoon, false);
@@ -977,11 +980,27 @@ test('left-corner canvas easel, rolled canvas behind it, iPad on stand, and Visu
     ),
     'digital-painting plates must preserve 1080p aspect ratios and reference local gallery assets',
   );
-  for (const key of ['painting', 'photography'] as const) {
-    const col = GALLERY_COLLECTIONS[key];
-    assert.equal(col.comingSoon, true, `${key} gallery must be marked comingSoon`);
-    assert.equal(col.items.length, 0, `${key} gallery must not ship placeholder plates`);
-  }
+
+  const photoCol = GALLERY_COLLECTIONS.photography;
+  assert.equal(photoCol.comingSoon, false);
+  assert.equal(
+    photoCol.items.length,
+    68,
+    'photography gallery must expose all 68 WebP photographs',
+  );
+  assert.ok(
+    photoCol.items.every(
+      (it) =>
+        it.heightAt1080p === 1080 &&
+        it.widthAt1080p === 1080 &&
+        it.imageUrl.startsWith('/assets/gallery/photography/'),
+    ),
+    'photography plates must be 1080x1080 and reference local photography gallery assets',
+  );
+
+  const paintingCol = GALLERY_COLLECTIONS.painting;
+  assert.equal(paintingCol.comingSoon, true, 'painting gallery must be marked comingSoon');
+  assert.equal(paintingCol.items.length, 0, 'painting gallery must not ship placeholder plates');
 
   // 4. Mobile & 2D Editorial view opens the fullscreen kinetic gallery modal before route fallback
   const fs = await import('node:fs');

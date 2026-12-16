@@ -164,7 +164,7 @@ export const EDITORIAL_2D_SECTIONS: EditorialSectionSpec[] = [
     shortLabel: 'Photography',
     kind: 'hobby',
     station: HOBBY_STATION_MAP.photography,
-    ctaLabel: 'PHOTOGRAPHY GALLERY · COMING SOON',
+    ctaLabel: 'OPEN PHOTOGRAPHY GALLERY',
     objectOnRight: true,
   },
   {

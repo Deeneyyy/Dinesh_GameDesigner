@@ -53,7 +53,7 @@ interface MasterPlateSeed {
 
 /**
  * Local gallery plates served from /assets/gallery/.
- * Currently Digital Painting is live; Painting and Photography are marked Coming Soon
+ * Digital Painting and Photography are live; Painting is marked Coming Soon
  * until custom artwork files are added to /public/assets/gallery/.
  */
 export const MASTER_PLATES_BY_GALLERY: Record<
@@ -591,7 +591,17 @@ export const MASTER_PLATES_BY_GALLERY: Record<
       titlePrefix: 'Trick',
     },
   ],
-  photography: [],
+  photography: Array.from({ length: 68 }, (_, idx) => {
+    const num = String(idx + 1).padStart(3, '0');
+    return {
+      url: `/assets/gallery/photography/${num}.webp`,
+      aspect: '1:1' as const,
+      widthAt1080p: 1080,
+      discipline: 'DSLR & Mobile Photography',
+      medium: 'DSLR & Mobile · Adobe Lightroom',
+      titlePrefix: `Frame ${num}`,
+    };
+  }),
 };
 
 const GALLERY_FILTERS: Record<GalleryCollectionId, string[]> = {
@@ -687,9 +697,13 @@ export const GALLERY_COLLECTIONS: Record<
     subtitle:
       'Everyday moments, textures, and compositions captured on DSLR and mobile, then color-graded in Adobe Lightroom to shape the mood.',
     accentHex: '#6E4F37',
-    comingSoon: true,
-    disciplines: ['Architecture', 'Editorial & Fashion', 'Still Life & Form', 'Landscapes'],
-    items: [],
+    comingSoon: false,
+    disciplines: Array.from(
+      new Set(
+        MASTER_PLATES_BY_GALLERY.photography.map((s) => s.discipline),
+      ),
+    ),
+    items: buildCatalogForGallery('photography', 1),
   },
 };
 
@@ -711,6 +725,7 @@ export function resolveGalleryIdForTarget(
   if (!targetId) return null;
   if (
     targetId === 'painting' ||
+    targetId === 'station-painting' ||
     targetId === 'painting-easel' ||
     targetId === 'painting-palette' ||
     targetId === 'painting-brushes' ||
@@ -721,12 +736,18 @@ export function resolveGalleryIdForTarget(
   if (
     targetId === 'digitalpainting' ||
     targetId === 'digital-painting' ||
+    targetId === 'station-digitalpainting' ||
     targetId === 'ipad' ||
     targetId === 'apple-pencil'
   ) {
     return 'digital-painting';
   }
-  if (targetId === 'photography') {
+  if (
+    targetId === 'photography' ||
+    targetId === 'station-photography' ||
+    targetId === 'photography-camera' ||
+    targetId === 'camera-lens'
+  ) {
     return 'photography';
   }
   return null;
