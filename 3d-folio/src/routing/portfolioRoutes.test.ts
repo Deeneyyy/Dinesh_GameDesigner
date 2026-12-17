@@ -370,20 +370,17 @@ test('bidirectional 3D <-> 2D section sync maps matching station indices accurat
   // 3D -> 2D
   assert.equal(mapCameraSectionTo2DSection(0), 0); // overview -> overview
   assert.equal(mapCameraSectionTo2DSection(1), 1); // monitor -> monitor
-  assert.equal(mapCameraSectionTo2DSection(2), 2); // painting -> painting
-  assert.equal(mapCameraSectionTo2DSection(3), 3); // digitalpainting -> digitalpainting
-  assert.equal(mapCameraSectionTo2DSection(4), 7); // photography -> photography
-  assert.equal(mapCameraSectionTo2DSection(5), 1); // software -> monitor
-  assert.equal(mapCameraSectionTo2DSection(6), 10); // contact -> contact
+  assert.equal(mapCameraSectionTo2DSection(2), 1); // software -> monitor
+  assert.equal(mapCameraSectionTo2DSection(3), 10); // contact -> contact
   assert.equal(mapCameraSectionTo2DSection(1, 'piano'), 8); // inspected station override
 
   // 2D -> 3D
   assert.equal(map2DSectionToCameraSection(0), 0); // overview -> overview
   assert.equal(map2DSectionToCameraSection(1), 1); // monitor -> monitor
-  assert.equal(map2DSectionToCameraSection(2), 2); // painting -> painting
-  assert.equal(map2DSectionToCameraSection(3), 3); // digitalpainting -> digitalpainting
-  assert.equal(map2DSectionToCameraSection(7), 4); // photography -> photography
-  assert.equal(map2DSectionToCameraSection(10), 6); // contact -> contact
+  assert.equal(map2DSectionToCameraSection(2), 0); // painting -> overview (secondary station)
+  assert.equal(map2DSectionToCameraSection(3), 0); // digitalpainting -> overview (secondary station)
+  assert.equal(map2DSectionToCameraSection(7), 0); // photography -> overview (secondary station)
+  assert.equal(map2DSectionToCameraSection(10), 3); // contact -> contact
   assert.equal(map2DSectionToCameraSection(4), 0); // printing -> overview
 });
 

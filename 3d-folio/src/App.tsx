@@ -835,6 +835,9 @@ export default function App() {
         cameraControllerRef.current?.snapImmediately(target3DIdx);
 
         if (
+          source2DId === 'digitalpainting' ||
+          source2DId === 'painting' ||
+          source2DId === 'photography' ||
           source2DId === 'printing' ||
           source2DId === 'electronics' ||
           source2DId === 'selfhosting' ||

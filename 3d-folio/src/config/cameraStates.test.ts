@@ -21,16 +21,13 @@ import { experienceEntries } from '../content/experience';
 import { shelfBooks, shelfMediaCollection } from '../content/shelfCollection';
 import { resumeSkills, resumeProfile } from '../content/resume';
 
-test('defines all 10 3D room stations and 7 scroll-snapping camera states with Software before Contact and Contact Telephone last in the scroll loop', () => {
+test('defines all 10 3D room stations and 4 scroll-snapping camera states ordered Overview -> Portfolio -> Software -> Contact', () => {
   assert.equal(HOBBY_STATIONS.length, 10);
-  assert.equal(TOTAL_CAMERA_STATES, 7);
+  assert.equal(TOTAL_CAMERA_STATES, 4);
 
   const expectedSnapOrder = [
     'overview',
     'monitor',
-    'painting',
-    'digitalpainting',
-    'photography',
     'software',
     'contact',
   ];
@@ -99,7 +96,7 @@ test('all interactive stations rest grounded on the floor, L-desk, or hobby rack
 
 test('camera interpolation and mobile portrait framing shift target downward for split top-3D / bottom-editorial layout', () => {
   assert.equal(clampCameraStateIndex(-3), 0);
-  assert.equal(clampCameraStateIndex(99), 6);
+  assert.equal(clampCameraStateIndex(99), 3);
   assert.equal(clampCameraStateIndex(2.4), 2);
 
   const desktopOverview = getResponsiveCameraFrame(CAMERA_STATES[0], 16 / 9);
@@ -114,10 +111,10 @@ test('camera interpolation and mobile portrait framing shift target downward for
     'Mobile portrait lookAt target Y should shift downward so the 3D studio projects into the top 48vh window',
   );
 
-  const desktopPhotography = getResponsiveCameraFrame(CAMERA_STATES[4], 16 / 9);
-  const mobilePhotography = getResponsiveCameraFrame(CAMERA_STATES[4], 390 / 844);
+  const desktopContact = getResponsiveCameraFrame(CAMERA_STATES[3], 16 / 9);
+  const mobileContact = getResponsiveCameraFrame(CAMERA_STATES[3], 390 / 844);
   assert.ok(
-    mobilePhotography.target[1] < desktopPhotography.target[1],
+    mobileContact.target[1] < desktopContact.target[1],
     'Mobile station target Y should shift downward to clear the bottom editorial sheet',
   );
 
@@ -1591,49 +1588,17 @@ test('Studio SSAO preset calibrates balanced architectural depth, excludes trans
   assert.equal(shouldExcludeFromSSAOGBuffer(contactDecal), true, 'Contact shadow decal must be excluded from AO depth pass');
 
   // 3. Clicking any primary-section object or sub-prop jumps straight to its section
-  const easelRoute = resolve3DClickRoute({
-    propId: 'painting-easel',
-    hobbyId: null,
-    drawerId: null,
-    monitorUvHit: null,
-    activeSection: 0,
-  });
-  assert.equal(easelRoute.kind, 'section');
-  assert.equal(easelRoute.sectionId, 'painting');
-  assert.equal(easelRoute.sectionIndex, 2);
-  assert.equal(easelRoute.alreadyOnSection, false);
-
-  const rolledCanvasRoute = resolve3DClickRoute({
-    propId: 'rolled-canvas',
-    hobbyId: null,
-    drawerId: null,
-    monitorUvHit: null,
-    activeSection: 0,
-  });
-  assert.equal(rolledCanvasRoute.kind, 'section');
-  assert.equal(rolledCanvasRoute.sectionId, 'painting');
-
-  const ipadRoute = resolve3DClickRoute({
-    propId: 'ipad',
-    hobbyId: null,
-    drawerId: null,
-    monitorUvHit: null,
-    activeSection: 0,
-  });
-  assert.equal(ipadRoute.kind, 'section');
-  assert.equal(ipadRoute.sectionId, 'digitalpainting');
-  assert.equal(ipadRoute.sectionIndex, 3);
-
-  const cameraRoute = resolve3DClickRoute({
+  // Order: 0 overview -> 1 monitor -> 2 software -> 3 contact
+  const monitorRoute = resolve3DClickRoute({
     propId: null,
-    hobbyId: 'photography',
+    hobbyId: 'monitor',
     drawerId: null,
     monitorUvHit: null,
     activeSection: 0,
   });
-  assert.equal(cameraRoute.kind, 'section');
-  assert.equal(cameraRoute.sectionId, 'photography');
-  assert.equal(cameraRoute.sectionIndex, 4);
+  assert.equal(monitorRoute.kind, 'section');
+  assert.equal(monitorRoute.sectionId, 'monitor');
+  assert.equal(monitorRoute.sectionIndex, 1);
 
   const softwareBoardRoute = resolve3DClickRoute({
     propId: 'software-board',
@@ -1644,14 +1609,14 @@ test('Studio SSAO preset calibrates balanced architectural depth, excludes trans
   });
   assert.equal(softwareBoardRoute.kind, 'section');
   assert.equal(softwareBoardRoute.sectionId, 'software');
-  assert.equal(softwareBoardRoute.sectionIndex, 5);
+  assert.equal(softwareBoardRoute.sectionIndex, 2);
 
   const softwareBadgeRoute = resolve3DClickRoute({
     propId: 'software-badge-blender',
     hobbyId: null,
     drawerId: null,
     monitorUvHit: null,
-    activeSection: 5,
+    activeSection: 2,
   });
   assert.equal(softwareBadgeRoute.kind, 'prop');
   assert.equal(softwareBadgeRoute.propId, 'software-badge-blender');
@@ -1665,20 +1630,53 @@ test('Studio SSAO preset calibrates balanced architectural depth, excludes trans
   });
   assert.equal(contactRoute.kind, 'section');
   assert.equal(contactRoute.sectionId, 'contact');
-  assert.equal(contactRoute.sectionIndex, 6);
+  assert.equal(contactRoute.sectionIndex, 3);
 
-  const monitorRoute = resolve3DClickRoute({
-    propId: null,
-    hobbyId: 'monitor',
+  // 4. Clicking secondary studio stations & props zooms in for 3D detail inspection
+  // (Digital Painting, Painting & Photography are non-snapping studio props that open their respective galleries)
+  const ipadRoute = resolve3DClickRoute({
+    propId: 'ipad',
+    hobbyId: null,
     drawerId: null,
     monitorUvHit: null,
     activeSection: 0,
   });
-  assert.equal(monitorRoute.kind, 'section');
-  assert.equal(monitorRoute.sectionId, 'monitor');
-  assert.equal(monitorRoute.sectionIndex, 1);
+  assert.equal(ipadRoute.kind, 'prop');
+  assert.equal(ipadRoute.propId, 'ipad');
+  assert.equal(ipadRoute.galleryId, 'digital-painting');
+  const easelRoute = resolve3DClickRoute({
+    propId: 'painting-easel',
+    hobbyId: null,
+    drawerId: null,
+    monitorUvHit: null,
+    activeSection: 0,
+  });
+  assert.equal(easelRoute.kind, 'prop');
+  assert.equal(easelRoute.propId, 'painting-easel');
+  assert.equal(easelRoute.galleryId, 'painting');
 
-  // 4. Clicking secondary studio stations & props zooms in for 3D detail inspection
+  const rolledCanvasRoute = resolve3DClickRoute({
+    propId: 'rolled-canvas',
+    hobbyId: null,
+    drawerId: null,
+    monitorUvHit: null,
+    activeSection: 0,
+  });
+  assert.equal(rolledCanvasRoute.kind, 'prop');
+  assert.equal(rolledCanvasRoute.propId, 'rolled-canvas');
+  assert.equal(rolledCanvasRoute.galleryId, 'painting');
+
+  const cameraRoute = resolve3DClickRoute({
+    propId: null,
+    hobbyId: 'photography',
+    drawerId: null,
+    monitorUvHit: null,
+    activeSection: 0,
+  });
+  assert.equal(cameraRoute.kind, 'prop');
+  assert.equal(cameraRoute.propId, 'station-photography');
+  assert.equal(cameraRoute.galleryId, 'photography');
+
   const printerRoute = resolve3DClickRoute({
     propId: 'station-printing',
     hobbyId: 'printing',
@@ -1710,8 +1708,9 @@ test('Studio SSAO preset calibrates balanced architectural depth, excludes trans
   assert.equal(drawerRoute.drawerId, 1);
 
   // 5. Hover hints reflect the exact click outcome
-  assert.equal(resolveHoverActionHint('painting-easel', null, false), 'View Section');
-  assert.equal(resolveHoverActionHint(null, 'photography', false), 'View Section');
+  assert.equal(resolveHoverActionHint('painting-easel', null, false), 'Inspect');
+  assert.equal(resolveHoverActionHint(null, 'photography', false), 'Inspect');
+  assert.equal(resolveHoverActionHint('ipad', null, false), 'Inspect');
   assert.equal(resolveHoverActionHint('software-board', null, false), 'View Section');
   assert.equal(resolveHoverActionHint('software-badge-blender', null, false), 'Inspect');
   assert.equal(resolveHoverActionHint('station-printing', 'printing', false), 'Inspect');

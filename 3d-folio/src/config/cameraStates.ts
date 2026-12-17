@@ -43,15 +43,13 @@ export type CameraState = {
 };
 
 /**
- * Only the primary portfolio, visual art gallery, software stack, and contact sections
- * snap during scroll/navigation. Secondary craft stations ('gaming', 'selfhosting',
- * 'electronics', 'piano', 'printing') remain interactive in the 3D studio without snap stops.
+ * Only the primary portfolio, software stack, and contact sections snap during
+ * scroll/navigation. Secondary craft & art stations ('digitalpainting', 'painting',
+ * 'photography', 'gaming', 'selfhosting', 'electronics', 'piano', 'printing')
+ * remain interactive in the 3D studio without snap stops.
  */
 export const SNAP_HOBBY_IDS: readonly HobbyId[] = [
   'monitor',
-  'painting',
-  'digitalpainting',
-  'photography',
   'contact',
 ];
 
@@ -67,7 +65,7 @@ const SOFTWARE_BOARD_CAMERA_STATE: Omit<CameraState, 'index' | 'badgeCode'> = {
   tagline: 'DESIGN, 3D, GAME ENGINES, MOTION & INTERACTIVE PIPELINE',
   description:
     'My work moves across disciplines, and this stack reflects how I take an idea from first sketch to playable build: painting in Photoshop and Procreate, modeling in Blender and Maya, prototyping in Unity and Unreal, designing UI/UX in Figma and Framer, and finishing edits in DaVinci Resolve. Select any badge to see how I use it.',
-  categoryMeta: '05 · SOFTWARE & CREATIVE TOOLS',
+  categoryMeta: '02 · SOFTWARE & CREATIVE TOOLS',
   accentColor: '#C59A5B',
   objectSide: 'left',
   panelSide: 'right',
@@ -80,15 +78,10 @@ const SOFTWARE_BOARD_CAMERA_STATE: Omit<CameraState, 'index' | 'badgeCode'> = {
   panAmplitude: 0.025,
 };
 
-const SNAP_STATIONS_BEFORE_CONTACT = SNAP_HOBBY_STATIONS.filter(
-  (station) => station.id !== 'contact',
-);
-const CONTACT_SNAP_STATION = SNAP_HOBBY_STATIONS.find(
-  (station) => station.id === 'contact',
-);
-
-const ORDERED_SECTION_CONFIGS: Omit<CameraState, 'index' | 'badgeCode'>[] = [
-  ...SNAP_STATIONS_BEFORE_CONTACT.map((station) => ({
+function mapHobbyStationToSectionConfig(
+  station: (typeof HOBBY_STATIONS)[number],
+): Omit<CameraState, 'index' | 'badgeCode'> {
+  return {
     id: station.id as CameraSectionId,
     name: station.name,
     shortLabel: station.shortLabel,
@@ -107,31 +100,23 @@ const ORDERED_SECTION_CONFIGS: Omit<CameraState, 'index' | 'badgeCode'>[] = [
     fov: station.fov,
     panAmplitude: station.panAmplitude ?? 0,
     url: station.url,
-  })),
+  };
+}
+
+const MONITOR_SNAP_STATION = SNAP_HOBBY_STATIONS.find(
+  (station) => station.id === 'monitor',
+);
+const CONTACT_SNAP_STATION = SNAP_HOBBY_STATIONS.find(
+  (station) => station.id === 'contact',
+);
+
+const ORDERED_SECTION_CONFIGS: Omit<CameraState, 'index' | 'badgeCode'>[] = [
+  ...(MONITOR_SNAP_STATION
+    ? [mapHobbyStationToSectionConfig(MONITOR_SNAP_STATION)]
+    : []),
   SOFTWARE_BOARD_CAMERA_STATE,
   ...(CONTACT_SNAP_STATION
-    ? [
-        {
-          id: CONTACT_SNAP_STATION.id as CameraSectionId,
-          name: CONTACT_SNAP_STATION.name,
-          shortLabel: CONTACT_SNAP_STATION.shortLabel,
-          editorialHeadline: CONTACT_SNAP_STATION.editorialHeadline,
-          tagline: CONTACT_SNAP_STATION.tagline,
-          description: CONTACT_SNAP_STATION.description,
-          categoryMeta: CONTACT_SNAP_STATION.categoryMeta,
-          accentColor: CONTACT_SNAP_STATION.accentColor,
-          objectSide: CONTACT_SNAP_STATION.objectSide,
-          panelSide: CONTACT_SNAP_STATION.panelSide,
-          focusObject: CONTACT_SNAP_STATION.focusObject,
-          zoomMin: CONTACT_SNAP_STATION.zoomMin,
-          zoomMax: CONTACT_SNAP_STATION.zoomMax,
-          cameraPosition: CONTACT_SNAP_STATION.cameraPosition,
-          cameraTarget: CONTACT_SNAP_STATION.cameraTarget,
-          fov: CONTACT_SNAP_STATION.fov,
-          panAmplitude: CONTACT_SNAP_STATION.panAmplitude ?? 0,
-          url: CONTACT_SNAP_STATION.url,
-        },
-      ]
+    ? [mapHobbyStationToSectionConfig(CONTACT_SNAP_STATION)]
     : []),
 ];
 
@@ -184,7 +169,7 @@ export const CREDENTIALS_INSPECTION_CAMERA: CameraStationConfig = {
   zoomMax: 1.4,
 };
 
-export const TOTAL_CAMERA_STATES = CAMERA_STATES.length; // 7 (00 Overview + 01 Monitor + 02 Painting + 03 Digital Painting + 04 Photography + 05 Software + 06 Contact)
+export const TOTAL_CAMERA_STATES = CAMERA_STATES.length; // 4 (00 Overview + 01 Portfolio + 02 Software + 03 Contact)
 
 export function clampCameraStateIndex(index: number): number {
   if (Number.isNaN(index)) return 0;
