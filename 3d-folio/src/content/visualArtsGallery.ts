@@ -53,14 +53,24 @@ interface MasterPlateSeed {
 
 /**
  * Local gallery plates served from /assets/gallery/.
- * Digital Painting and Photography are live; Painting is marked Coming Soon
- * until custom artwork files are added to /public/assets/gallery/.
+ * All three galleries (Painting, Digital Painting, and Photography) are live
+ * and backed by local WebP assets in /public/assets/gallery/.
  */
 export const MASTER_PLATES_BY_GALLERY: Record<
   GalleryCollectionId,
   MasterPlateSeed[]
 > = {
-  painting: [],
+  painting: Array.from({ length: 37 }, (_, idx) => {
+    const num = String(idx + 1).padStart(3, '0');
+    return {
+      url: `/assets/gallery/painting/${num}.webp`,
+      aspect: '1:1' as const,
+      widthAt1080p: 1080,
+      discipline: 'Fine Arts & Traditional Studies',
+      medium: 'Pencil, Watercolour, Acrylic & Oil on Paper / Canvas',
+      titlePrefix: `Study ${num}`,
+    };
+  }),
   'digital-painting': [
     {
       url: '/assets/gallery/digital-painting/dark-prince.webp',
@@ -667,9 +677,11 @@ export const GALLERY_COLLECTIONS: Record<
     subtitle:
       'Traditional acrylic, oil, and gouache studies exploring three-value tonal structure, colour temperature, and brushwork.',
     accentHex: '#C86D51',
-    comingSoon: true,
-    disciplines: ['Plein Air & Landscapes', 'Still Life & Tonal Form', 'Figurative & Chiaroscuro'],
-    items: [],
+    comingSoon: false,
+    disciplines: Array.from(
+      new Set(MASTER_PLATES_BY_GALLERY.painting.map((s) => s.discipline)),
+    ),
+    items: buildCatalogForGallery('painting', 1),
   },
   'digital-painting': {
     id: 'digital-painting',

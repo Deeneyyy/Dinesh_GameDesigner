@@ -140,9 +140,18 @@ def convert_to_srgb_and_flatten(img: Image.Image) -> tuple[Image.Image, bytes | 
 def compute_perceived_luminance(rgb_image: Image.Image) -> float:
     """
     Compute perceived luminance (0.299*R + 0.587*G + 0.114*B) on unpadded pixels.
-    Blends mean (70%) and median (30%) luminance to handle specular highlights smoothly.
+    Trims any pre-existing outer pure-white letterbox borders before scoring, and
+    blends mean (70%) and median (30%) luminance to handle highlights smoothly.
     """
     arr = np.asarray(rgb_image, dtype=np.float32)
+    non_white = np.any(arr < 252.0, axis=-1)
+    rows = np.any(non_white, axis=1)
+    cols = np.any(non_white, axis=0)
+    if np.any(rows) and np.any(cols):
+        r_idx = np.where(rows)[0]
+        c_idx = np.where(cols)[0]
+        arr = arr[r_idx[0] : r_idx[-1] + 1, c_idx[0] : c_idx[-1] + 1]
+
     luminance = 0.299 * arr[..., 0] + 0.587 * arr[..., 1] + 0.114 * arr[..., 2]
     mean_lum = float(np.mean(luminance))
     median_lum = float(np.median(luminance))

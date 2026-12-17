@@ -999,8 +999,21 @@ test('left-corner canvas easel, rolled canvas behind it, iPad on stand, and Visu
   );
 
   const paintingCol = GALLERY_COLLECTIONS.painting;
-  assert.equal(paintingCol.comingSoon, true, 'painting gallery must be marked comingSoon');
-  assert.equal(paintingCol.items.length, 0, 'painting gallery must not ship placeholder plates');
+  assert.equal(paintingCol.comingSoon, false);
+  assert.equal(
+    paintingCol.items.length,
+    37,
+    'painting gallery must expose all 37 WebP artworks',
+  );
+  assert.ok(
+    paintingCol.items.every(
+      (it) =>
+        it.heightAt1080p === 1080 &&
+        it.widthAt1080p === 1080 &&
+        it.imageUrl.startsWith('/assets/gallery/painting/'),
+    ),
+    'painting plates must be 1080x1080 and reference local painting gallery assets',
+  );
 
   // 4. Mobile & 2D Editorial view opens the fullscreen kinetic gallery modal before route fallback
   const fs = await import('node:fs');
