@@ -84,6 +84,7 @@ export function buildRoomGroup(maxAnisotropy = 4): THREE.Group {
 
   const floorGeo = new THREE.BoxGeometry(width, wallThickness, depth);
   const floorMesh = new THREE.Mesh(floorGeo, floorMat);
+  floorMesh.name = 'StudioFloor';
   floorMesh.position.set(0, -wallThickness / 2, 0);
   floorMesh.receiveShadow = true;
   roomGroup.add(floorMesh);
@@ -106,6 +107,7 @@ export function buildRoomGroup(maxAnisotropy = 4): THREE.Group {
     ),
     plinthMat,
   );
+  plinthBase.name = 'StudioPlinthBase';
   plinthBase.position.set(
     -wallThickness / 2,
     -wallThickness - plinthHeight / 2,
@@ -192,6 +194,7 @@ export function buildRoomGroup(maxAnisotropy = 4): THREE.Group {
     wallMat,
     wallMat,
   ]);
+  leftWall.name = 'LeftWall';
   leftWall.position.set(
     -width / 2 - wallThickness / 2,
     (wallHeight - wallThickness) / 2,
@@ -215,6 +218,7 @@ export function buildRoomGroup(maxAnisotropy = 4): THREE.Group {
     backWallInteriorMat,
     tealWallSideMat,
   ]);
+  backWall.name = 'BackWall';
   backWall.position.set(
     -wallThickness / 2,
     (wallHeight - wallThickness) / 2,
@@ -236,6 +240,7 @@ export function buildRoomGroup(maxAnisotropy = 4): THREE.Group {
     new THREE.BoxGeometry(backCapW, capH, capDepth),
     wallCapMat,
   );
+  backCap.name = 'BackWallCrownCap';
   backCap.position.set(
     -wallThickness / 2,
     wallHeight + capH / 2,
@@ -251,6 +256,7 @@ export function buildRoomGroup(maxAnisotropy = 4): THREE.Group {
     new THREE.BoxGeometry(capDepth, capH, leftCapLen),
     wallCapMat,
   );
+  leftCap.name = 'LeftWallCrownCap';
   leftCap.position.set(
     -width / 2 - wallThickness / 2 + (capInnerReveal - capOuterOverhang) / 2,
     wallHeight + capH / 2,
@@ -265,6 +271,7 @@ export function buildRoomGroup(maxAnisotropy = 4): THREE.Group {
     new THREE.BoxGeometry(width, corniceH, corniceD),
     wallCapMat,
   );
+  backCorniceStep.name = 'BackWallCornice';
   backCorniceStep.position.set(
     0,
     wallHeight - corniceH / 2,
@@ -277,6 +284,7 @@ export function buildRoomGroup(maxAnisotropy = 4): THREE.Group {
     new THREE.BoxGeometry(corniceD, corniceH, leftCorniceLen),
     wallCapMat,
   );
+  leftCorniceStep.name = 'LeftWallCornice';
   leftCorniceStep.position.set(
     -width / 2 + corniceD / 2,
     wallHeight - corniceH / 2,
@@ -291,6 +299,7 @@ export function buildRoomGroup(maxAnisotropy = 4): THREE.Group {
     new THREE.BoxGeometry(width, baseH, baseD),
     tealBaseboardMat,
   );
+  backBaseboard.name = 'BackWallBaseboard';
   backBaseboard.position.set(0, baseH / 2, -depth / 2 + baseD / 2);
   roomGroup.add(backBaseboard);
 
@@ -299,6 +308,7 @@ export function buildRoomGroup(maxAnisotropy = 4): THREE.Group {
     new THREE.BoxGeometry(baseD, baseH, leftBaseLen),
     baseboardMat,
   );
+  leftBaseboard.name = 'LeftWallBaseboard';
   leftBaseboard.position.set(-width / 2 + baseD / 2, baseH / 2, baseD / 2);
   roomGroup.add(leftBaseboard);
 
@@ -315,6 +325,7 @@ export function buildRoomGroup(maxAnisotropy = 4): THREE.Group {
     new THREE.PlaneGeometry(1.7, 0.72),
     underDeskWashMat,
   );
+  leftUnderWash.name = 'LeftUnderDeskWallWash';
   leftUnderWash.rotation.y = Math.PI / 2;
   leftUnderWash.position.set(-width / 2 + 0.028, 0.38, 0.04);
   roomGroup.add(leftUnderWash);
@@ -323,6 +334,7 @@ export function buildRoomGroup(maxAnisotropy = 4): THREE.Group {
     new THREE.PlaneGeometry(2.9, 0.72),
     underDeskWashMat,
   );
+  backUnderWash.name = 'BackUnderDeskWallWash';
   backUnderWash.position.set(0.0, 0.38, -depth / 2 + 0.028);
   roomGroup.add(backUnderWash);
 

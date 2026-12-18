@@ -125,6 +125,7 @@ export function buildHobbyRackGroup(maxAnisotropy = 4): THREE.Group {
       new THREE.BoxGeometry(outerUprightThick, outerHeight, rackDepth),
       uprightMat,
     );
+    endPanel.name = 'RackOuterUpright';
     endPanel.position.set(ux, rackBottomY + outerHeight / 2, rackCenterZ);
     endPanel.castShadow = true;
     endPanel.receiveShadow = true;
@@ -136,6 +137,7 @@ export function buildHobbyRackGroup(maxAnisotropy = 4): THREE.Group {
     new THREE.BoxGeometry(innerShelfWidth, shelfThickness, rackDepth),
     shelfMat,
   );
+  lowerShelf.name = 'RackLowerShelf';
   lowerShelf.position.set(
     rackCenterX,
     rackLowerShelfY - shelfThickness / 2,
@@ -149,6 +151,7 @@ export function buildHobbyRackGroup(maxAnisotropy = 4): THREE.Group {
     new THREE.BoxGeometry(innerShelfWidth, shelfThickness, rackDepth),
     shelfMat,
   );
+  upperShelf.name = 'RackUpperShelf';
   upperShelf.position.set(
     rackCenterX,
     rackUpperShelfY - shelfThickness / 2,
@@ -162,6 +165,7 @@ export function buildHobbyRackGroup(maxAnisotropy = 4): THREE.Group {
     new THREE.BoxGeometry(innerShelfWidth, shelfThickness, rackDepth),
     shelfMat,
   );
+  topCapShelf.name = 'RackTopCapShelf';
   topCapShelf.position.set(rackCenterX, topCapY - shelfThickness / 2, rackCenterZ);
   topCapShelf.castShadow = true;
   topCapShelf.receiveShadow = true;
@@ -181,6 +185,7 @@ export function buildHobbyRackGroup(maxAnisotropy = 4): THREE.Group {
       new THREE.BoxGeometry(innerDividerThick, lowerBayH, innerDividerDepth),
       uprightMat,
     );
+    lowerDiv.name = 'RackLowerDivider';
     lowerDiv.position.set(dx, rackLowerShelfY + lowerBayH / 2, innerDividerZ);
     lowerDiv.castShadow = true;
     lowerDiv.receiveShadow = true;
@@ -189,6 +194,7 @@ export function buildHobbyRackGroup(maxAnisotropy = 4): THREE.Group {
       new THREE.BoxGeometry(innerDividerThick, upperBayH, innerDividerDepth),
       uprightMat,
     );
+    upperDiv.name = 'RackUpperDivider';
     upperDiv.position.set(dx, rackUpperShelfY + upperBayH / 2, innerDividerZ);
     upperDiv.castShadow = true;
     upperDiv.receiveShadow = true;
@@ -211,6 +217,7 @@ export function buildHobbyRackGroup(maxAnisotropy = 4): THREE.Group {
         new THREE.PlaneGeometry(bw - 0.02, 0.020),
         ledMat,
       );
+      ledStrip.name = 'RackShelfLedStrip';
       ledStrip.rotation.x = Math.PI / 2;
       ledStrip.position.set(bcx, shelfY - shelfThickness - 0.001, -1.24);
       rackGroup.add(ledStrip);
@@ -220,6 +227,7 @@ export function buildHobbyRackGroup(maxAnisotropy = 4): THREE.Group {
     new THREE.PlaneGeometry(innerShelfWidth - 0.04, 0.022),
     ledMat,
   );
+  bottomLedStrip.name = 'RackBottomLedStrip';
   bottomLedStrip.rotation.x = Math.PI / 2;
   bottomLedStrip.position.set(rackCenterX, rackLowerShelfY - shelfThickness - 0.001, -1.24);
   rackGroup.add(bottomLedStrip);
@@ -232,13 +240,14 @@ export function buildHobbyRackGroup(maxAnisotropy = 4): THREE.Group {
     depthWrite: false,
   });
 
-  for (const [bx0, bx1] of baySpans) {
+  baySpans.forEach(([bx0, bx1], bayIdx) => {
     const bw = bx1 - bx0;
     const bcx = (bx0 + bx1) * 0.5;
     const upperGlow = new THREE.Mesh(
       new THREE.PlaneGeometry(bw, upperBayH - 0.006),
       cubbyGlowMat,
     );
+    upperGlow.name = `RackCubbyWash_Upper_${bayIdx}`;
     upperGlow.position.set(bcx, rackUpperShelfY + upperBayH / 2, -1.392);
     rackGroup.add(upperGlow);
 
@@ -246,14 +255,16 @@ export function buildHobbyRackGroup(maxAnisotropy = 4): THREE.Group {
       new THREE.PlaneGeometry(bw, lowerBayH - 0.006),
       cubbyGlowMat,
     );
+    lowerGlow.name = `RackCubbyWash_Lower_${bayIdx}`;
     lowerGlow.position.set(bcx, rackLowerShelfY + lowerBayH / 2, -1.392);
     rackGroup.add(lowerGlow);
-  }
+  });
 
   const underRackWash = new THREE.Mesh(
     new THREE.PlaneGeometry(innerShelfWidth - 0.04, 0.30),
     cubbyGlowMat,
   );
+  underRackWash.name = 'RackUnderShelfWash';
   underRackWash.position.set(
     rackCenterX,
     rackLowerShelfY - shelfThickness - 0.15,
@@ -273,6 +284,7 @@ export function buildHobbyRackGroup(maxAnisotropy = 4): THREE.Group {
     new THREE.PlaneGeometry(innerShelfWidth - 0.04, 0.020),
     topLedStripMat,
   );
+  topLedStrip.name = 'RackNightLedStrip';
   topLedStrip.rotation.x = -Math.PI / 2;
   topLedStrip.position.set(rackCenterX, topCapY + 0.002, -1.365);
   topLedStrip.visible = false;
@@ -291,6 +303,7 @@ export function buildHobbyRackGroup(maxAnisotropy = 4): THREE.Group {
     new THREE.PlaneGeometry(innerShelfWidth + 0.06, 0.32),
     topRackUpWashMat,
   );
+  topRackUpWash.name = 'RackNightUpWash';
   topRackUpWash.rotation.z = Math.PI; // flip vertical gradient so brightest edge hugs the top shelf lip
   topRackUpWash.position.set(rackCenterX, topCapY + 0.16, -1.393);
   topRackUpWash.visible = false;

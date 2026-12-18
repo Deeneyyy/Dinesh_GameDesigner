@@ -57,6 +57,12 @@ export type CustomFocusFrame = {
   fov?: number;
 };
 
+export type AssemblyCameraOffset = {
+  pos: [number, number, number];
+  target: [number, number, number];
+  fovDelta: number;
+};
+
 /**
  * Prevents the camera from clipping inside the solid L-desk volume or the 3-drawer cabinet
  * while still allowing low-angle close-ups in front of open drawers.
@@ -223,6 +229,7 @@ export class CameraController {
   private introSweepRemaining: number;
   private introSweepElapsedSec: number;
   private introSweepDurationSec: number;
+  private assemblyCameraOffset: AssemblyCameraOffset | null;
 
   private tempForward: THREE.Vector3;
   private tempRight: THREE.Vector3;
@@ -248,6 +255,7 @@ export class CameraController {
     this.introSweepRemaining = 0;
     this.introSweepElapsedSec = 0;
     this.introSweepDurationSec = 1.15;
+    this.assemblyCameraOffset = null;
 
     this.tempForward = new THREE.Vector3();
     this.tempRight = new THREE.Vector3();
@@ -289,6 +297,46 @@ export class CameraController {
 
   public isIntroSweeping(): boolean {
     return this.introSweepRemaining > 0;
+  }
+
+  /**
+   * Applies or clears a transient camera ease-in offset used by the 120 BPM room assembly timeline.
+   */
+  public setAssemblyCameraOffset(
+    offset: AssemblyCameraOffset | null,
+    snapNow = false,
+  ): void {
+    this.assemblyCameraOffset = offset
+      ? {
+          pos: [...offset.pos],
+          target: [...offset.target],
+          fovDelta: offset.fovDelta,
+        }
+      : null;
+    if (snapNow && offset && !this.freeSceneActive) {
+      const base = interpolateCameraProgress(0, this.camera.aspect);
+      this.currentPos.set(
+        base.position[0] + offset.pos[0],
+        base.position[1] + offset.pos[1],
+        base.position[2] + offset.pos[2],
+      );
+      this.currentTarget.set(
+        base.target[0] + offset.target[0],
+        base.target[1] + offset.target[1],
+        base.target[2] + offset.target[2],
+      );
+      this.currentFov = base.fov + offset.fovDelta;
+      this.desiredPos.copy(this.currentPos);
+      this.desiredTarget.copy(this.currentTarget);
+      this.desiredFov = this.currentFov;
+      this.freePos.copy(this.currentPos);
+      this.freeTarget.copy(this.currentTarget);
+      this.syncSphericalFromPose(this.freePos, this.freeTarget);
+      this.camera.position.copy(this.currentPos);
+      this.camera.fov = this.currentFov;
+      this.camera.lookAt(this.currentTarget);
+      this.camera.updateProjectionMatrix();
+    }
   }
 
   /**
@@ -649,6 +697,16 @@ export class CameraController {
 
       clampWorldCameraPos(this.desiredPos);
       this.desiredFov = stationFrame.fov;
+
+      if (this.assemblyCameraOffset && continuousProgress < 0.05) {
+        this.desiredPos.x += this.assemblyCameraOffset.pos[0];
+        this.desiredPos.y += this.assemblyCameraOffset.pos[1];
+        this.desiredPos.z += this.assemblyCameraOffset.pos[2];
+        this.desiredTarget.x += this.assemblyCameraOffset.target[0];
+        this.desiredTarget.y += this.assemblyCameraOffset.target[1];
+        this.desiredTarget.z += this.assemblyCameraOffset.target[2];
+        this.desiredFov += this.assemblyCameraOffset.fovDelta;
+      }
 
       // Keep freePos/freeTarget synced so entering Unity navigation starts seamlessly
       this.freePos.copy(this.desiredPos);

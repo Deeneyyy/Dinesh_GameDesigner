@@ -94,6 +94,7 @@ type PortfolioHUDProps = {
   externalResumeOpen?: boolean;
   onExternalResumeChange?: (open: boolean) => void;
   isSceneReady?: boolean;
+  isChromeVisible?: boolean;
   highlightedBehanceProjectIndex?: number | null;
   onHoverBehanceProject?: (index: number | null) => void;
   isNightMode?: boolean;
@@ -131,6 +132,7 @@ export const PortfolioHUD: React.FC<PortfolioHUDProps> = ({
   externalResumeOpen,
   onExternalResumeChange,
   isSceneReady = true,
+  isChromeVisible = true,
   highlightedBehanceProjectIndex = null,
   onHoverBehanceProject,
   isNightMode = false,
@@ -241,6 +243,7 @@ export const PortfolioHUD: React.FC<PortfolioHUDProps> = ({
 
   const isScrollPromptPaused =
     !isSceneReady ||
+    !isChromeVisible ||
     isScrollSnapActive ||
     isFreeLookActive ||
     (!is3DMode && activeSection === 0) ||
@@ -251,7 +254,15 @@ export const PortfolioHUD: React.FC<PortfolioHUDProps> = ({
     Boolean(currentGalleryId);
 
   return (
-    <div className="fixed inset-0 z-20 pointer-events-none flex flex-col justify-between overflow-hidden">
+    <div
+      data-testid="portfolio-hud"
+      data-chrome-visible={isChromeVisible ? 'true' : 'false'}
+      aria-hidden={!isChromeVisible || undefined}
+      style={{ visibility: isChromeVisible ? 'visible' : 'hidden' }}
+      className={`fixed inset-0 z-20 pointer-events-none flex flex-col justify-between overflow-hidden transition-[opacity,visibility] duration-500 ease-out ${
+        isChromeVisible ? 'opacity-100' : 'opacity-0'
+      }`}
+    >
       {/* LEFT-SIDE SCROLL & SNAP NAVIGATION RAIL ("Home", "Portfolio", "Painting", etc.) */}
       <ProgressRail
         activeSection={activeSection}

@@ -291,6 +291,7 @@ export function buildSoftwareBoard(
   const backPlateGeo = new THREE.BoxGeometry(innerW, innerH, backPlateThickness);
   disposableGeometries.push(backPlateGeo);
   const backPlate = new THREE.Mesh(backPlateGeo, recessedBackMat);
+  backPlate.name = 'SoftwareBoardBackPlate';
   backPlate.position.set(0, 0, backPlateThickness / 2);
   backPlate.receiveShadow = true;
   boardGroup.add(backPlate);
@@ -301,21 +302,25 @@ export function buildSoftwareBoard(
   disposableGeometries.push(horizRailGeo, vertRailGeo);
 
   const topRail = new THREE.Mesh(horizRailGeo, walnutMat);
+  topRail.name = 'SoftwareBoardTopRail';
   topRail.position.set(0, boardH / 2 - frameBorder / 2, frameDepth / 2);
   topRail.castShadow = false;
   topRail.receiveShadow = true;
 
   const bottomRail = new THREE.Mesh(horizRailGeo, walnutMat);
+  bottomRail.name = 'SoftwareBoardBottomRail';
   bottomRail.position.set(0, -boardH / 2 + frameBorder / 2, frameDepth / 2);
   bottomRail.castShadow = true;
   bottomRail.receiveShadow = true;
 
   const leftRail = new THREE.Mesh(vertRailGeo, walnutVertMat);
+  leftRail.name = 'SoftwareBoardLeftRail';
   leftRail.position.set(-boardW / 2 + frameBorder / 2, 0, frameDepth / 2);
   leftRail.castShadow = false;
   leftRail.receiveShadow = true;
 
   const rightRail = new THREE.Mesh(vertRailGeo, walnutVertMat);
+  rightRail.name = 'SoftwareBoardRightRail';
   rightRail.position.set(boardW / 2 - frameBorder / 2, 0, frameDepth / 2);
   rightRail.castShadow = true;
   rightRail.receiveShadow = true;
@@ -326,6 +331,7 @@ export function buildSoftwareBoard(
   const centerDivGeo = new THREE.BoxGeometry(0.0022, innerH - 0.068, 0.002);
   disposableGeometries.push(centerDivGeo);
   const centerDiv = new THREE.Mesh(centerDivGeo, centerHairlineMat);
+  centerDiv.name = 'SoftwareBoardCenterDivider';
   centerDiv.position.set(0, -0.022, backPlateThickness + 0.001);
   boardGroup.add(centerDiv);
 
@@ -351,6 +357,7 @@ export function buildSoftwareBoard(
   });
   disposableMaterials.push(titleFaceMat);
   const titlePlaque = new THREE.Mesh(titleGeo, titleFaceMat);
+  titlePlaque.name = 'SoftwareBoardTitle';
   titlePlaque.position.set(
     0,
     boardH / 2 - frameBorder - 0.026,
@@ -411,6 +418,7 @@ export function buildSoftwareBoard(
     disposableMaterials.push(headerMat);
 
     const headerStrip = new THREE.Mesh(headerGeo, headerMat);
+    headerStrip.name = `SoftwareBoardCategoryHeader_${category.id}`;
     headerStrip.position.set(colX, headerY, boardMountZ + 0.0014);
     boardGroup.add(headerStrip);
 

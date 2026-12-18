@@ -95,6 +95,7 @@ export function buildFurnitureWithSystems(
     new THREE.BoxGeometry(mainRunW, tabletopThickness, mainRunD),
     deskWoodMat,
   );
+  mainRunMesh.name = 'DeskMainTopSlab';
   mainRunMesh.position.set(
     -1.60 + mainRunW / 2,
     deskTopY - tabletopThickness / 2,
@@ -110,6 +111,7 @@ export function buildFurnitureWithSystems(
     new THREE.BoxGeometry(leftWingW, tabletopThickness, leftWingD),
     deskWoodMat,
   );
+  leftWingMesh.name = 'DeskLeftWingSlab';
   leftWingMesh.position.set(
     -1.60 + leftWingW / 2,
     deskTopY - tabletopThickness / 2,
@@ -125,6 +127,7 @@ export function buildFurnitureWithSystems(
     new THREE.BoxGeometry(edgeBandThick, tabletopThickness, leftWingD),
     darkWalnutMat,
   );
+  leftInnerTrim.name = 'DeskLeftInnerEdgeTrim';
   leftInnerTrim.position.set(
     -0.80 + edgeBandThick / 2,
     deskTopY - tabletopThickness / 2,
@@ -137,6 +140,7 @@ export function buildFurnitureWithSystems(
     new THREE.BoxGeometry(backFrontRunLen, tabletopThickness, edgeBandThick),
     darkWalnutMat,
   );
+  backFrontTrim.name = 'DeskBackFrontEdgeTrim';
   backFrontTrim.position.set(
     -0.80 + edgeBandThick + backFrontRunLen / 2,
     deskTopY - tabletopThickness / 2,
@@ -153,21 +157,25 @@ export function buildFurnitureWithSystems(
     new THREE.BoxGeometry(2.27, apronH, apronThick),
     darkMetalMat,
   );
+  mainFrontApron.name = 'DeskMainFrontApron';
   mainFrontApron.position.set((-0.85 + 1.42) / 2, apronY, -0.60);
   const mainBackApron = new THREE.Mesh(
     new THREE.BoxGeometry(2.96, apronH, apronThick),
     darkMetalMat,
   );
+  mainBackApron.name = 'DeskMainBackApron';
   mainBackApron.position.set((-1.54 + 1.42) / 2, apronY, -1.34);
   const leftInnerApron = new THREE.Mesh(
     new THREE.BoxGeometry(apronThick, apronH, 1.42),
     darkMetalMat,
   );
+  leftInnerApron.name = 'DeskLeftInnerApron';
   leftInnerApron.position.set(-0.85, apronY, (-0.60 + 0.82) / 2);
   const leftOuterApron = new THREE.Mesh(
     new THREE.BoxGeometry(apronThick, apronH, 2.16),
     darkMetalMat,
   );
+  leftOuterApron.name = 'DeskLeftOuterApron';
   leftOuterApron.position.set(-1.54, apronY, (-1.34 + 0.82) / 2);
   deskGroup.add(mainFrontApron, mainBackApron, leftInnerApron, leftOuterApron);
 
@@ -194,9 +202,11 @@ export function buildFurnitureWithSystems(
   ];
   for (const [lx, lz] of legPositions) {
     const leg = new THREE.Mesh(legGeo, darkMetalMat);
+    leg.name = 'DeskSupportLeg';
     leg.position.set(lx, 0.008 + legHeight / 2, lz);
     leg.castShadow = true;
     const glide = new THREE.Mesh(footGlideGeo, footGlideMat);
+    glide.name = 'DeskFootGlide';
     glide.position.set(lx, 0.004, lz);
     deskGroup.add(leg, glide);
   }
@@ -206,11 +216,13 @@ export function buildFurnitureWithSystems(
     new THREE.BoxGeometry(0.65, 0.022, 0.022),
     darkMetalMat,
   );
+  leftEndStretcher.name = 'DeskLeftEndStretcher';
   leftEndStretcher.position.set((-1.54 + -0.85) / 2, 0.11, 0.82);
   const rightEndStretcher = new THREE.Mesh(
     new THREE.BoxGeometry(0.022, 0.022, 0.70),
     darkMetalMat,
   );
+  rightEndStretcher.name = 'DeskRightEndStretcher';
   rightEndStretcher.position.set(1.42, 0.11, (-1.34 + -0.60) / 2);
   deskGroup.add(leftEndStretcher, rightEndStretcher);
 
@@ -630,6 +642,7 @@ export function buildFurnitureWithSystems(
     new THREE.BoxGeometry(1.48, 0.014, 1.28),
     rugMat,
   );
+  rugMesh.name = 'StudioAreaRug';
   rugMesh.position.set(0.04, 0.007, 0.20);
   rugMesh.rotation.y = 0;
   rugMesh.receiveShadow = true;

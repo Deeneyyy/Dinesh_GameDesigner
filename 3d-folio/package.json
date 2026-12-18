@@ -9,7 +9,7 @@
     "preview": "vite preview",
     "clean": "node -e \"require('fs').rmSync('dist', { recursive: true, force: true })\"",
     "lint": "tsc --noEmit",
-    "test": "tsx --test src/config/cameraStates.test.ts src/routing/portfolioRoutes.test.ts"
+    "test": "tsx --test src/config/cameraStates.test.ts src/routing/portfolioRoutes.test.ts src/animations/startupExperience.test.ts"
   },
   "dependencies": {
     "@google/genai": "^2.4.0",

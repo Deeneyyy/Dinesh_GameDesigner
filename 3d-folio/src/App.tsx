@@ -58,6 +58,14 @@ import {
 import { SubpagePopupTarget } from './ui/SubpagePopupModal';
 import { LoadingScreen } from './ui/LoadingScreen';
 import {
+  AssemblyBeatState,
+  AssemblyPhaseId,
+  PHASE_SHORT_NAMES,
+  RoomAssemblyController,
+  createRoomAssemblyController,
+  resolveAssemblyBeatState,
+} from './animations/roomAssembly';
+import {
   InteractiveMonitorDisplay,
   MonitorScreenHit,
   resolveMonitorUvHit,
@@ -119,6 +127,24 @@ import {
 } from './utils/analytics';
 
 const VIEW_MODE_STORAGE_KEY = 'deen_workspace_view_mode_v2';
+
+function shouldBypassStartupAnimation(): boolean {
+  if (typeof window === 'undefined') return false;
+  if (window.innerWidth < 768) return true;
+  try {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('autostart') === '1') return true;
+  } catch {
+    // Ignore URL parsing errors
+  }
+  if (
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  ) {
+    return true;
+  }
+  return false;
+}
 
 function readStoredDesktopViewMode(): WorkspaceViewMode | null {
   if (typeof window === 'undefined') return null;
@@ -540,6 +566,42 @@ export default function App() {
     new Map(),
   );
 
+  // Loading & 120 BPM Room Assembly Experience State
+  const [loadingProgress, setLoadingProgress] = useState<number>(() =>
+    shouldBypassStartupAnimation() ? 100 : 0,
+  );
+  const [loadingStage, setLoadingStage] = useState<string>(() =>
+    shouldBypassStartupAnimation()
+      ? 'Creative workspace ready.'
+      : 'Initializing 3D studio environment...',
+  );
+  const [assemblyPhase, setAssemblyPhase] = useState<AssemblyPhaseId>(() =>
+    shouldBypassStartupAnimation() ? 'lighting' : 'foundation',
+  );
+  const assemblyBeatStateRef = useRef<AssemblyBeatState>(
+    resolveAssemblyBeatState(0),
+  );
+  const [isDesktopViewport, setIsDesktopViewport] = useState<boolean>(() =>
+    typeof window === 'undefined' ? true : window.innerWidth >= 768,
+  );
+  const [isSceneReady, setIsSceneReady] = useState<boolean>(() =>
+    shouldBypassStartupAnimation(),
+  );
+  const [isTapeSettled, setIsTapeSettled] = useState<boolean>(() =>
+    shouldBypassStartupAnimation(),
+  );
+  const [loadingError, setLoadingError] = useState<string | null>(null);
+
+  const isSceneReadyRef = useRef<boolean>(isSceneReady);
+  isSceneReadyRef.current = isSceneReady;
+  const isChromeUnlocked = isSceneReady && isTapeSettled;
+  const isChromeUnlockedRef = useRef<boolean>(isChromeUnlocked);
+  isChromeUnlockedRef.current = isChromeUnlocked;
+  const interiorLightRevealRef = useRef<number>(
+    shouldBypassStartupAnimation() ? 1 : 0,
+  );
+  const roomAssemblyRef = useRef<RoomAssemblyController | null>(null);
+
   const {
     activeSection,
     continuousProgressRef,
@@ -549,7 +611,12 @@ export default function App() {
     onSnapResetRef,
     onWheelZoomRef,
     isScrollSnapActive,
-  } = useScrollCamera(viewMode === '3d' && activeRoute.page === 'home');
+  } = useScrollCamera(
+    viewMode === '3d' &&
+      activeRoute.page === 'home' &&
+      isSceneReady &&
+      isTapeSettled,
+  );
 
   const [hoveredStation, setHoveredStation] =
     useState<HoveredStationScreenState>(null);
@@ -560,19 +627,6 @@ export default function App() {
   const [hoveredMonitorProjectIndex, setHoveredMonitorProjectIndex] = useState<
     number | null
   >(null);
-
-  // Loading Experience State
-  const [loadingProgress, setLoadingProgress] = useState<number>(12);
-  const [loadingStage, setLoadingStage] = useState<string>(
-    'Initializing 3D studio environment...',
-  );
-  const [isDesktopViewport, setIsDesktopViewport] = useState<boolean>(() =>
-    typeof window === 'undefined' ? true : window.innerWidth >= 768,
-  );
-  const [isSceneReady, setIsSceneReady] = useState<boolean>(() =>
-    typeof window !== 'undefined' ? window.innerWidth < 768 : false,
-  );
-  const [loadingError, setLoadingError] = useState<string | null>(null);
 
   // Individual Prop, Drawer & Visual Arts Gallery State
   const [selectedPropInfo, setSelectedPropInfo] =
@@ -779,6 +833,10 @@ export default function App() {
       }
 
       if (effectiveNextMode === '2d') {
+        roomAssemblyRef.current?.skipToAssembled();
+        interiorLightRevealRef.current = 1;
+        setIsSceneReady(true);
+        setIsTapeSettled(true);
         // Bidirectional section sync: 3D station/inspected prop -> matching 2D section
         const inspectedStationId = resolveStationIdFromPropId(
           selectedPropInfoRef.current?.propId,
@@ -1189,11 +1247,14 @@ export default function App() {
       window.removeEventListener('resize', handleViewportModeAdaptation);
   }, [setViewMode]);
 
-  // Global keyboard shortcut 'M' to toggle between 3D and 2D (desktop >= 768px only)
+  // Global keyboard shortcuts:
+  // - 'M': toggle between 3D and 2D (desktop >= 768px only)
+  // - 'R': replay 120 BPM room assembly (desktop >= 768px, switches to 3D automatically if in 2D)
   useEffect(() => {
     const handleModeKeyDown = (e: KeyboardEvent) => {
       if (window.innerWidth < 768) return;
       if (activeRouteRef.current.page !== 'home') return;
+      if (!isChromeUnlockedRef.current) return;
       const targetEl = e.target as HTMLElement | null;
       const tag = targetEl?.tagName;
       if (
@@ -1208,11 +1269,30 @@ export default function App() {
       if (e.code === 'KeyM') {
         e.preventDefault();
         setViewMode(viewModeRef.current === '3d' ? '2d' : '3d');
+      } else if (e.code === 'KeyR') {
+        e.preventDefault();
+        clearFreeNavKeysRef.current();
+        handleResetFreeLookRef.current();
+        setActiveSectionSilently(0);
+        cameraControllerRef.current?.snapImmediately(0);
+
+        const triggerReplay = () => {
+          roomAssemblyRef.current?.replayAssembly();
+        };
+        if (viewModeRef.current === '2d') {
+          setViewMode('3d');
+          window.requestAnimationFrame(() => {
+            cameraControllerRef.current?.snapImmediately(0);
+            triggerReplay();
+          });
+        } else {
+          triggerReplay();
+        }
       }
     };
     window.addEventListener('keydown', handleModeKeyDown);
     return () => window.removeEventListener('keydown', handleModeKeyDown);
-  }, [setViewMode]);
+  }, [setActiveSectionSilently, setViewMode]);
 
   const handleSelectSection = useCallback(
     (index: number) => {
@@ -1392,9 +1472,11 @@ export default function App() {
 
   useEffect(() => {
     if (!isDesktopViewport) {
+      interiorLightRevealRef.current = 1;
       setLoadingProgress(100);
       setLoadingStage('Ready');
       setIsSceneReady(true);
+      setIsTapeSettled(true);
       return;
     }
     const container = canvasMountRef.current;
@@ -1421,7 +1503,9 @@ export default function App() {
         probeCanvas.getContext('webgl2') || probeCanvas.getContext('webgl');
       if (!gl) {
         setWebglAvailable(false);
+        interiorLightRevealRef.current = 1;
         setIsSceneReady(true);
+        setIsTapeSettled(true);
         return;
       }
       const ext = gl.getExtension('WEBGL_debug_renderer_info');
@@ -1433,7 +1517,9 @@ export default function App() {
       );
     } catch {
       setWebglAvailable(false);
+      interiorLightRevealRef.current = 1;
       setIsSceneReady(true);
+      setIsTapeSettled(true);
       return;
     }
 
@@ -1448,7 +1534,9 @@ export default function App() {
       });
     } catch {
       setWebglAvailable(false);
+      interiorLightRevealRef.current = 1;
       setIsSceneReady(true);
+      setIsTapeSettled(true);
       return;
     }
 
@@ -1849,7 +1937,11 @@ export default function App() {
     clearFreeNavKeysRef.current = clearFreeNavKeys;
 
     const handleWasdKeyDown = (e: KeyboardEvent) => {
-      if (viewModeRef.current !== '3d' || activeRouteRef.current.page !== 'home') {
+      if (
+        !isChromeUnlockedRef.current ||
+        viewModeRef.current !== '3d' ||
+        activeRouteRef.current.page !== 'home'
+      ) {
         return;
       }
       const tag = (e.target as HTMLElement | null)?.tagName;
@@ -1857,6 +1949,18 @@ export default function App() {
       if (e.metaKey || e.ctrlKey || e.altKey) return;
 
       const code = e.code;
+      if (
+        code === 'KeyW' ||
+        code === 'KeyS' ||
+        code === 'KeyA' ||
+        code === 'KeyD' ||
+        code === 'KeyE' ||
+        code === 'Space' ||
+        code === 'KeyQ' ||
+        code === 'KeyC'
+      ) {
+        roomAssemblyRef.current?.cancelCameraTween();
+      }
       if (code === 'KeyW') {
         freeNavInput.forward = true;
       } else if (code === 'KeyS') {
@@ -1902,17 +2006,13 @@ export default function App() {
             handleFocusPropById(`station-${hoveredIdRef.current}`);
           }
         }
-      } else if (code === 'KeyR' || code === 'Escape') {
+      } else if (code === 'Escape') {
         clearFreeNavKeys();
         const hadInspectedProp = Boolean(
           selectedPropInfoRef.current || openDrawerIdRef.current,
         );
         handleResetFreeLook();
-        if (
-          code === 'Escape' &&
-          !hadInspectedProp &&
-          activeSectionRef.current !== 0
-        ) {
+        if (!hadInspectedProp && activeSectionRef.current !== 0) {
           jumpToSectionRef.current(0);
         }
       }
@@ -2430,7 +2530,11 @@ export default function App() {
     let lastTouchMidpoint = { x: 0, y: 0 };
 
     const onPointerMove = (e: PointerEvent) => {
-      if (viewModeRef.current !== '3d' || activeRouteRef.current.page !== 'home') {
+      if (
+        !isChromeUnlockedRef.current ||
+        viewModeRef.current !== '3d' ||
+        activeRouteRef.current.page !== 'home'
+      ) {
         return;
       }
       if (e.pointerType === 'touch' && activeTouchPointers.has(e.pointerId)) {
@@ -2464,6 +2568,7 @@ export default function App() {
           e.clientY - pointerDownPos.y,
         );
         if (totalDist > 4) {
+          roomAssemblyRef.current?.cancelCameraTween();
           const isAltHeld = e.altKey || dragAltKey;
           const isShiftHeld = e.shiftKey || dragShiftKey;
 
@@ -2531,7 +2636,11 @@ export default function App() {
     };
 
     const onPointerDown = (e: PointerEvent) => {
-      if (viewModeRef.current !== '3d' || activeRouteRef.current.page !== 'home') {
+      if (
+        !isChromeUnlockedRef.current ||
+        viewModeRef.current !== '3d' ||
+        activeRouteRef.current.page !== 'home'
+      ) {
         return;
       }
       const targetEl = e.target as HTMLElement | null;
@@ -2582,7 +2691,11 @@ export default function App() {
     };
 
     const onPointerUp = (e: PointerEvent) => {
-      if (viewModeRef.current !== '3d' || activeRouteRef.current.page !== 'home') {
+      if (
+        !isChromeUnlockedRef.current ||
+        viewModeRef.current !== '3d' ||
+        activeRouteRef.current.page !== 'home'
+      ) {
         return;
       }
       if (e.pointerType === 'touch') {
@@ -2768,6 +2881,12 @@ export default function App() {
       // Handled via pointerup raycasting and native routing
     };
 
+    const onWheelCancelAssemblyCam = () => {
+      if (isChromeUnlockedRef.current) {
+        roomAssemblyRef.current?.cancelCameraTween();
+      }
+    };
+    window.addEventListener('wheel', onWheelCancelAssemblyCam, { passive: true });
     window.addEventListener('mousedown', onMouseDownPreventMiddleScroll);
     window.addEventListener('pointermove', onPointerMove, { passive: true });
     window.addEventListener('pointerdown', onPointerDown, { passive: true });
@@ -2837,12 +2956,67 @@ export default function App() {
       }
     }
 
-    let loadingStepTimer1 = 0;
-    let loadingStepTimer2 = 0;
     let loadingCompleteTimer = 0;
-    let isIntroHolding = viewModeRef.current === '3d';
+    const bypassStartup = shouldBypassStartupAnimation();
+    let lastUiPct = -1;
+    let lastUiPhase: AssemblyPhaseId = 'foundation';
 
-    cameraController.triggerIntroSweep();
+    const roomAssembly = createRoomAssemblyController({
+      scene,
+      onProgress: (progress, activePhase, beatState) => {
+        if (isDisposed) return;
+        assemblyBeatStateRef.current = beatState;
+        const pct = Math.max(0, Math.min(100, Math.round(progress * 100)));
+        if (pct !== lastUiPct) {
+          lastUiPct = pct;
+          setLoadingProgress(pct);
+          setLoadingStage(`${PHASE_SHORT_NAMES[activePhase]}... ${pct}%`);
+        }
+        if (activePhase !== lastUiPhase) {
+          lastUiPhase = activePhase;
+          setAssemblyPhase(activePhase);
+        }
+      },
+      onInteriorLightRevealUpdate: (reveal) => {
+        interiorLightRevealRef.current = reveal;
+      },
+      onCameraOffsetUpdate: (offset) => {
+        cameraController.setAssemblyCameraOffset(offset);
+      },
+      onComplete: () => {
+        if (isDisposed) return;
+        window.clearTimeout(loadingCompleteTimer);
+        loadingCompleteTimer = window.setTimeout(() => {
+          if (isDisposed) return;
+          lastFrameTime = performance.now();
+          setLoadingProgress(100);
+          setLoadingStage('Creative workspace ready.');
+          setIsSceneReady(true);
+        }, 220);
+      },
+    });
+    roomAssemblyRef.current = roomAssembly;
+
+    if (bypassStartup || viewModeRef.current === '2d') {
+      roomAssembly.skipToAssembled();
+      interiorLightRevealRef.current = 1;
+      setLoadingProgress(100);
+      setAssemblyPhase('lighting');
+      setLoadingStage('Creative workspace ready.');
+      setIsSceneReady(true);
+      setIsTapeSettled(true);
+    } else {
+      // Prepare offset transforms + hidden visibility BEFORE frame 0 so there is zero 1-frame flash
+      roomAssembly.prepareInitialState();
+      cameraController.setAssemblyCameraOffset(
+        {
+          pos: [0.54, 0.3, 0.62],
+          target: [0, -0.05, 0],
+          fovDelta: 3.2,
+        },
+        true,
+      );
+    }
 
     function tick() {
       if (isDisposed) return;
@@ -2862,19 +3036,21 @@ export default function App() {
       const elapsedSec = now * 0.001;
 
       // Update interactive drawer loading indicator, individual prop highlights, and software display badges
-      drawerSystem.update(elapsedSec);
-      propInspector.update(dt, elapsedSec);
-      softwareDisplay.update(
-        dt,
-        hoveredPropIdRef.current,
-        selectedPropInfoRef.current?.propId ?? null,
-      );
+      const isAssemblingNow = roomAssembly.isPlaying();
+      if (!isAssemblingNow) {
+        drawerSystem.update(elapsedSec);
+        propInspector.update(dt, elapsedSec);
+        softwareDisplay.update(
+          dt,
+          hoveredPropIdRef.current,
+          selectedPropInfoRef.current?.propId ?? null,
+        );
+      }
 
       if (viewModeRef.current === '2d') {
         // ====================================================================
         // 2D ACCESSIBLE MODE: Single-Canvas Multi-Vignette Scissor Rendering
         // ====================================================================
-        isIntroHolding = false;
         const vpW = window.innerWidth;
         const vpH = window.innerHeight;
 
@@ -3162,24 +3338,14 @@ export default function App() {
         renderer.setScissorTest(false);
         renderer.setViewport(0, 0, window.innerWidth, window.innerHeight);
 
-        if (
-          isIntroHolding &&
-          !cameraController.hasCustomFocus() &&
-          !cameraController.isFreeLookActive()
-        ) {
-          // Hold camera at the elevated start pose while the 2-second loading screen is visible
-          cameraController.triggerIntroSweep();
-        } else {
-          isIntroHolding = false;
-          cameraController.update(
-            continuousProgressRef.current,
-            dt,
-            pointerParallaxX,
-            pointerParallaxY,
-            freeNavInput,
-            elapsedSec,
-          );
-        }
+        cameraController.update(
+          continuousProgressRef.current,
+          dt,
+          pointerParallaxX,
+          pointerParallaxY,
+          freeNavInput,
+          elapsedSec,
+        );
 
         const freeActive = cameraController.isFreeLookActive();
         if (freeActive !== isFreeLookActiveRef.current) {
@@ -3209,9 +3375,11 @@ export default function App() {
         softwareDisplay.rootGroup.visible =
           !isIsolatedHobby || activeStationId === 'software';
 
-        // Animate the left-wall Behance Showcase reel (skip when monitor is flush full-screen or wall hidden)
+        // Animate the left-wall Behance Showcase reel (skip while hidden in early assembly or isolated views)
         const showBehanceReel =
-          roomGroup.visible && (focusedIndex !== 1 || freeActive);
+          roomGroup.visible &&
+          (!isAssemblingNow || roomAssembly.getProgress() >= 0.5) &&
+          (focusedIndex !== 1 || freeActive);
         behanceController?.update(dt, showBehanceReel);
 
         const lightDampDt = Math.min(dt, 0.1);
@@ -3336,19 +3504,23 @@ export default function App() {
           7,
           lightDampDt,
         );
-        paintingWarmLight.intensity = THREE.MathUtils.damp(
-          paintingWarmLight.intensity,
-          isIsolatedHobby ? 0.56 : THREE.MathUtils.lerp(0.56, 0.0, nightBlend),
-          7,
-          lightDampDt,
-        );
+        const lr = roomAssembly.isPlaying()
+          ? interiorLightRevealRef.current
+          : 1;
+        paintingWarmLight.intensity =
+          THREE.MathUtils.damp(
+            paintingWarmLight.intensity,
+            (isIsolatedHobby ? 0.56 : THREE.MathUtils.lerp(0.56, 0.0, nightBlend)) * lr,
+            7,
+            lightDampDt,
+          );
         drawerFillLight.intensity = THREE.MathUtils.damp(
           drawerFillLight.intensity,
-          isIsolatedHobby
+          (isIsolatedHobby
             ? 0.45
             : openDrawerIdRef.current !== null
               ? THREE.MathUtils.lerp(0.88, 0.78, nightBlend)
-              : THREE.MathUtils.lerp(0.34, 0.08, nightBlend),
+              : THREE.MathUtils.lerp(0.34, 0.08, nightBlend)) * lr,
           7,
           lightDampDt,
         );
@@ -3356,14 +3528,14 @@ export default function App() {
         // In-Room Practical Lights: warm golden focal pools + cool blue wall fill so walls stay blue rather than green!
         nightLampLight.intensity = THREE.MathUtils.damp(
           nightLampLight.intensity,
-          isIsolatedHobby ? 0.2 : THREE.MathUtils.lerp(0.2, 4.1, nightBlend),
+          (isIsolatedHobby ? 0.2 : THREE.MathUtils.lerp(0.2, 4.1, nightBlend)) * lr,
           7,
           lightDampDt,
         );
         nightLampLight.distance = THREE.MathUtils.lerp(4.2, 2.75, nightBlend);
         leftCornerLampLight.intensity = THREE.MathUtils.damp(
           leftCornerLampLight.intensity,
-          isIsolatedHobby ? 0.25 : THREE.MathUtils.lerp(0.85, 3.4, nightBlend),
+          (isIsolatedHobby ? 0.25 : THREE.MathUtils.lerp(0.85, 3.4, nightBlend)) * lr,
           7,
           lightDampDt,
         );
@@ -3374,49 +3546,49 @@ export default function App() {
         );
         portraitHaloLight.intensity = THREE.MathUtils.damp(
           portraitHaloLight.intensity,
-          isIsolatedHobby ? 0.0 : THREE.MathUtils.lerp(0.0, 1.45, nightBlend),
+          (isIsolatedHobby ? 0.0 : THREE.MathUtils.lerp(0.0, 1.45, nightBlend)) * lr,
           7,
           lightDampDt,
         );
         easelNightLight.intensity = THREE.MathUtils.damp(
           easelNightLight.intensity,
-          isIsolatedHobby ? 0.0 : THREE.MathUtils.lerp(0.0, 1.85, nightBlend),
+          (isIsolatedHobby ? 0.0 : THREE.MathUtils.lerp(0.0, 1.85, nightBlend)) * lr,
           7,
           lightDampDt,
         );
         printerNightLight.intensity = THREE.MathUtils.damp(
           printerNightLight.intensity,
-          isIsolatedHobby ? 0.0 : THREE.MathUtils.lerp(0.0, 1.65, nightBlend),
+          (isIsolatedHobby ? 0.0 : THREE.MathUtils.lerp(0.0, 1.65, nightBlend)) * lr,
           7,
           lightDampDt,
         );
         nightWallBlueFillLight.intensity = THREE.MathUtils.damp(
           nightWallBlueFillLight.intensity,
-          isIsolatedHobby ? 0.0 : THREE.MathUtils.lerp(0.0, 1.25, nightBlend),
+          (isIsolatedHobby ? 0.0 : THREE.MathUtils.lerp(0.0, 1.25, nightBlend)) * lr,
           7,
           lightDampDt,
         );
         rightDeskLampLight.intensity = THREE.MathUtils.damp(
           rightDeskLampLight.intensity,
-          isIsolatedHobby ? 0.25 : THREE.MathUtils.lerp(0.90, 0.12, nightBlend),
+          (isIsolatedHobby ? 0.25 : THREE.MathUtils.lerp(0.90, 0.12, nightBlend)) * lr,
           7,
           lightDampDt,
         );
         monitorScreenGlowLight.intensity = THREE.MathUtils.damp(
           monitorScreenGlowLight.intensity,
-          isIsolatedHobby ? 0.0 : THREE.MathUtils.lerp(0.0, 1.55, nightBlend),
+          (isIsolatedHobby ? 0.0 : THREE.MathUtils.lerp(0.0, 1.55, nightBlend)) * lr,
           7,
           lightDampDt,
         );
         behanceWallGlowLight.intensity = THREE.MathUtils.damp(
           behanceWallGlowLight.intensity,
-          isIsolatedHobby ? 0.0 : THREE.MathUtils.lerp(0.0, 1.35, nightBlend),
+          (isIsolatedHobby ? 0.0 : THREE.MathUtils.lerp(0.0, 1.35, nightBlend)) * lr,
           7,
           lightDampDt,
         );
         printerBayLight.intensity = THREE.MathUtils.damp(
           printerBayLight.intensity,
-          isIsolatedHobby ? 0.45 : THREE.MathUtils.lerp(1.65, 2.25, nightBlend),
+          (isIsolatedHobby ? 0.45 : THREE.MathUtils.lerp(1.65, 2.25, nightBlend)) * lr,
           7,
           lightDampDt,
         );
@@ -3428,7 +3600,7 @@ export default function App() {
         );
         electronicsCoolLight.intensity = THREE.MathUtils.damp(
           electronicsCoolLight.intensity,
-          isIsolatedHobby ? 0.32 : THREE.MathUtils.lerp(0.32, 2.15, nightBlend),
+          (isIsolatedHobby ? 0.32 : THREE.MathUtils.lerp(0.32, 2.15, nightBlend)) * lr,
           7,
           lightDampDt,
         );
@@ -3446,14 +3618,14 @@ export default function App() {
         centerRackWarmLight.color.copy(scratchShelfAccent);
         centerRackWarmLight.intensity = THREE.MathUtils.damp(
           centerRackWarmLight.intensity,
-          isIsolatedHobby ? 0.50 : THREE.MathUtils.lerp(0.50, 1.25, nightBlend),
+          (isIsolatedHobby ? 0.50 : THREE.MathUtils.lerp(0.50, 1.25, nightBlend)) * lr,
           7,
           lightDampDt,
         );
         rackWarmLight.color.copy(scratchShelfAccent);
         rackWarmLight.intensity = THREE.MathUtils.damp(
           rackWarmLight.intensity,
-          isIsolatedHobby ? 0.44 : THREE.MathUtils.lerp(0.44, 0.95, nightBlend),
+          (isIsolatedHobby ? 0.44 : THREE.MathUtils.lerp(0.44, 0.95, nightBlend)) * lr,
           7,
           lightDampDt,
         );
@@ -3465,7 +3637,7 @@ export default function App() {
         softwareGalleryAccentLight.color.copy(scratchSoftwareAccent);
         softwareGalleryAccentLight.intensity = THREE.MathUtils.damp(
           softwareGalleryAccentLight.intensity,
-          isIsolatedHobby ? 0.36 : THREE.MathUtils.lerp(0.36, 0.95, nightBlend),
+          (isIsolatedHobby ? 0.36 : THREE.MathUtils.lerp(0.36, 0.95, nightBlend)) * lr,
           7,
           lightDampDt,
         );
@@ -3489,6 +3661,7 @@ export default function App() {
         );
         if (
           monitorDisplayRef.current &&
+          (!isAssemblingNow || roomAssembly.getProgress() >= 0.5) &&
           (isMonitorGalleryActive !== lastMonitorGalleryState ||
             currentProjHover !== lastMonitorHoverIdx ||
             monitorFocusBlend > 0.01 ||
@@ -3539,7 +3712,7 @@ export default function App() {
                 )
               : 0;
 
-          if (h.updateStationAnimation) {
+          if (h.updateStationAnimation && !roomAssembly.isPlaying()) {
             const activeTarget =
               isHovered ||
               isFocused ||
@@ -3574,8 +3747,10 @@ export default function App() {
             );
           }
 
-          // Initial monitor guidance: when in Overview (00), gently pulse the Monitor outline & glow
+          // Initial monitor guidance: when in Overview (00) and settled, gently pulse the Monitor outline & glow
           const isMonitorInitialGuidance =
+            isChromeUnlockedRef.current &&
+            !roomAssembly.isPlaying() &&
             h.station.id === 'monitor' &&
             focusedIndex === 0 &&
             monitorFocusBlend < 0.04 &&
@@ -3663,27 +3838,9 @@ export default function App() {
 
       if (!hasMarkedFirstRender) {
         hasMarkedFirstRender = true;
-        loadingStepTimer1 = window.setTimeout(() => {
-          if (!isDisposed) setLoadingProgress(95);
-        }, 650);
-        loadingStepTimer2 = window.setTimeout(() => {
-          if (!isDisposed) setLoadingProgress(98);
-        }, 1350);
-        loadingCompleteTimer = window.setTimeout(() => {
-          if (isDisposed) return;
-          if (
-            isIntroHolding &&
-            !cameraController.hasCustomFocus() &&
-            !cameraController.isFreeLookActive()
-          ) {
-            cameraController.triggerIntroSweep();
-          }
-          isIntroHolding = false;
-          lastFrameTime = performance.now();
-          setLoadingProgress(100);
-          setLoadingStage('Creative workspace ready.');
-          setIsSceneReady(true);
-        }, 2000);
+        if (!bypassStartup && viewModeRef.current === '3d') {
+          roomAssembly.playAssembly();
+        }
       }
 
       if (isSoftwareGl) {
@@ -3699,9 +3856,9 @@ export default function App() {
       isDisposed = true;
       cancelAnimationFrame(frameId);
       clearTimeout(frameId);
-      clearTimeout(loadingStepTimer1);
-      clearTimeout(loadingStepTimer2);
       clearTimeout(loadingCompleteTimer);
+      roomAssembly.dispose();
+      roomAssemblyRef.current = null;
       document.body.style.cursor = 'default';
       delete window.__DEEN_WORKSPACE__;
       softwareDisplay.dispose();
@@ -3716,6 +3873,7 @@ export default function App() {
       window.removeEventListener('resize', handleResize);
       window.removeEventListener('pointerup', onPointerUp);
       renderer.domElement.removeEventListener('click', onCanvasClick);
+      window.removeEventListener('wheel', onWheelCancelAssemblyCam);
       window.removeEventListener('mousedown', onMouseDownPreventMiddleScroll);
       window.removeEventListener('pointermove', onPointerMove);
       window.removeEventListener('pointerdown', onPointerDown);
@@ -3855,14 +4013,21 @@ export default function App() {
         }
       />
 
-      {/* Polished Minimalist Studio Loading Screen */}
+      {/* Desktop-only Crossed Turquoise Hazard Tape & 120 BPM Live Assembly Overlay */}
       {isWorkspaceHome && (
         <LoadingScreen
           progress={loadingProgress}
           stageLabel={loadingStage}
+          phase={assemblyPhase}
+          beatStateRef={assemblyBeatStateRef}
           isReady={isSceneReady}
           errorMessage={loadingError}
-          onRetry={() => setLoadingError(null)}
+          onRetry={() => {
+            setLoadingError(null);
+            setIsSceneReady(true);
+            setIsTapeSettled(true);
+          }}
+          onPeelComplete={() => setIsTapeSettled(true)}
         />
       )}
 
@@ -4028,6 +4193,7 @@ export default function App() {
           externalResumeOpen={isResumeOpen}
           onExternalResumeChange={setIsResumeOpen}
           isSceneReady={isSceneReady}
+          isChromeVisible={isSceneReady && isTapeSettled}
           highlightedBehanceProjectIndex={highlightedBehanceProjectIndex}
           onHoverBehanceProject={handleHoverBehanceProject}
           isNightMode={isNightMode}
