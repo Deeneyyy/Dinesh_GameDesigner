@@ -635,8 +635,8 @@ export const VisualArtsGalleryModal: React.FC<VisualArtsGalleryModalProps> = ({
             <button
               type="button"
               onClick={() => setAxis('horizontal')}
-              aria-label="Horizontal Loop"
-              title="Horizontal Loop"
+              aria-label="Horizontal loop"
+              title="Horizontal loop"
               className={`min-w-[44px] min-h-[44px] sm:min-w-0 sm:min-h-0 flex items-center justify-center p-2 rounded transition-colors cursor-pointer ${
                 axis === 'horizontal'
                   ? isNightMode
@@ -652,8 +652,8 @@ export const VisualArtsGalleryModal: React.FC<VisualArtsGalleryModalProps> = ({
             <button
               type="button"
               onClick={() => setAxis('vertical')}
-              aria-label="Vertical Loop"
-              title="Vertical Loop"
+              aria-label="Vertical loop"
+              title="Vertical loop"
               className={`min-w-[44px] min-h-[44px] sm:min-w-0 sm:min-h-0 flex items-center justify-center p-2 rounded transition-colors cursor-pointer ${
                 axis === 'vertical'
                   ? isNightMode
@@ -673,8 +673,8 @@ export const VisualArtsGalleryModal: React.FC<VisualArtsGalleryModalProps> = ({
           type="button"
           data-testid="close-visual-arts-gallery-btn"
           onClick={onClose}
-          aria-label="Close Gallery"
-          title="Close Gallery"
+          aria-label="Close gallery"
+          title="Close gallery"
           className={`min-w-[44px] min-h-[44px] sm:min-w-0 sm:min-h-0 flex items-center justify-center p-2 rounded transition-colors cursor-pointer ${
             isNightMode
               ? 'text-[#9FB2C6] hover:text-white'

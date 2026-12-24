@@ -420,8 +420,8 @@ export const PortfolioHUD: React.FC<PortfolioHUDProps> = ({
           <button
             type="button"
             onClick={() => onSelectSection(0)}
-            aria-label="Home"
-            title="Home"
+            aria-label="Reset camera to desk overview"
+            title="Reset camera to desk overview"
             className={`hidden sm:inline-flex items-center justify-center w-10 h-10 rounded-lg backdrop-blur-md backdrop-saturate-150 transition-all duration-300 cursor-pointer focus-visible:ring-2 focus-visible:ring-[#0C636A] ${
               isNightMode
                 ? 'bg-[#0C1524]/74 hover:bg-[#142238]/88 text-[#E6EEF6] hover:text-[#4ED2D8] border border-white/15 ring-1 ring-white/[0.06] shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_8px_24px_rgba(0,0,0,0.42)]'
@@ -435,8 +435,8 @@ export const PortfolioHUD: React.FC<PortfolioHUDProps> = ({
             <button
               type="button"
               onClick={() => onFreeNavStep({ backward: true }, 0.12, 0)}
-              aria-label="Roam Room"
-              title="Roam Room"
+              aria-label="Walk around room (WASD)"
+              title="Walk around room (WASD)"
               className={`inline-flex items-center justify-center w-10 h-10 rounded-lg backdrop-blur-md backdrop-saturate-150 transition-all duration-300 cursor-pointer focus-visible:ring-2 focus-visible:ring-[#0C636A] ${
                 isNightMode
                   ? 'bg-[#0C1524]/74 hover:bg-[#142238]/88 text-[#E6EEF6] hover:text-[#4ED2D8] border border-white/15 ring-1 ring-white/[0.06] shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_8px_24px_rgba(0,0,0,0.42)]'
@@ -1487,7 +1487,7 @@ export const PortfolioHUD: React.FC<PortfolioHUDProps> = ({
                           isNightMode ? 'text-[#A8BACB]' : 'text-[#4A453E]'
                         }`}
                       >
-                        {edu.institution} ({edu.startDate}–{edu.endDate})
+                        {edu.institution} ({edu.startDate} to {edu.endDate})
                       </div>
                       {(edu.distinction || edu.result) && (
                         <div

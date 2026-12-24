@@ -102,11 +102,11 @@ export const WorkIndexPage: React.FC<WorkIndexPageProps> = ({
             <h1
               className={`font-sans text-3xl sm:text-4xl font-extrabold tracking-[-0.025em] ${t.textPrimary}`}
             >
-              Game Design &amp; Visual Works
+              Game design and visual works
             </h1>
             <p className={`mt-2 font-sans text-sm sm:text-base max-w-[60ch] ${t.textSecondary}`}>
-              Complete catalog of {allPortfolioProjects.length} shipped systems,
-              level design deconstructions, prototypes, and visual studies.
+              Catalog of {allPortfolioProjects.length} shipped game systems,
+              level deconstructions, prototypes, and visual studies.
             </p>
           </div>
           <div
@@ -190,10 +190,10 @@ export const WorkIndexPage: React.FC<WorkIndexPageProps> = ({
                     : 'bg-white border-[#142024]/16 text-[#142024]'
                 } ${t.focusRing}`}
               >
-                <option value="curated">Featured Order</option>
-                <option value="year-desc">Newest First</option>
-                <option value="year-asc">Oldest First</option>
-                <option value="title-asc">Title A–Z</option>
+                <option value="curated">Featured order</option>
+                <option value="year-desc">Newest first</option>
+                <option value="year-asc">Oldest first</option>
+                <option value="title-asc">Title A to Z</option>
               </select>
             </label>
           </div>
@@ -206,7 +206,8 @@ export const WorkIndexPage: React.FC<WorkIndexPageProps> = ({
           className={`mt-10 p-10 rounded-xl border text-center ${t.surfaceBg} ${t.border}`}
         >
           <p className={`font-sans text-base font-semibold ${t.textPrimary}`}>
-            No works matched &ldquo;{searchQuery}&rdquo;.
+            No works matched &ldquo;{searchQuery}&rdquo;. Clear the search or
+            switch tabs to see all {allPortfolioProjects.length} projects.
           </p>
           <button
             type="button"
@@ -216,7 +217,7 @@ export const WorkIndexPage: React.FC<WorkIndexPageProps> = ({
             }}
             className={`mt-4 inline-flex items-center justify-center min-h-[44px] px-4 py-2 rounded-lg border font-mono text-xs uppercase tracking-wider cursor-pointer ${t.primaryBtn} ${t.focusRing}`}
           >
-            Reset Filters
+            Show all works
           </button>
         </div>
       ) : (

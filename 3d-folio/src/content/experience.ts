@@ -25,7 +25,7 @@ export const experienceEntries: ExperienceEntry[] = [
     location: 'Bengaluru',
     startDate: 'January 2025',
     endDate: 'May 2025',
-    periodLabel: 'Jan 2025 – May 2025',
+    periodLabel: 'Jan 2025 to May 2025',
     summary:
       'Designed core gameplay systems, tactical AI behaviours, entry/UX flows, and dynamic match audio across a mobile soccer game (Pro Football) and a combat racing title (Death Race).',
     highlights: [
@@ -53,14 +53,14 @@ export const experienceEntries: ExperienceEntry[] = [
     location: 'Chennai',
     startDate: 'September 2024',
     endDate: 'September 2025',
-    periodLabel: 'Sep 2024 – Sep 2025',
+    periodLabel: 'Sep 2024 to Sep 2025',
     summary:
-      'Delivered complete visual design, playful interface architecture, UX flows, and custom icon systems for an interactive children’s educational game.',
+      'Delivered visual design, interface layouts, UX flows, and custom icon sets for a children’s educational game.',
     highlights: [
       'Complete visual design and UI system for an educational game.',
       'End-to-end UX flows tailored for young learners.',
       'Custom game visual assets, illustrated learning cards, and character elements.',
-      'Cohesive iconography and modular interface components.',
+      'Iconography and modular interface components.',
     ],
     physicalProps: [
       'Illustrated learning cards & educational UI wireframe sheets',
@@ -75,7 +75,7 @@ export const experienceEntries: ExperienceEntry[] = [
     engagementType: 'Graphic Design Project',
     startDate: 'January 2024',
     endDate: 'January 2025',
-    periodLabel: 'Jan 2024 – Jan 2025',
+    periodLabel: 'Jan 2024 to Jan 2025',
     summary:
       'Developed visual identity systems, logo concepts, typographic layouts, and publication prototypes for official institutional communications.',
     highlights: [
@@ -97,9 +97,9 @@ export const experienceEntries: ExperienceEntry[] = [
     engagementType: 'Graphic Design Project',
     startDate: 'January 2023',
     endDate: 'January 2024',
-    periodLabel: 'Jan 2023 – Jan 2024',
+    periodLabel: 'Jan 2023 to Jan 2024',
     summary:
-      'Conceptualized brand identity systems, colour palettes, and national-level campaign visual assets rooted in Indian craft heritage.',
+      'Designed logo concepts, colour swatches, and campaign layouts for Khadi handloom and village-industry promotions.',
     highlights: [
       'Logo conceptualization and iterative symbol refinement.',
       'Typography and expressive display lettering.',

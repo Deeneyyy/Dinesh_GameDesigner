@@ -327,10 +327,10 @@ export const VisualDesignArchivePage: React.FC<VisualDesignArchivePageProps> = (
         <h1
           className={`mt-3 font-sans text-3xl sm:text-4xl font-extrabold tracking-[-0.025em] ${t.textPrimary}`}
         >
-          Visuals &amp; Behance Archive
+          Visuals and Behance archive
         </h1>
         <p className={`mt-2 font-sans text-sm sm:text-base max-w-[64ch] ${t.textSecondary}`}>
-          Curated visual design case studies, branding, concept art, and studio photography from Behance and fine-art practice.
+          Visual design case studies, branding, concept art, and studio photography from Behance and fine-art practice.
         </p>
 
         {/* Collection Tabs */}
@@ -419,7 +419,7 @@ export const VisualDesignArchivePage: React.FC<VisualDesignArchivePageProps> = (
                 data-testid="visuals-view-grid"
                 aria-pressed={viewLayout === 'grid'}
                 aria-label="Grid view"
-                title="Grid View"
+                title="Grid view"
                 onClick={() => setViewLayout('grid')}
                 className={`inline-flex items-center justify-center min-w-[44px] min-h-[44px] md:min-w-[36px] md:min-h-[36px] rounded-md transition-colors cursor-pointer ${
                   viewLayout === 'grid'
@@ -434,7 +434,7 @@ export const VisualDesignArchivePage: React.FC<VisualDesignArchivePageProps> = (
                 data-testid="visuals-view-list"
                 aria-pressed={viewLayout === 'list'}
                 aria-label="List view"
-                title="List View"
+                title="List view"
                 onClick={() => setViewLayout('list')}
                 className={`inline-flex items-center justify-center min-w-[44px] min-h-[44px] md:min-w-[36px] md:min-h-[36px] rounded-md transition-colors cursor-pointer ${
                   viewLayout === 'list'
@@ -461,7 +461,7 @@ export const VisualDesignArchivePage: React.FC<VisualDesignArchivePageProps> = (
             {GALLERY_COLLECTIONS[activeTab].kicker}
           </p>
           <h2 className={`mt-2.5 font-sans text-2xl sm:text-3xl font-extrabold tracking-tight ${t.textPrimary}`}>
-            {GALLERY_COLLECTIONS[activeTab].title} · Coming Soon
+            {GALLERY_COLLECTIONS[activeTab].title} gallery in preparation
           </h2>
           <p className={`mt-2.5 font-sans text-sm sm:text-base max-w-[52ch] mx-auto ${t.textSecondary}`}>
             {GALLERY_COLLECTIONS[activeTab].subtitle}
@@ -471,13 +471,13 @@ export const VisualDesignArchivePage: React.FC<VisualDesignArchivePageProps> = (
             onClick={() => handleTabSelect('digital-painting')}
             className={`mt-6 inline-flex items-center gap-1.5 min-h-[44px] px-5 py-2.5 rounded-lg font-mono text-xs uppercase tracking-wider transition-colors cursor-pointer ${t.primaryBtn} ${t.focusRing}`}
           >
-            <span>Explore Digital Painting ({GALLERY_COLLECTIONS['digital-painting'].items.length})</span>
+            <span>Browse digital painting ({GALLERY_COLLECTIONS['digital-painting'].items.length})</span>
             <ArrowUpRight className="w-4 h-4" />
           </button>
         </div>
       ) : filteredItems.length === 0 ? (
         <div className={`py-16 text-center font-sans text-sm ${t.textMuted}`}>
-          No visual works matched &ldquo;{searchQuery}&rdquo;.
+          No visual works matched &ldquo;{searchQuery}&rdquo;. Clear the search box or switch tabs to browse all plates.
         </div>
       ) : viewLayout === 'grid' ? (
         /* Grid Presentation (uncropped 404:316 Behance framing, zero static pill badges) */
@@ -662,7 +662,11 @@ export const VisualDesignArchivePage: React.FC<VisualDesignArchivePageProps> = (
                   data-testid="lightbox-open-behance-cta"
                   className="inline-flex items-center gap-1.5 min-h-[44px] px-4 rounded-lg bg-[#0C636A] hover:bg-[#0F7E7B] text-white font-mono text-xs uppercase tracking-wider"
                 >
-                  <span>View Full Case Study on Behance</span>
+                  <span>
+                    {lightboxItem.externalUrl.includes('behance.net')
+                      ? 'View Full Case Study on Behance'
+                      : 'Open Interactive Showcase'}
+                  </span>
                   <ArrowUpRight className="w-3.5 h-3.5" />
                 </a>
               )}

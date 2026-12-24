@@ -103,9 +103,12 @@ export function parseHashToLocationState(
     return { route: { page: 'home' }, studioMode: '3d', persona: 'default' };
   }
 
-  // Interactive Visuals Workspace routes (/visuals -> 3D room, /visuals2d -> 2D workspace)
+  // Interactive Visuals Workspace routes (/visual, /visuals -> 3D room, /visuals2d -> 2D workspace)
   if (
-    (cleanPath === 'visuals' || cleanPath === 'visuals/3d' || cleanPath === 'visuals3d') &&
+    (cleanPath === 'visual' ||
+      cleanPath === 'visuals' ||
+      cleanPath === 'visuals/3d' ||
+      cleanPath === 'visuals3d') &&
     !params.has('tab') &&
     !params.has('collection') &&
     !params.has('behance')
@@ -123,6 +126,7 @@ export function parseHashToLocationState(
   }
 
   if (
+    cleanPath === 'visual' ||
     cleanPath === 'visuals' ||
     cleanPath === 'visuals.html' ||
     cleanPath === 'visual-design' ||

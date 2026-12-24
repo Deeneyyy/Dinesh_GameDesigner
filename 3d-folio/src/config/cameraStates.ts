@@ -130,7 +130,7 @@ export const CAMERA_STATES: CameraState[] = [
     editorialHeadline: 'WELCOME TO THE WORKSPACE',
     tagline: 'AN INTERACTIVE CREATIVE SPACE · DINESH A',
     description:
-      'Click the illuminated studio monitor to launch the Virtual Game Design OS, scroll to step through each station in Guided Mode, or switch to Explore Mode to roam the 3D room freely.',
+      'Click the monitor for featured work, scroll across stations, or use WASD to walk the room.',
     categoryMeta: '00 · FULL ROOM OVERVIEW',
     accentColor: '#89917A',
     objectSide: 'center',

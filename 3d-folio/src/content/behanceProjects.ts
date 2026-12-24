@@ -34,11 +34,22 @@ export interface BehanceFeedTileLayout {
 }
 
 /**
- * Complete catalog of all 21 published Behance projects from https://www.behance.net/deendinesh
- * using official Behance cover thumbnails stored locally in /public/assets/behance/
- * and exact individual Behance gallery URLs.
+ * Complete catalog of all 22 published visual & Behance showcase projects
+ * using local cover thumbnails stored in /public/assets/behance/
  */
 export const BEHANCE_SHOWCASE_PROJECTS: BehanceShowcaseProject[] = [
+  {
+    id: 'behance-double-stats',
+    behanceId: 20260401,
+    title: 'Double Stats, Courtside Doubles Analytics',
+    category: 'UI / UX Case Study & Design System',
+    year: '2026',
+    appreciations: 12,
+    views: 240,
+    imagePath: '/assets/behance/double-stats.png',
+    behanceUrl: '/double-stats/showcase/index.html',
+    accentHex: '#22C55E',
+  },
   {
     id: 'behance-195796309',
     behanceId: 195796309,
@@ -429,6 +440,7 @@ export function resolveBehanceScreenUV(
 }
 
 export const BEHANCE_TO_NATIVE_PROJECT_SLUG: Record<string, string> = {
+  'behance-double-stats': 'double-stats',
   'behance-182340095': 'octophase',
   'behance-184691717': 'octapuss',
   'behance-182136195': 'edge-runner',

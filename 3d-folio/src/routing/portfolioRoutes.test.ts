@@ -30,11 +30,11 @@ import {
   serializeWorkspaceLocation,
 } from './portfolioRoutes';
 
-test('single source of truth consolidates all 23 deendesigns.in projects with verified local assets', () => {
+test('single source of truth consolidates all 24 deendesigns.in projects with verified local assets', () => {
   assert.equal(featuredProjects.length, 4);
   assert.equal(gameDesignProjects.length, 14);
-  assert.equal(visualDesignProjects.length, 9);
-  assert.equal(allPortfolioProjects.length, 23);
+  assert.equal(visualDesignProjects.length, 10);
+  assert.equal(allPortfolioProjects.length, 24);
 
   const publicRoot = path.join(process.cwd(), 'public');
   for (const project of allPortfolioProjects) {
@@ -214,15 +214,15 @@ test('hash routing and legacy URL resolution cover every page, project slug, and
   );
 });
 
-test('visualsFeaturedProjects provides 4 curated Behance projects with valid local assets and click targets', () => {
+test('visualsFeaturedProjects provides 4 curated Visual & Behance projects with valid local assets and click targets', () => {
   assert.equal(visualsFeaturedProjects.length, 4);
   assert.deepEqual(
     visualsFeaturedProjects.map((p) => p.title),
     [
+      'Double Stats',
       'Enhance Google Pay Experience',
       'OctoPhase',
       'Octapuss',
-      'Edge Runner 2.0',
     ],
   );
   const publicRoot = path.join(process.cwd(), 'public');
@@ -231,12 +231,35 @@ test('visualsFeaturedProjects provides 4 curated Behance projects with valid loc
     assert.ok(fs.existsSync(thumbPath), `Thumb missing: ${thumbPath}`);
   }
 
+  for (const reqFile of [
+    'double-stats/index.html',
+    'double-stats/showcase/index.html',
+    'double-stats/showcase/design-doc.html',
+    'double-stats/01-tokens/tokens.css',
+    'double-stats/02-assets/icon.svg',
+  ]) {
+    assert.ok(
+      fs.existsSync(path.join(publicRoot, reqFile)),
+      `Staged Double Stats asset missing: ${reqFile}`,
+    );
+  }
+
   assert.deepEqual(
     resolveRouteForStudioTarget({
       monitorUvHit: {
         type: 'project',
         index: 0,
         project: visualsFeaturedProjects[0],
+      },
+    }),
+    { page: 'project', slug: 'double-stats' },
+  );
+  assert.deepEqual(
+    resolveRouteForStudioTarget({
+      monitorUvHit: {
+        type: 'project',
+        index: 1,
+        project: visualsFeaturedProjects[1],
       },
     }),
     {
@@ -249,16 +272,16 @@ test('visualsFeaturedProjects provides 4 curated Behance projects with valid loc
     resolveRouteForStudioTarget({
       monitorUvHit: {
         type: 'project',
-        index: 1,
-        project: visualsFeaturedProjects[1],
+        index: 2,
+        project: visualsFeaturedProjects[2],
       },
     }),
     { page: 'project', slug: 'octophase' },
   );
 });
 
-test('all 21 Behance showcase projects have valid local thumbnails, Behance URLs, and clean click targets', () => {
-  assert.equal(BEHANCE_SHOWCASE_PROJECTS.length, 21);
+test('all 22 Visual & Behance showcase projects have valid local thumbnails, URLs, and clean click targets', () => {
+  assert.equal(BEHANCE_SHOWCASE_PROJECTS.length, 22);
   const publicRoot = path.join(process.cwd(), 'public');
 
   for (const proj of BEHANCE_SHOWCASE_PROJECTS) {
@@ -267,8 +290,9 @@ test('all 21 Behance showcase projects have valid local thumbnails, Behance URLs
     assert.ok(proj.category.length > 0);
     assert.ok(proj.year.length > 0);
     assert.ok(
-      proj.behanceUrl.startsWith('https://www.behance.net/'),
-      `Behance URL for ${proj.id} must be valid`,
+      proj.behanceUrl.startsWith('https://www.behance.net/') ||
+        proj.behanceUrl.startsWith('/double-stats/'),
+      `Showcase URL for ${proj.id} must be valid`,
     );
 
     const thumbPath = path.join(publicRoot, proj.imagePath.replace(/^\//, ''));
@@ -329,7 +353,9 @@ test('3D/2D workspace targets (Monitor UV, Behance tiles, drawers, props, statio
   );
 
   // Behance-only item routes into the Visual Design & Arts Archive with its Behance ID
-  const gpayBehance = BEHANCE_SHOWCASE_PROJECTS[0];
+  const gpayBehance = BEHANCE_SHOWCASE_PROJECTS.find((b) =>
+    b.title.includes('Google Pay'),
+  )!;
   assert.deepEqual(
     resolveRouteForStudioTarget({
       propId: 'behance-showcase',

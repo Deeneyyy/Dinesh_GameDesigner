@@ -381,7 +381,7 @@ const STATIC_PROP_DETAILS: Record<
     title: 'Hardware & Electronics Bench Kit',
     headline: 'Keeping small parts and tools ready for PC upkeep and hardware experiments.',
     description:
-      'Between upgrading my development rig and assembling ESP32 or 3D-printed prototypes, I regularly work with tiny fasteners and delicate components. Keeping a dedicated repair kit on hand makes hardware iteration just as approachable as tweaking software.',
+      'Between upgrading my development rig and assembling ESP32 or 3D-printed prototypes, I regularly work with tiny fasteners and delicate components. Keeping a repair kit on the desk keeps hardware tweaks as quick as editing code.',
     specs: [
       { label: 'Used For', value: 'PC Servicing · Microcontroller Builds' },
       { label: 'Focus', value: 'Clean Assembly & Rapid Hardware Tweaks' },
@@ -419,7 +419,7 @@ const STATIC_PROP_DETAILS: Record<
       },
       {
         title: 'Behance Visual & Game Showcase',
-        subtitle: '21 published design & visual art projects',
+        subtitle: '22 visual and Behance case studies',
         badge: 'Behance',
         url: BEHANCE_PROFILE_URL,
         accentHex: '#1769FF',
@@ -502,7 +502,7 @@ const STATIC_PROP_DETAILS: Record<
   'studio-headphones': {
     eyebrow: 'AUDIO & FOCUS · SOUND WORKFLOW',
     title: 'Audio Monitoring & Deep Focus',
-    headline: 'Checking game sound cues, piano sketches, and pacing edits with zero distractions.',
+    headline: 'Reviewing SFX cues across 5+ published games, with original keyboard tracks coming soon.',
     description:
       'I rely on headphones when layering game sound effects, sketching melodies on the MIDI keyboard, and cutting gameplay reels in DaVinci Resolve. Hearing subtle transitions clearly helps me balance audio feedback so every interaction feels intentional.',
     specs: [
@@ -534,13 +534,13 @@ const STATIC_PROP_DETAILS: Record<
   },
 
   'shelf-books': {
-    eyebrow: 'REFERENCE LIBRARY · CRAFT FOUNDATIONS',
+    eyebrow: 'REFERENCE LIBRARY · 8 CORE BOOKS',
     title: 'Game Design & Visual Theory Books',
     headline: 'The eight core references I keep returning to for systems, space, and light.',
     description:
       'I keep these books within arm’s reach whenever I am untangling a tricky level layout, rethinking a core loop, or planning a lighting key. They anchor how I connect game systems, architectural space, and color theory in my own work.',
     specs: [
-      { label: 'Collection', value: `${SHELF_BOOK_ITEMS.length} Core Craft References` },
+      { label: 'Collection', value: `${SHELF_BOOK_ITEMS.length} Game & Art Books` },
       { label: 'Subjects', value: 'Game Systems · Level Design · Colour & Light' },
     ],
     collectionTitle: `Books on This Shelf (${SHELF_BOOK_ITEMS.length})`,
@@ -745,7 +745,7 @@ const STATIC_PROP_DETAILS: Record<
     title: 'Oil Painting & Glazing Studies',
     headline: 'Slow-drying pigments for portraits, still lifes, and controlled value transitions.',
     description:
-      'When I want to slow down and really study form, I work in oils. The longer drying time lets me sculpt subtle value transitions, soft shadow edges, and layered glazes, building fundamentals that directly elevate how I render skin, materials, and light digitally.',
+      'When I want to slow down and really study form, I work in oils. The longer drying time lets me build subtle value transitions, soft shadow edges, and layered glazes. Those fundamentals directly improve how I render skin, materials, and light digitally.',
     specs: [
       { label: 'Medium', value: 'Traditional Oil Paint & Glazing' },
       { label: 'Used For', value: 'Portraiture · Still Life · Chiaroscuro' },
@@ -965,7 +965,7 @@ function resolveStationPropDetails(
     title: station.name,
     headline: station.editorialHeadline,
     description: station.description,
-    studioNoteLabel: 'Craft & Approach',
+    studioNoteLabel: 'How I work here',
     studioNote: `${station.interestWhy} ${station.approachHow}`,
     specs: [
       { label: 'Featured Focus', value: station.featuredProject.title },

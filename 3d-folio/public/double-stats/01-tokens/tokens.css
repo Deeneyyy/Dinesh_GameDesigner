@@ -1,0 +1,214 @@
+/* ==========================================================================
+   Double Stats (Rotational Doubles Analytics) — Canonical Design Tokens CSS
+   Extracted from: Input/doubles-analytics/src/index.css & src/lib/motion.ts
+   Conforms to: .agents/skills/design-tokens/TOKEN-SCHEMA.md
+   ========================================================================== */
+
+:root {
+  color-scheme: light;
+
+  /* Typography Families */
+  --font-display: 'Barlow Semi Condensed', sans-serif;
+  --font-player: 'Barlow Semi Condensed', sans-serif;
+  --font-score: 'Bebas Neue', 'Barlow Semi Condensed', sans-serif;
+  --font-body: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  --font-mono-num: 'Space Grotesk', monospace;
+
+  /* Light Theme Semantic Contract (Daylight Court Legibility) */
+  --color-bg: #F4F7F5;
+  --color-shell-bg: #EFF8DE;
+  --color-surface: #FFFFFF;
+  --color-surface-elevated: #F8FAF9;
+  --color-interactive: #ECF2EE;
+  --color-text-primary: #101820;
+  --color-text-secondary: #334155;
+  --color-text-muted: #475569;
+  --color-text-disabled: #64748B;
+  --color-border-subtle: #CBD5E1;
+  --color-border-standard: #94A3B8;
+
+  --color-accent: #B8F000;
+  --color-accent-text: #101820;
+  --color-accent-strong: #274008;
+  --color-accent-hover: #1E3206;
+
+  --color-positive: #274008;
+  --color-win-bar: #65A30D;
+  --color-negative: #B91C1C;
+  --color-loss-bar: #E11D48;
+  --color-warning: #92400E;
+  --color-info: #0E7490;
+  --color-synergy: #059669;
+
+  --color-progress-track: #CBD5E1;
+  --color-progress-fill: #274008;
+
+  /* Spacing Scale (4px Base) */
+  --space-0: 0px;
+  --space-1: 4px;
+  --space-1-5: 6px;
+  --space-2: 8px;
+  --space-2-5: 10px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+  --space-16: 64px;
+
+  /* Border Radius Tokens */
+  --radius-none: 0px;
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-2xl: 20px;
+  --radius-full: 9999px;
+
+  /* Elevation & Shadow Scale */
+  --shadow-elevation-1: 0 1px 2px rgba(0, 0, 0, 0.06);
+  --shadow-elevation-2: 0 4px 12px rgba(0, 0, 0, 0.08);
+  --shadow-elevation-3: 0 12px 32px rgba(0, 0, 0, 0.14);
+  --shadow-progress-glow: none;
+
+  /* Responsive Breakpoint Tokens */
+  --bp-xs: 0px;
+  --bp-sm: 640px;
+  --bp-md: 768px;
+  --bp-lg: 1024px;
+  --bp-xl: 1280px;
+  --bp-2xl: 1536px;
+
+  /* Motion Duration & Easing Tokens */
+  --motion-instant: 0ms;
+  --motion-fast: 100ms;
+  --motion-normal: 180ms;
+  --motion-slow: 250ms;
+  --motion-deliberate: 500ms;
+
+  --ease-standard: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-smooth: cubic-bezier(0.25, 0.1, 0.25, 1);
+  --ease-default: cubic-bezier(0.4, 0, 0.2, 1);
+
+  --transition-hover: var(--motion-fast) var(--ease-default);
+  --transition-enter: var(--motion-normal) var(--ease-standard);
+  --transition-modal: var(--motion-normal) var(--ease-standard);
+}
+
+/* Dark Theme Semantic Contract (Carbon OLED Night Hall) */
+.dark,
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --color-bg: #0E1217;
+  --color-shell-bg: #0B110D;
+  --color-surface: #141922;
+  --color-surface-elevated: #1B212D;
+  --color-interactive: #232B3A;
+  --color-text-primary: #F8FAFC;
+  --color-text-secondary: #CBD5E1;
+  --color-text-muted: #94A3B8;
+  --color-text-disabled: #64748B;
+  --color-border-subtle: rgba(255, 255, 255, 0.16);
+  --color-border-standard: rgba(255, 255, 255, 0.28);
+
+  --color-accent: #CCFF00;
+  --color-accent-text: #0E1217;
+  --color-accent-strong: #B8E600;
+  --color-accent-hover: #D4FF26;
+
+  --color-positive: #CCFF00;
+  --color-win-bar: #CCFF00;
+  --color-negative: #FF7575;
+  --color-loss-bar: #F43F5E;
+  --color-warning: #FBBF24;
+  --color-info: #38BDF8;
+  --color-synergy: #34D399;
+
+  --color-progress-track: rgba(255, 255, 255, 0.14);
+  --color-progress-fill: #CCFF00;
+
+  --shadow-elevation-1: 0 1px 3px rgba(0, 0, 0, 0.4);
+  --shadow-elevation-2: 0 4px 14px rgba(0, 0, 0, 0.5);
+  --shadow-elevation-3: 0 12px 32px rgba(0, 0, 0, 0.6);
+  --shadow-progress-glow: 0 0 8px rgba(204, 255, 0, 0.35);
+}
+
+/* Color Vision Accessibility Overrides */
+html.colorblind-rg {
+  --color-positive: #0369A1;
+  --color-win-bar: #0284C7;
+  --color-negative: #B45309;
+  --color-loss-bar: #D97706;
+  --color-accent: #0284C7;
+  --color-accent-text: #FFFFFF;
+  --color-accent-strong: #0369A1;
+  --color-accent-hover: #075985;
+}
+
+html.dark.colorblind-rg {
+  --color-positive: #38BDF8;
+  --color-win-bar: #38BDF8;
+  --color-negative: #FBBF24;
+  --color-loss-bar: #F59E0B;
+  --color-accent: #38BDF8;
+  --color-accent-text: #0E1217;
+  --color-accent-strong: #38BDF8;
+  --color-accent-hover: #7DD3FC;
+}
+
+html.colorblind-tritanopia {
+  --color-positive: #0F766E;
+  --color-win-bar: #0D9488;
+  --color-negative: #BE123C;
+  --color-loss-bar: #E11D48;
+  --color-accent: #0D9488;
+  --color-accent-text: #FFFFFF;
+  --color-accent-strong: #0F766E;
+  --color-accent-hover: #115E59;
+}
+
+html.dark.colorblind-tritanopia {
+  --color-positive: #2DD4BF;
+  --color-win-bar: #2DD4BF;
+  --color-negative: #FB7185;
+  --color-loss-bar: #F43F5E;
+  --color-accent: #2DD4BF;
+  --color-accent-text: #0E1217;
+  --color-accent-strong: #2DD4BF;
+  --color-accent-hover: #5EEAD4;
+}
+
+html.colorblind-high-contrast {
+  --color-bg: #FFFFFF;
+  --color-shell-bg: #FFFFFF;
+  --color-surface: #FFFFFF;
+  --color-surface-elevated: #F1F5F9;
+  --color-text-primary: #000000;
+  --color-border-subtle: #475569;
+  --color-border-standard: #1E293B;
+  --color-win-bar: #166534;
+  --color-loss-bar: #991B1B;
+}
+
+html.dark.colorblind-high-contrast {
+  --color-bg: #000000;
+  --color-shell-bg: #000000;
+  --color-surface: #0A0E14;
+  --color-surface-elevated: #141A22;
+  --color-text-primary: #FFFFFF;
+  --color-border-subtle: rgba(255, 255, 255, 0.40);
+  --color-border-standard: rgba(255, 255, 255, 0.65);
+  --color-win-bar: #CCFF00;
+  --color-loss-bar: #FF6B6B;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

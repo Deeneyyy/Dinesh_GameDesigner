@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="100%" height="100%">
+  <defs>
+    <linearGradient id="tealGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0e5d5e"/>
+      <stop offset="100%" stop-color="#053334"/>
+    </linearGradient>
+
+    <filter id="dropShadow" x="-30%" y="-30%" width="160%" height="160%">
+      <feDropShadow dx="16" dy="24" stdDeviation="12" flood-color="#01191a" flood-opacity="0.5"/>
+    </filter>
+
+    <filter id="corkGlow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="6" stdDeviation="6" flood-color="#000000" flood-opacity="0.25"/>
+    </filter>
+  </defs>
+
+  <!-- Background Squircle Container -->
+  <rect x="0" y="0" width="512" height="512" rx="112" ry="112" fill="url(#tealGrad)"/>
+
+  <!-- Main Shuttlecock Group -->
+  <g transform="translate(256, 256) rotate(-36) translate(-256, -256)" filter="url(#dropShadow)">
+    
+    <!-- Long Diagonal Cast Shadow -->
+    <path d="M 205,330 L 330,190 L 480,340 L 320,490 Z" fill="#011819" opacity="0.32" />
+
+    <!-- Feather Plumes (Top-Right Cone) -->
+    <!-- Feather Plume 1 (Outer Left) -->
+    <path d="M 215,275 C 190,195 200,135 218,105 C 235,130 242,185 235,268 Z" fill="#FFFFFF" />
+    <path d="M 215,275 C 190,195 200,135 218,105 L 220,270 Z" fill="#F1F5F9" />
+
+    <!-- Feather Plume 2 (Mid Left) -->
+    <path d="M 235,268 C 228,175 252,115 272,90 C 288,120 284,180 260,262 Z" fill="#FFFFFF" />
+    <path d="M 235,268 C 228,175 252,115 272,90 L 250,265 Z" fill="#E2E8F0" />
+
+    <!-- Feather Plume 3 (Mid Right) -->
+    <path d="M 260,262 C 275,180 315,130 340,115 C 345,150 326,205 285,268 Z" fill="#FFFFFF" />
+    <path d="M 260,262 C 275,180 315,130 340,115 L 280,265 Z" fill="#F8FAFC" />
+
+    <!-- Feather Plume 4 (Outer Right) -->
+    <path d="M 285,268 C 315,195 365,160 398,155 C 392,190 355,235 305,282 Z" fill="#FFFFFF" />
+    <path d="M 285,268 C 315,195 365,160 398,155 L 298,278 Z" fill="#E2E8F0" />
+
+    <!-- Feather Central Shafts / Ribs -->
+    <path d="M 218,105 Q 224,195 228,274" stroke="#CBD5E1" stroke-width="2.5" fill="none" />
+    <path d="M 272,90 Q 258,175 248,272" stroke="#CBD5E1" stroke-width="2.5" fill="none" />
+    <path d="M 340,115 Q 305,190 273,275" stroke="#CBD5E1" stroke-width="2.5" fill="none" />
+    <path d="M 398,155 Q 345,215 295,280" stroke="#CBD5E1" stroke-width="2.5" fill="none" />
+
+    <!-- Thread Stitches across Plumes -->
+    <path d="M 208,235 Q 252,240 315,250" stroke="#E2E8F0" stroke-width="3.5" fill="none" stroke-linecap="round" />
+    <path d="M 202,205 Q 258,210 338,225" stroke="#E2E8F0" stroke-width="3" fill="none" stroke-linecap="round" />
+    <path d="M 210,170 Q 262,175 358,195" stroke="#E2E8F0" stroke-width="2.5" fill="none" stroke-linecap="round" />
+
+    <!-- Dark Collar Band -->
+    <path d="M 208,290 Q 252,298 298,285" stroke="#0a4d4e" stroke-width="12" fill="none" stroke-linecap="round" />
+
+    <!-- Cork Base Dome -->
+    <path d="M 202,298 Q 252,306 298,290 C 305,338 280,382 248,385 C 215,382 196,338 202,298 Z" fill="#FFFFFF" filter="url(#corkGlow)" />
+    
+    <!-- Subtle Base Shading -->
+    <path d="M 206,332 C 216,370 248,385 248,385 C 216,382 198,340 202,298 C 202,312 205,325 206,332 Z" fill="#E2E8F0" opacity="0.65" />
+  </g>
+</svg>

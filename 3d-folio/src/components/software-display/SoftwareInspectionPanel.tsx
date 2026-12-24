@@ -213,7 +213,7 @@ export const SoftwareInspectionPanel: React.FC<SoftwareInspectionPanelProps> = (
                 isNightMode ? 'text-[#D8B67A]' : 'text-[#7A6347]'
               }`}
             >
-              Creative Workflow
+              How I use it
             </p>
             <p
               className={`mt-1.5 text-sm sm:text-[15px] leading-relaxed ${
@@ -296,7 +296,7 @@ export const SoftwareInspectionPanel: React.FC<SoftwareInspectionPanelProps> = (
                   : 'bg-[#095C63] hover:bg-[#0D6E76] text-[#FAF8F5] shadow-[0_4px_12px_rgba(9,92,99,0.22)] focus-visible:ring-[#095C63]'
               }`}
             >
-              <span>Official Website</span>
+              <span>Open tool site</span>
               <ArrowUpRight className="w-4 h-4" strokeWidth={1.8} />
             </a>
 

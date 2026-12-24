@@ -133,7 +133,7 @@ export const HOBBY_STATIONS: HobbyStation[] = [
     zoomMax: 1.85,
     featuredProject: {
       title: 'Pro Football, Death Race, Toyland Tussle & De Dust 2',
-      year: '2023–2025',
+      year: '2023 to 2025',
       specs: 'Gameplay Systems · Tactical AI · Level Design · UX Flows',
       summary:
         'Four flagship case studies spanning connected football match logic, combat racing balancing, arena level design, and competitive map deconstruction.',
@@ -143,7 +143,7 @@ export const HOBBY_STATIONS: HobbyStation[] = [
     experienceNote: {
       role: 'Game Designer Intern',
       organization: 'Terrabyte Technologies, Bengaluru',
-      period: 'Jan 2025 – May 2025',
+      period: 'Jan 2025 to May 2025',
       detail:
         'Designed match systems, enemy AI state diagrams, track layouts, dynamic crowd sound, and playtest balancing.',
     },
@@ -179,7 +179,7 @@ export const HOBBY_STATIONS: HobbyStation[] = [
     zoomMax: 2.1,
     featuredProject: {
       title: 'Tonal Studies & Visual Worldbuilding',
-      year: '2016–2025',
+      year: '2016 to 2025',
       specs: 'Acrylic on Linen · Colour Scripting · Visual Identity',
       summary:
         'Bridging traditional easel painting with graphic identity systems and game environment colour scripts.',
@@ -219,7 +219,7 @@ export const HOBBY_STATIONS: HobbyStation[] = [
     zoomMax: 1.95,
     featuredProject: {
       title: 'Environment Keyframes & Procreate Colour Scripts',
-      year: '2021–2025',
+      year: '2021 to 2025',
       specs: 'iPad Pro 12.9" · Apple Pencil · Procreate Concept Folio',
       summary:
         'Digital environment speedpaints, level lighting scripts, and character silhouette studies.',
@@ -239,7 +239,7 @@ export const HOBBY_STATIONS: HobbyStation[] = [
   {
     id: 'gaming',
     index: 4,
-    name: 'Gaming & Systems Craft',
+    name: 'Gaming & game systems',
     shortLabel: 'GAMING',
     editorialHeadline: 'Studying level pacing, mechanics, and player feel.',
     tagline:
@@ -339,10 +339,10 @@ export const HOBBY_STATIONS: HobbyStation[] = [
     zoomMax: 1.85,
     featuredProject: {
       title: 'Embedded Sensor & Controller Prototypes',
-      year: '2024–2025',
+      year: '2024 to 2025',
       specs: 'ESP32 · I2C OLED Display · Tactile Switches',
       summary:
-        'Exploring how physical switches and microcontroller state machines translate into playful interactive systems.',
+        'Testing how physical switches and microcontroller state machines translate into playful interactive systems.',
     },
     projects: [],
     skills: stationSkillsMap.electronics,
@@ -379,7 +379,7 @@ export const HOBBY_STATIONS: HobbyStation[] = [
     zoomMax: 1.85,
     featuredProject: {
       title: 'Prime Lens Composition & Lighting Studies',
-      year: '2023–2025',
+      year: '2023 to 2025',
       specs: '35mm & 85mm Prime Glass · Chiaroscuro Lighting',
       summary:
         'Observational photography studies shaping how players read space and mood inside 3D levels.',
@@ -399,30 +399,30 @@ export const HOBBY_STATIONS: HobbyStation[] = [
   {
     id: 'piano',
     index: 8,
-    name: 'Piano & Sound Design',
+    name: 'Sound Design & Piano',
     shortLabel: 'PIANO',
-    editorialHeadline: 'Sketching musical motifs and reactive game audio.',
+    editorialHeadline: 'Sound design for 5+ published games. Piano tracks coming soon.',
     tagline:
-      'Exploring rhythm, emotional tempo, and sound design alongside visual craft.',
+      'Over 5 published games sound designed, with original piano music coming soon.',
     description:
-      'I use the keyboard to sketch simple musical motifs and test how audio shapes the pacing of a scene. Whether improvising chords or layering reactive match audio and combat cues, sound helps me feel the rhythm of a game before players notice it consciously.',
+      'I have built SFX, crowd states, and reactive audio cues across more than 5 published games. On the piano side, I am currently practicing keys and testing chord ideas, with music tracks coming soon.',
     interestWhy:
-      'Audio carries huge emotional weight in interactive spaces, building tension, telegraphing danger, and rewarding timing without adding visual clutter.',
+      'Clear audio telegraphs combat danger, impact, and pacing before visual UI catches up.',
     approachHow:
-      'I start with rough chord progressions to find a project’s mood, then map out event-driven sound cues that respond to live gameplay states.',
+      'I map event-driven sound cues to gameplay state machines for shipped builds while learning original keyboard tracks on the side.',
     accentColor: '#89917A',
-    categoryMeta: 'INTERACTIVE AUDIO · MIDI & SOUND DESIGN',
+    categoryMeta: 'AUDIO DESIGN · 5+ GAMES SHIPPED · MUSIC COMING SOON',
     objectSide: 'left',
     panelSide: 'right',
     focusObject: 'PianoStation',
     zoomMin: 0.65,
     zoomMax: 2.1,
     featuredProject: {
-      title: 'Dynamic Match Audio & Instrumental Sketches',
+      title: '5+ Published Game SFX · Original Music Coming Soon',
       year: '2025',
-      specs: 'Reactive Crowd Audio · Combat SFX · MIDI Etudes',
+      specs: '5+ Shipped Games SFX · Dynamic Match Audio · Music Coming Soon',
       summary:
-        'Connecting player actions and match tension to layered sound cues alongside instrumental improvisations.',
+        'Reactive combat and match SFX shipped across more than 5 published games, with piano compositions in progress.',
     },
     projects: [],
     skills: stationSkillsMap.piano,
@@ -459,7 +459,7 @@ export const HOBBY_STATIONS: HobbyStation[] = [
     zoomMax: 2.0,
     featuredProject: {
       title: 'Physical Maquettes & Custom Desk Enclosures',
-      year: '2024–2025',
+      year: '2024 to 2025',
       specs: '0.16mm Layer Height · Multi-Spool PLA · Maya & 3ds Max',
       summary:
         'Bringing 3D digital topology into the physical studio to test silhouette readability and tactile form.',
@@ -487,9 +487,9 @@ export const HOBBY_STATIONS: HobbyStation[] = [
     description:
       'Reach out directly via phone or email, or explore my work and connect across Behance, GitHub, Itch.io, Instagram, and my portfolio.',
     interestWhy:
-      'Great games and visual worlds are built through clear communication, shared curiosity, and tight interdisciplinary collaboration.',
+      'Good games and visual worlds start with direct communication and regular cross-team iteration.',
     approachHow:
-      'Whether discussing gameplay systems, level design roles, or visual direction, you can reach me directly through the contact details and social channels below.',
+      'Reach out about gameplay systems, level design roles, or visual direction through the contact details and social channels below.',
     accentColor: '#0D9494',
     categoryMeta: 'DIRECT LINE · VOICE, MAIL & SOCIALS',
     objectSide: 'left',

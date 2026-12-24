@@ -468,6 +468,22 @@ export const SubpagePopupModal: React.FC<SubpagePopupModalProps> = ({
                   <div className="pt-2 font-mono text-xs text-[#9FB2B8]">
                     {resolvedProject.role} · {resolvedProject.year}
                   </div>
+                  {resolvedProject.mediaLinks && resolvedProject.mediaLinks.length > 0 && (
+                    <div className="pt-2 flex flex-wrap gap-2">
+                      {resolvedProject.mediaLinks.map((media) => (
+                        <a
+                          key={media.url}
+                          href={media.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1.5 min-h-[38px] px-3 py-1.5 rounded-lg bg-[#0C636A] hover:bg-[#0F7E7B] text-white font-mono text-xs uppercase tracking-wider transition-colors"
+                        >
+                          <span>{media.label}</span>
+                          <ExternalLink className="w-3.5 h-3.5" />
+                        </a>
+                      ))}
+                    </div>
+                  )}
                 </div>
               </div>
 
@@ -561,7 +577,7 @@ export const SubpagePopupModal: React.FC<SubpagePopupModalProps> = ({
                   DEENDESIGNS.IN · NATIVE ARCHIVE
                 </div>
                 <h2 className="font-sans text-xl sm:text-2xl font-black text-white mt-1">
-                  Select a Project Case Study
+                  Select a case study
                 </h2>
               </div>
 

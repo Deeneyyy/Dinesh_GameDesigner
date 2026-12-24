@@ -12,7 +12,7 @@ if (!fs.existsSync(path.join(distDir, 'index.html'))) {
   process.exit(1);
 }
 
-const managedDirs = ['assets', 'dear-studio-monkeys', 'dear_studio_monkeys'];
+const managedDirs = ['assets', 'dear-studio-monkeys', 'dear_studio_monkeys', 'double-stats'];
 const managedFiles = [
   'index.html',
   '404.html',

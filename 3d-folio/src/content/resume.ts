@@ -165,7 +165,7 @@ export const contactDetails = {
 export const resumeProfile = {
   name: 'Dinesh A (Deen)',
   title: 'Game Designer & Visual Artist',
-  headline: 'Building worlds. Designing experiences.',
+  headline: 'Game systems and level greyboxes.',
   subheadline:
     'Master of Design in Game Design (NID Bengaluru) · Bachelor of Fine Arts (GCFA Chennai)',
   workshopMotto: 'I FIX MY OWN PC',

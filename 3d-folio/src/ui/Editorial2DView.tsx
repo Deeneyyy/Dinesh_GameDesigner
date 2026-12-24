@@ -1010,14 +1010,14 @@ export const Editorial2DView: React.FC<Editorial2DViewProps> = ({
                       isNightMode ? 'text-[#F8FAFC]' : 'text-[#142024]'
                     }`}
                   >
-                    Building worlds.
+                    Game systems and level greyboxes.
                     <br />
                     <span
                       className={
                         isNightMode ? 'text-[#42C2C9]' : 'text-[#0C636A]'
                       }
                     >
-                      Designing experiences.
+                      10 studio stations in 2D or 3D.
                     </span>
                   </h1>
 
@@ -1027,9 +1027,9 @@ export const Editorial2DView: React.FC<Editorial2DViewProps> = ({
                       isNightMode ? 'text-[#B2C4D6]' : 'text-[#443F38]'
                     }`}
                   >
-                    Game designer, concept artist, and visual storyteller
-                    crafting playable systems, level architecture, and fine-art
-                    worlds.
+                    Inspect Pro Football AI, Death Race balancing, De Dust 2
+                    sightlines, and the Double Stats UI inside the studio or
+                    archive.
                   </p>
 
                   {/* Primary + Secondary Action Row (Thumb-Friendly 44px Targets on Mobile) */}

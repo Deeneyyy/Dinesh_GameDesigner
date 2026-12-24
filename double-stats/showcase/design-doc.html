@@ -1,0 +1,2911 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Double Stats: Living Design System &amp; Case Study Document</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;700;800;900&family=Bebas+Neue&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../01-tokens/tokens.css" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; background: var(--color-bg); color: var(--color-text-primary); }
+    body {
+      margin: 0;
+      font-family: var(--font-body);
+      background: var(--color-bg);
+      color: var(--color-text-primary);
+      line-height: 1.66;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--color-accent-strong);
+      outline-offset: 2px;
+    }
+    body.motion-paused .shimmer-sweep::after,
+    body.motion-paused .motion-dot,
+    body.motion-paused .lab-wave span {
+      animation-play-state: paused !important;
+    }
+
+    /* Shared Top Switcher Bar */
+    .top-rail {
+      position: sticky;
+      top: 0;
+      z-index: 70;
+      background: rgba(255, 255, 255, 0.90);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid rgba(16, 24, 32, 0.10);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65);
+      height: 62px;
+      display: flex;
+      align-items: center;
+    }
+    .top-rail-inner {
+      width: min(1240px, calc(100% - 56px));
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .brand-lockup {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--color-text-primary);
+      border-radius: 10px;
+    }
+    .brand-lockup img {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      border: 1px solid rgba(16, 24, 32, 0.10);
+    }
+    .brand-title {
+      font-family: var(--font-display);
+      font-weight: 900;
+      font-size: 18px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .brand-title span { color: var(--color-accent-strong); }
+
+    .rail-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .motion-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(16, 24, 32, 0.10);
+      background: var(--color-surface);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65);
+      color: var(--color-text-secondary);
+      font-family: var(--font-mono-num);
+      font-variant-numeric: tabular-nums;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: transform 120ms cubic-bezier(0.23, 1, 0.32, 1), border-color 150ms ease;
+    }
+    .motion-toggle:hover { border-color: rgba(16, 24, 32, 0.18); }
+    .motion-toggle:active { transform: scale(0.96); }
+    .motion-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: var(--color-synergy);
+      box-shadow: 0 0 0 2px rgba(5, 150, 105, 0.18);
+      animation: dotPulse 1.8s ease-in-out infinite;
+    }
+    body.motion-paused .motion-dot {
+      background: var(--color-warning);
+      box-shadow: 0 0 0 2px rgba(146, 64, 14, 0.18);
+    }
+    .motion-key {
+      padding: 1px 5px;
+      border-radius: 5px;
+      background: var(--color-interactive);
+      border: 1px solid rgba(16, 24, 32, 0.10);
+      font-size: 10px;
+      color: var(--color-text-muted);
+    }
+    @keyframes dotPulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.5; transform: scale(0.84); }
+    }
+
+    .page-switcher {
+      display: inline-flex;
+      background: var(--color-interactive);
+      border: 1px solid rgba(16, 24, 32, 0.10);
+      border-radius: 999px;
+      padding: 4px;
+      gap: 4px;
+    }
+    .page-switcher a {
+      text-decoration: none;
+      font-family: var(--font-display);
+      font-size: 12.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: 6px 15px;
+      border-radius: 999px;
+      color: var(--color-text-muted);
+      transition: background-color 150ms cubic-bezier(0.23, 1, 0.32, 1), color 150ms ease, transform 120ms ease;
+    }
+    .page-switcher a:active { transform: scale(0.96); }
+    .page-switcher a.active {
+      background: var(--color-accent);
+      color: var(--color-accent-text);
+      box-shadow: var(--shadow-elevation-1);
+    }
+
+    /* App Court Background Layer (App.tsx lines 717-743) */
+    .app-court-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    .app-court-gradient {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, #EFF8DE 0%, #F2F9E2 50%, #EAF5D8 100%);
+    }
+    .app-court-glows {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(circle 750px at 50% 10%, rgba(215, 250, 110, 0.24), transparent 70%),
+        radial-gradient(circle 550px at 85% 60%, rgba(132, 204, 22, 0.10), transparent 60%);
+    }
+    #app-bg-net-canvas {
+      position: absolute;
+      inset: 0;
+      display: block;
+      pointer-events: none;
+    }
+
+    /* Generous Gallery Layout */
+    .doc-shell {
+      position: relative;
+      z-index: 2;
+      width: min(1240px, calc(100% - 56px));
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 248px minmax(0, 1fr);
+      gap: 44px;
+      align-items: start;
+      padding-top: 36px;
+      padding-bottom: 112px;
+    }
+    main { min-width: 0; max-width: 100%; }
+    main section[id], main div[id] { scroll-margin-top: 84px; }
+    .doc-sidebar {
+      position: sticky;
+      top: 82px;
+      background: var(--color-surface);
+      border: 1px solid rgba(16, 24, 32, 0.10);
+      border-radius: 24px;
+      padding: 18px 14px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65), var(--shadow-elevation-2);
+      max-height: calc(100vh - 104px);
+      overflow-y: auto;
+    }
+    .doc-sidebar .rail-label {
+      font-family: var(--font-mono-num);
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.18em;
+      color: var(--color-text-muted);
+      padding: 2px 10px 8px;
+      display: block;
+    }
+    .doc-sidebar a {
+      display: block;
+      text-decoration: none;
+      font-family: var(--font-display);
+      font-size: 13px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--color-text-secondary);
+      padding: 7px 11px;
+      border-radius: 14px;
+      margin-bottom: 2px;
+      transition: background-color 140ms ease, color 140ms ease, transform 120ms ease;
+    }
+    .doc-sidebar a.sub-link {
+      font-family: var(--font-body);
+      font-size: 11.5px;
+      font-weight: 600;
+      text-transform: none;
+      letter-spacing: 0.01em;
+      padding: 5px 11px 5px 22px;
+      color: var(--color-text-muted);
+    }
+    .doc-sidebar a:active { transform: scale(0.96); }
+    .doc-sidebar a:hover, .doc-sidebar a.active {
+      background: var(--color-shell-bg);
+      color: var(--color-accent-strong);
+    }
+
+    .sidebar-legend {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(16, 24, 32, 0.08);
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      padding-left: 8px;
+    }
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--color-text-muted);
+    }
+    .legend-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+
+    @media (max-width: 1020px) {
+      .doc-shell { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+      .doc-sidebar { position: static; max-height: none; display: flex; flex-wrap: wrap; gap: 6px; min-width: 0; }
+      .doc-sidebar .rail-label, .sidebar-legend { width: 100%; }
+      .doc-sidebar a.sub-link { padding-left: 11px; }
+    }
+    @media (max-width: 820px) {
+      .top-rail { height: auto; min-height: 54px; padding: 8px 0; }
+      .top-rail-inner, .doc-shell { width: calc(100% - 32px); }
+      .top-rail-inner { gap: 8px; }
+      .brand-lockup { min-width: 0; gap: 8px; }
+      .brand-title { font-size: 15px; white-space: nowrap; }
+      .brand-sub { display: none; }
+      .rail-controls { gap: 6px; flex-shrink: 0; }
+      .motion-toggle { padding: 5px 9px; font-size: 10px; white-space: nowrap; }
+      .page-switcher a { padding: 5px 10px; font-size: 11px; white-space: nowrap; }
+      .motion-key { display: none; }
+    }
+    @media (max-width: 600px) {
+      .top-rail-inner { width: calc(100% - 24px); gap: 6px; }
+      .brand-lockup { gap: 6px; flex-shrink: 0; }
+      .brand-lockup img { width: 26px; height: 26px; border-radius: 8px; }
+      .brand-title { font-size: 13.5px; letter-spacing: 0.02em; }
+      .motion-toggle { padding: 4px 8px; gap: 5px; font-size: 10px; letter-spacing: 0.04em; }
+      .page-switcher { padding: 3px; gap: 2px; }
+      .page-switcher a { padding: 5px 8px; font-size: 10.5px; letter-spacing: 0.04em; }
+    }
+
+    /* Generous Section & Stage Rhythm (64px to 96px vertical, 32px to 48px card padding) */
+    section.chapter {
+      padding: 72px 0;
+    }
+    section.chapter:first-child { padding-top: 8px; }
+
+    .stage-box {
+      background: var(--color-surface);
+      border: 1px solid rgba(16, 24, 32, 0.10);
+      border-radius: 32px;
+      padding: 44px 44px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65), 0 10px 30px rgba(16, 24, 32, 0.04);
+      margin-top: 28px;
+      position: relative;
+    }
+    .stage-box:hover { border-color: rgba(16, 24, 32, 0.16); }
+
+    .overview-banner {
+      position: relative;
+      overflow: hidden;
+      background:
+        radial-gradient(ellipse 68% 60% at 88% 20%, rgba(184, 240, 0, 0.18), transparent 66%),
+        linear-gradient(180deg, #EFF8DE 0%, #FFFFFF 100%);
+      border: 1px solid rgba(16, 24, 32, 0.10);
+      border-radius: 32px;
+      padding: 44px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65), var(--shadow-elevation-1);
+    }
+    .grain-overlay {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0.045;
+      pointer-events: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+
+    /* Typography & Quiet Micro-Kickers */
+    .kicker {
+      display: block;
+      font-family: var(--font-mono-num);
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.18em;
+      color: var(--color-text-muted);
+      margin-bottom: 10px;
+    }
+    h1, h2, h3, h4 {
+      font-family: var(--font-display);
+      margin: 0;
+      color: var(--color-text-primary);
+      text-transform: uppercase;
+      letter-spacing: -0.015em;
+      line-height: 0.98;
+    }
+    .doc-h1 { font-size: clamp(38px, 4.4vw, 58px); font-weight: 900; margin-bottom: 14px; }
+    .doc-h2 { font-size: clamp(28px, 3.2vw, 42px); font-weight: 900; margin-bottom: 14px; }
+    .doc-h3 { font-size: 21px; font-weight: 800; margin-bottom: 10px; }
+    .prose { font-size: 16px; line-height: 1.7; color: var(--color-text-secondary); max-width: 74ch; margin: 0 0 18px 0; }
+    .prose-sm { font-size: 14px; line-height: 1.62; color: var(--color-text-secondary); margin: 0; }
+    .num { font-family: var(--font-mono-num); font-variant-numeric: tabular-nums; font-feature-settings: "tnum" 1; }
+    .score { font-family: var(--font-score); font-variant-numeric: tabular-nums; font-feature-settings: "tnum" 1; }
+
+    .spec-line {
+      font-family: var(--font-mono-num);
+      font-variant-numeric: tabular-nums;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--color-text-muted);
+      margin-top: 8px;
+      display: block;
+    }
+    .tech-chip {
+      display: inline-block;
+      font-family: var(--font-mono-num);
+      font-variant-numeric: tabular-nums;
+      font-size: 10.5px;
+      font-weight: 600;
+      text-transform: none;
+      letter-spacing: 0;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--color-interactive);
+      border: 1px solid rgba(16, 24, 32, 0.10);
+      color: var(--color-text-muted);
+      vertical-align: middle;
+      margin-left: 6px;
+    }
+    .code-pill {
+      display: inline-block;
+      font-family: var(--font-mono-num);
+      font-variant-numeric: tabular-nums;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--color-shell-bg);
+      border: 1px solid rgba(39, 64, 8, 0.18);
+      color: var(--color-accent-strong);
+      vertical-align: baseline;
+    }
+
+    /* Cards & Concentric Radii (32px -> 24px -> 14px -> 999px) */
+    .card {
+      background: var(--color-surface);
+      border: 1px solid rgba(16, 24, 32, 0.10);
+      border-radius: 24px;
+      padding: 36px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65), var(--shadow-elevation-1);
+      margin-top: 28px;
+      transition: border-color 180ms ease;
+    }
+    .card:hover { border-color: rgba(16, 24, 32, 0.18); }
+    .inset {
+      background: var(--color-surface-elevated);
+      border: 1px solid rgba(16, 24, 32, 0.10);
+      border-radius: 14px;
+      padding: 18px;
+    }
+    .g-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+    .g-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+    .g-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+
+    @media (max-width: 820px) {
+      section.chapter { padding: 56px 0; }
+      .stage-box, .overview-banner, .card { padding: 24px 18px; border-radius: 24px; min-width: 0; max-width: 100%; }
+      .inset { min-width: 0; max-width: 100%; }
+      .g-2, .g-3, .g-4, .responsive-trio-grid { grid-template-columns: 1fr; }
+      .space-bar-row { grid-template-columns: 64px 42px minmax(0, 1fr); gap: 10px; }
+      .space-bar-fill { max-width: 100%; }
+      .swatch-gallery { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
+    }
+    .responsive-trio-grid { display: grid; grid-template-columns: 0.65fr 1fr 1.35fr; gap: 16px; align-items: end; }
+
+    /* ========================================================================
+       PART A: BACKGROUND NET & SURFACE LAB (App.tsx + BadmintonCardBackdrop.tsx)
+       ======================================================================== */
+    .net-playground {
+      position: relative;
+      overflow: hidden;
+      border-radius: 24px;
+      border: 1px solid rgba(16, 24, 32, 0.10);
+      background:
+        radial-gradient(circle 680px at 50% 10%, rgba(215, 250, 110, 0.24), transparent 70%),
+        radial-gradient(circle 480px at 85% 60%, rgba(132, 204, 22, 0.10), transparent 60%),
+        linear-gradient(180deg, #EFF8DE 0%, #F2F9E2 50%, #EAF5D8 100%);
+      min-height: 410px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      cursor: crosshair;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.75);
+      transition: background 240ms ease, border-color 240ms ease;
+    }
+    .net-playground.is-dark-bg {
+      border-color: rgba(255, 255, 255, 0.14);
+      background:
+        radial-gradient(circle 680px at 50% 14%, rgba(204, 255, 0, 0.13), transparent 70%),
+        radial-gradient(circle 480px at 15% 75%, rgba(6, 182, 212, 0.08), transparent 60%),
+        linear-gradient(180deg, #0B110D 0%, #0E1513 50%, #080D0B 100%);
+    }
+    .net-playground.is-dark-bg .net-float-card {
+      background: rgba(20, 25, 34, 0.90);
+      border-color: rgba(255, 255, 255, 0.12);
+      color: #F3F4F6;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 8px 22px rgba(0, 0, 0, 0.35);
+    }
+    .net-playground.is-dark-bg .net-float-card .net-fc-kicker { color: #94A3B8 !important; }
+    .net-playground.is-dark-bg .net-float-card .net-fc-val { color: #CCFF00 !important; }
+    .net-playground.is-dark-bg .net-float-card .net-fc-val-neutral { color: #F8FAFC !important; }
+    .net-playground.is-dark-bg .net-float-card .net-fc-sub { color: #CBD5E1 !important; }
+    .net-playground.is-dark-bg .net-hint-line { color: #CBD5E1 !important; }
+    #backdrop-lab-canvas {
+      position: absolute;
+      inset: -32px -64px;
+      width: calc(100% + 128px);
+      height: calc(100% + 64px);
+      pointer-events: none;
+      z-index: 1;
+      transition: opacity 200ms ease;
+    }
+    .net-toolbar {
+      position: relative;
+      z-index: 3;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .net-status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.88);
+      border: 1px solid rgba(16, 24, 32, 0.10);
+      backdrop-filter: blur(10px);
+      font-family: var(--font-mono-num);
+      font-variant-numeric: tabular-nums;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--color-accent-strong);
+    }
+    .net-status-pill.is-paused {
+      color: var(--color-warning);
+      border-color: rgba(146, 64, 14, 0.25);
+    }
+    .net-sample-cards {
+      position: relative;
+      z-index: 3;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin: 28px 0 8px;
+      pointer-events: none;
+    }
+    .net-float-card {
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid rgba(16, 24, 32, 0.10);
+      border-radius: 20px;
+      padding: 18px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8), 0 8px 22px rgba(16, 24, 32, 0.06);
+      backdrop-filter: blur(6px);
+    }
+    @media (max-width: 820px) {
+      .net-sample-cards { grid-template-columns: 1fr; }
+    }
+
+    /* Device Tilt Interactive Card */
+    .tilt-demo-stage {
+      perspective: 1100px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      align-items: center;
+      margin-top: 24px;
+    }
+    .tilt-card-live {
+      background: var(--color-surface);
+      border: 1px solid rgba(16, 24, 32, 0.10);
+      border-radius: 24px;
+      padding: 26px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65), 0 20px 44px rgba(16, 24, 32, 0.10);
+      transition: transform 140ms cubic-bezier(0.16, 1, 0.3, 1);
+      will-change: transform;
+      cursor: move;
+    }
+    @media (max-width: 820px) {
+      .tilt-demo-stage { grid-template-columns: 1fr; }
+    }
+
+    /* ========================================================================
+       PART B: LIVING DESIGN SYSTEM SANDBOXES
+       ======================================================================== */
+    .ds-subhead {
+      padding-bottom: 14px;
+      border-bottom: 1px solid rgba(16, 24, 32, 0.08);
+      margin-bottom: 24px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    /* A. Tactile Color Swatches */
+    .swatch-gallery {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+      gap: 16px;
+      margin-top: 16px;
+    }
+    .swatch-tile {
+      border-radius: 20px;
+      overflow: hidden;
+      background: var(--color-surface);
+      border: 1px solid rgba(16, 24, 32, 0.10);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65), 0 4px 12px rgba(16, 24, 32, 0.04);
+      cursor: pointer;
+      text-align: left;
+      padding: 0;
+      transition: transform 140ms cubic-bezier(0.23, 1, 0.32, 1), border-color 140ms ease;
+    }
+    .swatch-tile:hover { transform: translateY(-2px); border-color: rgba(16, 24, 32, 0.18); }
+    .swatch-tile:active { transform: scale(0.96); }
+    .swatch-fill {
+      height: 74px;
+      padding: 10px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      border-bottom: 1px solid rgba(16, 24, 32, 0.06);
+    }
+    .wcag-badge {
+      font-family: var(--font-mono-num);
+      font-variant-numeric: tabular-nums;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(16, 24, 32, 0.78);
+      color: #FFFFFF;
+    }
+    .swatch-body { padding: 12px 14px; }
+
+    /* B. Exact 1:1 Typography Specimens */
+    .type-row {
+      padding: 24px;
+      border-radius: 20px;
+      background: var(--color-surface-elevated);
+      border: 1px solid rgba(16, 24, 32, 0.10);
+      display: grid;
+      grid-template-columns: 230px 1fr;
+      gap: 24px;
+      align-items: center;
+    }
+    @media (max-width: 820px) {
+      .type-row { grid-template-columns: 1fr; gap: 12px; }
+    }
+    .type-guides-on .type-comp-guide {
+      outline: 1px dashed rgba(14, 116, 144, 0.55);
+      background-image: linear-gradient(to bottom, rgba(14, 116, 144, 0.08) 1px, transparent 1px);
+      background-size: 100% 8px;
+    }
+
+    /* C. Spacing Bars & Concentric Visuals */
+    .space-bar-row {
+      display: grid;
+      grid-template-columns: 90px 70px 1fr;
+      align-items: center;
+      gap: 14px;
+      padding: 8px 0;
+    }
+    .space-bar-fill {
+      height: 12px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--color-accent-strong), var(--color-accent));
+    }
+
+    /* D. Exact App Buttons & Metallic Ranking Badges */
+    .ds-chip {
+      font-family: var(--font-display);
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 8px 14px;
+      border-radius: 14px;
+      border: 1px solid rgba(16, 24, 32, 0.10);
+      background: var(--color-surface-elevated);
+      color: var(--color-text-primary);
+      cursor: pointer;
+      transition: transform 120ms cubic-bezier(0.23, 1, 0.32, 1), background-color 140ms ease, border-color 140ms ease;
+    }
+    .ds-chip:hover { border-color: rgba(16, 24, 32, 0.18); background: var(--color-interactive); }
+    .ds-chip:active { transform: scale(0.96); }
+    .ds-chip.active { background: var(--color-accent); color: var(--color-accent-text); border-color: var(--color-accent-strong); }
+
+    .app-btn-primary {
+      font-family: var(--font-display);
+      font-size: 12px;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 11px 18px;
+      border-radius: 14px;
+      background: #274008;
+      color: #FFFFFF;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: transform 120ms cubic-bezier(0.16, 1, 0.3, 1), background-color 150ms ease;
+    }
+    .app-btn-primary:hover { background: #1E3206; }
+    .app-btn-primary:active { transform: scale(0.96); }
+
+    .app-btn-volt {
+      font-family: var(--font-display);
+      font-size: 12px;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 11px 18px;
+      border-radius: 14px;
+      background: #B8F000;
+      color: #101820;
+      border: 1px solid rgba(39, 64, 8, 0.20);
+      cursor: pointer;
+      transition: transform 120ms cubic-bezier(0.16, 1, 0.3, 1), background-color 150ms ease;
+    }
+    .app-btn-volt:hover { background: #A3D700; }
+    .app-btn-volt:active { transform: scale(0.96); }
+
+    .app-btn-secondary {
+      font-family: var(--font-display);
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 11px 18px;
+      border-radius: 14px;
+      background: var(--color-surface-elevated);
+      color: var(--color-text-primary);
+      border: 1px solid rgba(16, 24, 32, 0.14);
+      cursor: pointer;
+      transition: transform 120ms cubic-bezier(0.16, 1, 0.3, 1), background-color 150ms ease;
+    }
+    .app-btn-secondary:hover { background: var(--color-interactive); border-color: rgba(16, 24, 32, 0.22); }
+    .app-btn-secondary:active { transform: scale(0.96); }
+
+    .app-btn-ghost {
+      font-family: var(--font-display);
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 11px 18px;
+      border-radius: 14px;
+      background: transparent;
+      color: var(--color-accent-strong);
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: transform 120ms ease, background-color 150ms ease;
+    }
+    .app-btn-ghost:hover { background: var(--color-shell-bg); }
+    .app-btn-ghost:active { transform: scale(0.96); }
+
+    .app-btn-danger {
+      font-family: var(--font-display);
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 11px 18px;
+      border-radius: 14px;
+      background: #FFF1F2;
+      color: #B91C1C;
+      border: 1px solid rgba(185, 28, 28, 0.25);
+      cursor: pointer;
+      transition: transform 120ms ease, background-color 150ms ease;
+    }
+    .app-btn-danger:hover { background: #FFE4E6; }
+    .app-btn-danger:active { transform: scale(0.96); }
+
+    .app-btn-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--color-surface-elevated);
+      color: var(--color-text-secondary);
+      border: 1px solid rgba(16, 24, 32, 0.12);
+      cursor: pointer;
+      transition: transform 120ms ease, background-color 150ms ease;
+    }
+    .app-btn-icon:hover { background: var(--color-interactive); color: var(--color-text-primary); }
+    .app-btn-icon:active { transform: scale(0.96); }
+
+    /* Metallic RankingBadgeButton replicas from src/index.css */
+    .ranking-badge-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 14px;
+      font-family: var(--font-display);
+      font-weight: 900;
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      transition: transform 120ms cubic-bezier(0.16, 1, 0.3, 1), filter 150ms ease;
+    }
+    .ranking-badge-btn:hover { filter: brightness(1.03); }
+    .ranking-badge-btn:active { transform: scale(0.96); }
+    .ranking-badge-btn span:last-child { white-space: nowrap; flex-shrink: 0; }
+    .badge-gold {
+      background: linear-gradient(90deg, #FFF1A6 0%, #FFDC55 25%, #FFC928 50%, #F4A900 75%, #D98700 100%);
+      border: 1px solid #D99A00;
+      color: #573300;
+      box-shadow: 0 4px 14px -2px rgba(140, 81, 0, 0.28);
+    }
+    .badge-silver {
+      background: linear-gradient(90deg, #EAF3FC 0%, #CCDCEE 25%, #A9BED8 50%, #879FBD 75%, #607895 100%);
+      border: 1px solid #7188A8;
+      color: #17263D;
+      box-shadow: 0 4px 14px -2px rgba(53, 75, 104, 0.25);
+    }
+    .badge-temp-gold {
+      background: #FFFFFF;
+      border: 1.5px solid #D99A00;
+      color: #573300;
+      box-shadow: 0 4px 12px -2px rgba(140, 81, 0, 0.18);
+    }
+    .shimmer-sweep::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      width: 45%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.72), transparent);
+      transform: translateX(-140%) skewX(-20deg);
+      animation: sheenSweep 4.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+      pointer-events: none;
+    }
+    @keyframes sheenSweep {
+      0% { transform: translateX(-140%) skewX(-20deg); }
+      45%, 100% { transform: translateX(340%) skewX(-20deg); }
+    }
+
+    .state-demo-hover { background: #1E3206 !important; transform: translateY(-1px); }
+    .state-demo-active { transform: scale(0.96) !important; }
+    .state-demo-focus { outline: 2px solid #274008 !important; outline-offset: 2px; }
+    .state-demo-disabled { opacity: 0.45; cursor: not-allowed !important; }
+
+    /* E. Hover & Scroll Reactions */
+    .hover-card-lift {
+      background: var(--color-surface);
+      border: 1px solid rgba(16, 24, 32, 0.10);
+      border-radius: 20px;
+      padding: 20px;
+      transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1), border-color 180ms ease, box-shadow 180ms ease;
+    }
+    .hover-card-lift:hover {
+      transform: translateY(-3px);
+      border-color: rgba(39, 64, 8, 0.35);
+      box-shadow: 0 12px 26px rgba(16, 24, 32, 0.08);
+    }
+
+    .standing-tile-btn {
+      width: 100%;
+      text-align: left;
+      background: rgba(245, 158, 11, 0.07);
+      border: 1px solid rgba(217, 154, 0, 0.45);
+      border-radius: 14px;
+      padding: 14px;
+      cursor: pointer;
+      transition: transform 140ms ease, border-color 160ms ease;
+    }
+    .standing-tile-btn:active { transform: scale(0.98); }
+    .standing-tile-btn .chev { display: inline-block; transition: transform 180ms ease; }
+    .standing-tile-btn:hover .chev { transform: translateX(3px); }
+
+    .scroll-sandbox-frame {
+      height: 320px;
+      overflow-y: auto;
+      border-radius: 24px;
+      border: 1px solid rgba(16, 24, 32, 0.12);
+      background: var(--color-bg);
+      position: relative;
+    }
+    .scroll-sandbox-sticky {
+      position: sticky;
+      top: 0;
+      z-index: 5;
+      padding: 12px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(255, 255, 255, 0.55);
+      border-bottom: 1px solid transparent;
+      transition: background-color 180ms ease, backdrop-filter 180ms ease, border-color 180ms ease;
+    }
+    .scroll-sandbox-sticky.scrolled {
+      background: rgba(255, 255, 255, 0.90);
+      backdrop-filter: blur(14px);
+      border-bottom-color: rgba(16, 24, 32, 0.10);
+    }
+    .scroll-reveal-item {
+      background: var(--color-surface);
+      border: 1px solid rgba(16, 24, 32, 0.10);
+      border-radius: 14px;
+      padding: 14px 16px;
+      opacity: 0.25;
+      transform: translate3d(0, 14px, 0);
+      transition: opacity 380ms cubic-bezier(0.23, 1, 0.32, 1), transform 380ms cubic-bezier(0.23, 1, 0.32, 1);
+    }
+    .scroll-reveal-item.in-view {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
+
+    /* F. Inputs Showcase */
+    .app-input {
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 14px;
+      background: var(--color-surface-elevated);
+      border: 1px solid rgba(16, 24, 32, 0.12);
+      font-family: var(--font-body);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--color-text-primary);
+      transition: border-color 150ms ease, box-shadow 150ms ease;
+    }
+    .app-input:focus {
+      outline: none;
+      border-color: var(--color-accent-strong);
+      box-shadow: 0 0 0 3px rgba(184, 240, 0, 0.28);
+    }
+    .app-input.is-error {
+      border-color: var(--color-negative);
+      background: #FFF1F2;
+    }
+    .seg-well {
+      display: inline-flex;
+      background: var(--color-interactive);
+      border: 1px solid rgba(16, 24, 32, 0.10);
+      border-radius: 14px;
+      padding: 3px;
+      gap: 3px;
+    }
+    .seg-well button {
+      border: none;
+      background: transparent;
+      padding: 7px 14px;
+      border-radius: 11px;
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--color-text-muted);
+      cursor: pointer;
+      transition: background-color 140ms ease, color 140ms ease, transform 110ms ease;
+    }
+    .seg-well button:active { transform: scale(0.96); }
+    .seg-well button.active {
+      background: var(--color-accent);
+      color: var(--color-accent-text);
+    }
+
+    .wheel-box {
+      border-radius: 14px;
+      padding: 12px;
+      text-align: center;
+      border: 1px solid rgba(16, 24, 32, 0.12);
+    }
+    .wheel-box.win { background: #F7FEE7; border-color: rgba(101, 163, 13, 0.45); color: #274008; }
+    .wheel-box.loss { background: #FFF1F2; border-color: rgba(225, 29, 72, 0.35); color: #B91C1C; }
+    .wheel-slot-active {
+      background: #FFFFFF;
+      border: 1.5px solid currentColor;
+      border-radius: 12px;
+      font-family: var(--font-score);
+      font-size: 36px;
+      line-height: 40px;
+      height: 40px;
+      margin: 4px 0;
+      font-variant-numeric: tabular-nums;
+      transition: transform 200ms cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .wheel-slot-active.snap { transform: scale(1.06); }
+
+    .lab-wave { display: inline-flex; align-items: center; gap: 4px; height: 22px; }
+    .lab-wave span {
+      width: 4px; height: 8px; border-radius: 999px; background: var(--color-accent-strong);
+      animation: labWaveAnim 0.8s ease-in-out infinite;
+    }
+    .lab-wave span:nth-child(2) { animation-delay: 0.12s; }
+    .lab-wave span:nth-child(3) { animation-delay: 0.24s; }
+    .lab-wave span:nth-child(4) { animation-delay: 0.36s; }
+    @keyframes labWaveAnim {
+      0%, 100% { height: 7px; opacity: 0.45; }
+      50% { height: 20px; opacity: 1; }
+    }
+
+    /* G. Motion Track, Demo Modal & Toast */
+    .motion-pill {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 9px 14px; border-radius: 14px; border: 1px solid rgba(16, 24, 32, 0.10);
+      background: var(--color-surface-elevated); font-family: var(--font-display); font-size: 13px; font-weight: 800;
+      text-transform: uppercase; cursor: pointer; color: var(--color-text-primary);
+      transition: transform 120ms cubic-bezier(0.23, 1, 0.32, 1), background-color 140ms ease, border-color 140ms ease;
+    }
+    .motion-pill:hover { background: var(--color-interactive); border-color: rgba(16, 24, 32, 0.18); }
+    .motion-pill:active { transform: scale(0.96); }
+    .motion-track {
+      height: 46px; background: var(--color-surface-elevated); border: 1px solid rgba(16, 24, 32, 0.10); border-radius: 14px;
+      position: relative; overflow: hidden; margin-top: 14px; display: flex; align-items: center; padding: 0 8px;
+    }
+    .motion-puck {
+      width: 30px; height: 30px; border-radius: 9px; background: var(--color-accent-strong);
+      box-shadow: 0 4px 10px rgba(39, 64, 8, 0.28);
+      transform: translateX(0);
+    }
+
+    .demo-modal-backdrop {
+      position: fixed; inset: 0; z-index: 120;
+      background: rgba(16, 24, 32, 0.56);
+      backdrop-filter: blur(6px);
+      display: none; align-items: center; justify-content: center; padding: 20px;
+    }
+    .demo-modal-backdrop.open { display: flex; }
+    .demo-modal-box {
+      background: var(--color-surface);
+      border: 1px solid rgba(16, 24, 32, 0.12);
+      border-radius: 24px;
+      max-width: 440px;
+      width: 100%;
+      padding: 24px;
+      box-shadow: 0 24px 56px rgba(16, 24, 32, 0.22);
+    }
+
+    .toast-banner-live {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translate(-50%, 16px);
+      z-index: 130;
+      background: #064E3B;
+      color: #ECFDF5;
+      border: 1px solid rgba(52, 211, 153, 0.4);
+      border-radius: 16px;
+      padding: 12px 18px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 0 18px 40px rgba(16, 24, 32, 0.25);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 200ms cubic-bezier(0.16, 1, 0.3, 1), transform 200ms cubic-bezier(0.16, 1, 0.3, 1);
+      max-width: calc(100vw - 32px);
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .toast-banner-live.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+      pointer-events: auto;
+    }
+
+    /* ========================================================================
+       PART C: INLINE COLOR-CODED CASE STUDY & FORMULAS
+       ======================================================================== */
+    .reading-key-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 16px;
+      padding: 14px 18px;
+      border-radius: 14px;
+      background: var(--color-surface);
+      border: 1px solid rgba(16, 24, 32, 0.10);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65);
+      margin-bottom: 22px;
+    }
+    .hl-arun { background: #EFF8DE; color: #274008; padding: 1px 6px; border-radius: 6px; font-weight: 700; }
+    .hl-meera { background: #ECFEFF; color: #0E7490; padding: 1px 6px; border-radius: 6px; font-weight: 700; }
+    .hl-karthik { background: #FFFBEB; color: #92400E; padding: 1px 6px; border-radius: 6px; font-weight: 700; }
+    .hl-dev { background: #ECFDF5; color: #059669; padding: 1px 6px; border-radius: 6px; font-weight: 700; }
+    .hl-why { background: #F1F5F9; color: #334155; border-bottom: 2px solid rgba(71, 85, 105, 0.35); padding: 1px 5px; border-radius: 4px; font-weight: 600; }
+    .hl-ui { font-weight: 700; color: var(--color-text-primary); background: rgba(16, 24, 32, 0.05); padding: 1px 6px; border-radius: 6px; }
+
+    .formula-box {
+      background: #F8FAF9;
+      border: 1px solid rgba(16, 24, 32, 0.10);
+      border-left: 4px solid var(--color-info);
+      border-radius: 14px;
+      padding: 18px 20px;
+      margin-top: 18px;
+    }
+    .formula-code {
+      font-family: var(--font-mono-num);
+      font-variant-numeric: tabular-nums;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--color-text-primary);
+      background: #FFFFFF;
+      border: 1px solid rgba(16, 24, 32, 0.10);
+      border-radius: 10px;
+      padding: 9px 12px;
+      margin: 8px 0 10px;
+      display: block;
+      max-width: 100%;
+      white-space: pre-wrap;
+      word-break: break-word;
+      overflow-x: auto;
+    }
+    .phone {
+      background: var(--color-surface);
+      border: 1px solid rgba(16, 24, 32, 0.10);
+      border-radius: 24px;
+      padding: 10px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65), 0 14px 32px rgba(16, 24, 32, 0.08);
+    }
+    .phone img { width: 100%; display: block; border-radius: 14px; }
+    .cap {
+      margin-top: 8px;
+      font-family: var(--font-mono-num);
+      font-variant-numeric: tabular-nums;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--color-text-muted);
+    }
+    .rail-note { border-left: 3px solid var(--color-accent-strong); padding-left: 16px; }
+    .quote-card { background: var(--color-surface-elevated); border: 1px solid rgba(16, 24, 32, 0.10); border-radius: 14px; padding: 18px; }
+    .dark-box { background: #0E1217; color: #F8FAFC; border-radius: 24px; padding: 26px; border: 1px solid rgba(255, 255, 255, 0.16); }
+    .dark-box h3 { color: #F8FAFC; }
+    .dark-box p { color: #CBD5E1; }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .motion-puck, .shimmer-sweep::after, .motion-dot, .lab-wave span { transition: none !important; animation: none !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Exact App Court Stadium Background Layer (App.tsx lines 717-743) -->
+  <div class="app-court-bg" aria-hidden="true">
+    <div class="app-court-gradient"></div>
+    <div class="app-court-glows"></div>
+    <canvas id="app-bg-net-canvas"></canvas>
+  </div>
+
+  <!-- Shared Top Switcher Bar -->
+  <header class="top-rail">
+    <div class="top-rail-inner">
+      <a href="index.html" class="brand-lockup">
+        <img src="../02-assets/icon.svg" alt="Double Stats Icon" />
+        <span class="brand-title">Double <span>Stats</span><span class="brand-sub"> · Design Doc</span></span>
+      </a>
+      <div class="rail-controls">
+        <button id="motion-toggle" class="motion-toggle" type="button" aria-pressed="false" title="Toggle live animations (M)">
+          <span class="motion-dot" aria-hidden="true"></span>
+          <span id="motion-label">Live</span>
+          <span class="motion-key">M</span>
+        </button>
+        <nav class="page-switcher" aria-label="View Switcher">
+          <a href="index.html">Showcase</a>
+          <a href="design-doc.html" class="active">Design Doc</a>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <div class="doc-shell">
+    <!-- Sticky Chapter Sidebar -->
+    <aside class="doc-sidebar" aria-label="Document Chapters">
+      <span class="rail-label">Contents</span>
+      <a href="#overview">00 · Overview</a>
+      <a href="#net-lab">01 · Net &amp; Surface Lab</a>
+      <a href="#design-system">02 · Living Design System</a>
+      <a href="#ds-colors" class="sub-link">A · Colors &amp; Number Engine</a>
+      <a href="#ds-typography" class="sub-link">B · Typography 1:1 Scale</a>
+      <a href="#ds-spacing" class="sub-link">C · Spacing, Radii &amp; Grid</a>
+      <a href="#ds-buttons" class="sub-link">D · Buttons &amp; States</a>
+      <a href="#ds-reactions" class="sub-link">E · Hover &amp; Scroll Reactions</a>
+      <a href="#ds-inputs" class="sub-link">F · Interactive Inputs</a>
+      <a href="#ds-primitives" class="sub-link">G · Primitives, Motion &amp; Sound</a>
+      <a href="#personas">03 · Personas &amp; Feedback</a>
+      <a href="#define">04 · Principles &amp; Guardrails</a>
+      <a href="#deliver">05 · Features &amp; Formulas</a>
+      <a href="#spotlights">06 · Custom Charts</a>
+      <a href="#finale">07 · Responsive &amp; Theme</a>
+
+      <div class="sidebar-legend" aria-label="Inline Reading Key">
+        <span class="rail-label" style="padding:0 0 4px;">Reading Key</span>
+        <div class="legend-item"><span class="legend-dot" style="background:#274008"></span>Arun (Regulars)</div>
+        <div class="legend-item"><span class="legend-dot" style="background:#0E7490"></span>Meera (Climbers)</div>
+        <div class="legend-item"><span class="legend-dot" style="background:#92400E"></span>Karthik (Banter)</div>
+        <div class="legend-item"><span class="legend-dot" style="background:#059669"></span>Dev (Chemistry)</div>
+        <div class="legend-item"><span class="legend-dot" style="background:#64748B"></span>Why &amp; UI Choice</div>
+      </div>
+    </aside>
+
+    <main>
+      <!-- 00. OVERVIEW -->
+      <section id="overview" class="chapter">
+        <div class="overview-banner">
+          <div class="grain-overlay" aria-hidden="true"></div>
+          <span class="kicker" style="position:relative;">00 · Overview &amp; Product Goal</span>
+          <h1 class="doc-h1" style="position:relative;">Doubles analytics for morning batches</h1>
+          <p class="prose" style="margin-bottom:24px;position:relative;">
+            Double Stats tracks rotational games across Badminton, Pickleball, Tennis, Table Tennis, and Padel. Every UI primitive, animation curve, and formula below comes directly from the production codebase so players get calm, objective court receipts across phones, tablets, and laptops.
+          </p>
+          <div class="g-3" style="position:relative;">
+            <div class="inset" style="background:#FFFFFF;">
+              <strong style="font-family:var(--font-display);text-transform:uppercase;">Who Uses It</strong>
+              <p class="prose-sm" style="margin-top:4px;">Everyday club regulars rotating partners 3 to 6 days a week across every skill tier.</p>
+            </div>
+            <div class="inset" style="background:#FFFFFF;">
+              <strong style="font-family:var(--font-display);text-transform:uppercase;">Core Rule</strong>
+              <p class="prose-sm" style="margin-top:4px;">Reward showing up, close fighting losses, and partner fit alongside raw win rate.</p>
+            </div>
+            <div class="inset" style="background:#FFFFFF;">
+              <strong style="font-family:var(--font-display);text-transform:uppercase;">Social Tone</strong>
+              <p class="prose-sm" style="margin-top:4px;">Supportive, sporty numbers that settle friendly post-game debates with verifiable receipts.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PART A: 01. BACKGROUND NET & SURFACE LAB -->
+      <section id="net-lab" class="chapter">
+        <span class="kicker">01 · Part A · UI &amp; Surface Foundations</span>
+        <h2 class="doc-h2">App court background and badge gyro</h2>
+        <p class="prose">
+          The page behind you now runs the exact stadium court backdrop from <span class="num">App.tsx</span> and <span class="num">BadmintonCardBackdrop.tsx</span>: vertical <span class="num">#EFF8DE -> #F2F9E2 -> #EAF5D8</span> gradient, static radial glows, and a catenary badminton net with a diagonal shimmer wave (stationary by default; optional gyro tilt applies only to Ranking Badges and this background net).
+        </p>
+
+        <div class="stage-box">
+          <div style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:12px;margin-bottom:18px;">
+            <div>
+              <h3 class="doc-h3">A. Exact App Court Background &amp; Net Mesh <span class="tech-chip">BadmintonCardBackdrop.tsx · App.tsx</span></h3>
+              <span class="spec-line" style="margin-top:2px;">Dynamic 42-48px net grid · 64px/32px bleed · catenary sag · diagonal shimmer default · 850ms scroll pause</span>
+            </div>
+          </div>
+
+          <div class="net-playground" id="net-playground">
+            <canvas id="backdrop-lab-canvas"></canvas>
+
+            <div class="net-toolbar">
+              <div style="display:flex;flex-wrap:wrap;gap:8px;">
+                <button type="button" class="ds-chip active" id="net-toggle-btn">Net: ON</button>
+                <button type="button" class="ds-chip" id="net-mode-btn">Opacity: Resting (0.20)</button>
+                <button type="button" class="ds-chip" id="net-gyro-btn" aria-pressed="false">Gyro Net: OFF (Shimmer)</button>
+                <button type="button" class="ds-chip" id="net-theme-btn">BG: Light Court</button>
+                <button type="button" class="ds-chip" id="net-scroll-pause-btn">Simulate Scroll Pause</button>
+              </div>
+              <div class="net-status-pill" id="net-status-pill">
+                <span class="motion-dot" style="width:6px;height:6px;"></span>
+                <span id="net-status-text">ACTIVE · 18FPS (55MS)</span>
+              </div>
+            </div>
+
+            <div class="net-sample-cards">
+              <div class="net-float-card">
+                <div class="num net-fc-kicker" style="font-size:10px;font-weight:700;color:#475569;">HOME KPI · 0.0DEG FLAT</div>
+                <div class="score net-fc-val" style="font-size:36px;color:#274008;line-height:1;margin-top:4px;">+25 ELO</div>
+                <div class="num net-fc-sub" style="font-size:12px;color:#334155;margin-top:4px;">Harish · #1 Daily</div>
+              </div>
+              <div class="net-float-card">
+                <div class="num net-fc-kicker" style="font-size:10px;font-weight:700;color:#475569;">LAST RESULT · 0.0DEG FLAT</div>
+                <div class="score net-fc-val-neutral" style="font-size:36px;color:#101820;line-height:1;margin-top:4px;">21 - 19</div>
+                <div class="num net-fc-sub" style="font-size:12px;color:#059669;margin-top:4px;">71% Pair Synergy</div>
+              </div>
+              <div class="net-float-card">
+                <div class="num net-fc-kicker" style="font-size:10px;font-weight:700;color:#475569;">ATTENDANCE · 0.0DEG FLAT</div>
+                <div class="score net-fc-val-neutral" style="font-size:36px;color:#0E7490;line-height:1;margin-top:4px;">89%</div>
+                <div class="num net-fc-sub" style="font-size:12px;color:#334155;margin-top:4px;">25 of 28 Sessions</div>
+              </div>
+            </div>
+
+            <div class="net-hint-line" style="position:relative;z-index:3;font-family:var(--font-mono-num);font-size:11px;font-weight:700;color:#475569;">
+              CLICK COURT TO LAUNCH TAP RIPPLE (380PX/S) · ENABLE "GYRO NET" TO TEST DRAPE TILT
+            </div>
+          </div>
+
+          <div class="g-3" style="margin-top:20px;">
+            <div class="inset">
+              <strong style="font-family:var(--font-display);text-transform:uppercase;">1. Layer Stack (App.tsx)</strong>
+              <p class="prose-sm" style="margin-top:6px;">Fixed <span class="num">#EFF8DE -> #EAF5D8</span> court gradient, two static lime radial glows, and <span class="num">42-48px</span> catenary cords drawn at <span class="num">rgba(96,142,38,0.20)</span> behind <span class="num">#FFFFFF</span> cards.</p>
+            </div>
+            <div class="inset">
+              <strong style="font-family:var(--font-display);text-transform:uppercase;">2. Shimmer Default &amp; Throttle</strong>
+              <p class="prose-sm" style="margin-top:6px;">With Gyro OFF (default), only a soft left-to-right diagonal shimmer glides across the cords at <span class="num">~30fps</span> idle, pausing <span class="num">850ms</span> during scroll or modals.</p>
+            </div>
+            <div class="inset">
+              <strong style="font-family:var(--font-display);text-transform:uppercase;">3. Catenary &amp; Tap Waves</strong>
+              <p class="prose-sm" style="margin-top:6px;">Four corners stay pinned with natural sag (<span class="num">1.8-4.3px</span>) and knot intersections; court taps send circular net waves (<span class="num">380px/s</span>, <span class="num">52px</span> wavelength).</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- B. Gyroscope Scope: Only Badges & Background -->
+        <div class="stage-box">
+          <div style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:12px;">
+            <div>
+              <h3 class="doc-h3">B. Gyroscope scope across badges and background <span class="tech-chip">useDeviceTilt.ts · RankingBadgeButton.tsx</span></h3>
+              <span class="spec-line" style="margin-top:2px;">Disabled by default in Settings · powers ONLY Home Ranking Badges &amp; Badminton Net · data cards stay 100% locked flat</span>
+            </div>
+            <button type="button" class="ds-chip" id="tilt-enable-btn" aria-pressed="false">Gyro Animation: OFF (Default)</button>
+          </div>
+
+          <div class="tilt-demo-stage" id="tilt-demo-area">
+            <div class="inset" style="background:#FFFFFF;padding:24px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:14px;">
+                <span class="num" style="font-size:11px;font-weight:700;color:#274008;">1 · GYRO-ENABLED TARGETS: RANKING BADGES</span>
+                <span class="code-pill num" id="tilt-readout">Badges: Ambient Shimmer (0.0deg)</span>
+              </div>
+
+              <div id="tilt-card-live" style="display:flex;flex-direction:column;gap:10px;transition:transform 140ms cubic-bezier(0.16, 1, 0.3, 1);will-change:transform;">
+                <button type="button" class="ranking-badge-btn badge-gold shimmer-sweep" onclick="triggerLiveToast('Gold #1 Badge tapped · Liquid Bloom + Gyro Layer')">
+                  <span>#1 · Career Elo Champion</span><span class="num">1744 ELO -></span>
+                </button>
+                <button type="button" class="ranking-badge-btn badge-silver shimmer-sweep" onclick="triggerLiveToast('Silver #2 Badge tapped · Specular Sweep')">
+                  <span>#2 · Weekly Synergy Leader</span><span class="num">71% SYN -></span>
+                </button>
+                <button type="button" class="ranking-badge-btn badge-temp-gold" onclick="triggerLiveToast('Temporary Daily Badge · Resets Next Day')">
+                  <span>#1 · Daily Winner (Temp)</span><span class="num">73 PTS -></span>
+                </button>
+              </div>
+              <p class="prose-sm" style="margin-top:12px;">Turn <strong>Gyro Animation: ON</strong> above and move across the badge stack (or tap any badge to simulate the <span class="num">750ms</span> tap pause).</p>
+            </div>
+
+            <div class="inset" style="background:#F8FAF9;padding:24px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+                <span class="num" style="font-size:11px;font-weight:700;color:#0E7490;">2 · LOCKED FLAT TARGETS: DATA CARDS &amp; CHARTS</span>
+                <span class="num" style="font-size:10px;font-weight:700;padding:3px 9px;border-radius:999px;background:#ECFEFF;color:#0E7490;border:1px solid rgba(14,116,144,0.22);">0.0DEG ALWAYS LOCKED</span>
+              </div>
+
+              <div style="background:#FFFFFF;border:1px solid rgba(16,24,32,0.10);border-radius:16px;padding:18px;transform:none !important;">
+                <div class="num" style="font-size:10px;font-weight:700;color:#475569;">HOME KPI &amp; MATCH RECEIPT</div>
+                <div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:6px;">
+                  <div style="font-family:var(--font-display);font-size:22px;font-weight:900;">SAJITH &amp; HARISH</div>
+                  <div class="score" style="font-size:32px;color:#059669;">71% SYN</div>
+                </div>
+                <div class="num" style="font-size:11.5px;color:#475569;margin-top:4px;">Match cards, tables &amp; Elo charts never tilt on gyro movement.</div>
+              </div>
+
+              <p class="prose-sm" style="margin-top:12px;">Why restrict gyro to <strong>Badges + BG</strong>? Keeping stat cards, scorelines, and charts flat prevents numeric shimmer fatigue and list-scroll jitter (<span class="num">55ms</span> emit throttle, <span class="num">750-850ms</span> pause on tap/scroll).</p>
+              <div class="num" style="margin-top:10px;font-size:12px;font-weight:700;color:#274008;" id="tilt-pause-status">STATUS: NON-GYRO SHIMMER (DEFAULT)</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PART B: 02. LIVING DESIGN SYSTEM & INTERACTIVE UI SHOWCASE -->
+      <section id="design-system" class="chapter">
+        <span class="kicker">02 · Part B · Living Design System</span>
+        <h2 class="doc-h2">Interactive tokens, type, controls, and motion</h2>
+        <p class="prose">
+          Every specimen below is live and clickable, built directly from <span class="num">src/index.css</span>, <span class="num">src/lib/motion.ts</span>, and <span class="num">src/components/</span>.
+        </p>
+
+        <!-- 2A. Colors, Surfaces & Number Color Engine -->
+        <div id="ds-colors" class="stage-box">
+          <div class="ds-subhead">
+            <div>
+              <h3 class="doc-h3">A. Colors, Surfaces &amp; Number Color Engine <span class="tech-chip">numberColors.ts</span></h3>
+              <span class="spec-line" style="margin-top:2px;">Click any swatch to copy HEX · Light theme primary with AAA olive text contrast</span>
+            </div>
+          </div>
+
+          <strong class="kicker" style="margin-bottom:6px;">Canvas &amp; Elevated Light Surfaces</strong>
+          <div class="swatch-gallery" id="swatch-surfaces"></div>
+
+          <strong class="kicker" style="margin-top:28px;margin-bottom:6px;">Ink, Borders &amp; Semantic Number Colors</strong>
+          <div class="swatch-gallery" id="swatch-semantic"></div>
+
+          <!-- Interactive Number Color Preview -->
+          <div class="inset" style="margin-top:28px;padding:24px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:16px;">
+              <div>
+                <strong style="font-family:var(--font-display);font-size:17px;text-transform:uppercase;">Interactive Number Color Preview</strong>
+                <span class="spec-line" style="margin-top:2px;">Click a sample stat to inspect exact semantic class and reasoning</span>
+              </div>
+              <div style="display:flex;flex-wrap:wrap;gap:8px;">
+                <button type="button" class="ds-chip active" data-numdemo="elo">+25 Elo</button>
+                <button type="button" class="ds-chip" data-numdemo="loss">-12 Elo</button>
+                <button type="button" class="ds-chip" data-numdemo="tight">21-19 Tight Margin</button>
+                <button type="button" class="ds-chip" data-numdemo="synergy">71% Synergy</button>
+                <button type="button" class="ds-chip" data-numdemo="tie">7-7 Tie</button>
+              </div>
+            </div>
+            <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px;background:#FFFFFF;padding:18px 20px;border-radius:14px;border:1px solid rgba(16,24,32,0.10);">
+              <div class="score" id="num-demo-val" style="font-size:44px;line-height:1;color:#274008;">+25 ELO</div>
+              <div>
+                <div class="num" id="num-demo-token" style="font-size:12px;font-weight:700;color:#274008;">getEloDeltaColor(+25) -> text-positive (#274008)</div>
+                <div class="prose-sm" id="num-demo-desc" style="margin-top:2px;">Positive skill delta uses Deep Olive (9.2:1 AAA) on light surfaces.</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Slim Dark Mode Reference Strip -->
+          <div style="margin-top:24px;padding:16px 20px;border-radius:16px;background:#0E1217;color:#F8FAFC;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px;">
+            <span class="num" style="font-size:11px;font-weight:700;color:#CCFF00;letter-spacing:0.12em;">DARK MODE COUNTERPARTS (FINALE REFERENCE)</span>
+            <div style="display:flex;flex-wrap:wrap;gap:12px;font-family:var(--font-num);font-size:11px;">
+              <span><span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:#0E1217;border:1px solid #475569;margin-right:5px;"></span>#0E1217 Bg</span>
+              <span><span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:#141922;border:1px solid #475569;margin-right:5px;"></span>#141922 Card</span>
+              <span><span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:#CCFF00;margin-right:5px;"></span>#CCFF00 Volt</span>
+              <span><span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:#FF7575;margin-right:5px;"></span>#FF7575 Coral</span>
+              <span><span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:#34D399;margin-right:5px;"></span>#34D399 Synergy</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2B. Typography 1:1 Scale & In Action -->
+        <div id="ds-typography" class="stage-box">
+          <div class="ds-subhead">
+            <div>
+              <h3 class="doc-h3">B. Typography sizes and roles at 1:1 scale</h3>
+              <span class="spec-line" style="margin-top:2px;">Rendered at exact pixel sizes from src/index.css · zero scaling distortion</span>
+            </div>
+            <button type="button" class="ds-chip" id="type-guides-btn">Show Baseline / Scale Guides</button>
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:14px;">
+            <div class="type-row">
+              <div>
+                <div class="num" style="font-size:11px;font-weight:700;color:#274008;">SCOREBOARD · PRIMARY KPI</div>
+                <span class="spec-line">Bebas Neue · 48px (3rem) · LH 0.95 · +0.02em · 400 · Scorecards &amp; Wheel</span>
+              </div>
+              <div class="score" style="font-size:48px;line-height:0.95;color:#274008;">21 - 19 · +25 ELO</div>
+            </div>
+            <div class="type-row">
+              <div>
+                <div class="num" style="font-size:11px;font-weight:700;color:#274008;">SECTION DISPLAY · H1/H2</div>
+                <span class="spec-line">Barlow Semi Condensed · 30px (1.875rem) · LH 1.05 · -0.01em · 900 · Hero &amp; Modals</span>
+              </div>
+              <div style="font-family:var(--font-display);font-size:30px;line-height:1.05;font-weight:900;text-transform:uppercase;letter-spacing:-0.01em;">Log Rotational Doubles Match</div>
+            </div>
+            <div class="type-row">
+              <div>
+                <div class="num" style="font-size:11px;font-weight:700;color:#0E7490;">CARD HEADER · H3</div>
+                <span class="spec-line">Barlow Semi Condensed · 20px (1.25rem) · LH 1.2 · -0.01em · 800 · Podium &amp; Cards</span>
+              </div>
+              <div style="font-family:var(--font-display);font-size:20px;line-height:1.2;font-weight:800;text-transform:uppercase;">Harish · #1 Daily Champion</div>
+            </div>
+            <div class="type-row">
+              <div>
+                <div class="num" style="font-size:11px;font-weight:700;color:#334155;">BODY PRIMARY</div>
+                <span class="spec-line">Plus Jakarta Sans · 16px (1rem) · LH 1.65 · 0em · 500 · Prose &amp; Summaries</span>
+              </div>
+              <div style="font-size:16px;line-height:1.65;font-weight:500;color:var(--color-text-secondary);">Record game scores between rallies and inspect partner chemistry without clutter.</div>
+            </div>
+            <div class="type-row">
+              <div>
+                <div class="num" style="font-size:11px;font-weight:700;color:#475569;">SECONDARY LABEL &amp; CAPTION</div>
+                <span class="spec-line">Plus Jakarta Sans · 12px (0.75rem) · LH 1.45 · 0em · 600 · Card Subtitles</span>
+              </div>
+              <div style="font-size:12px;line-height:1.45;font-weight:600;color:var(--color-text-muted);">Average losing margin under 5.0 points across 25+ defeats</div>
+            </div>
+            <div class="type-row">
+              <div>
+                <div class="num" style="font-size:11px;font-weight:700;color:#059669;">TABULAR STAT &amp; MICRO</div>
+                <span class="spec-line">Space Grotesk · 13px &amp; 10px (tnum) · LH 1.35 · +0.08em · 700 · Badges &amp; Tables</span>
+              </div>
+              <div>
+                <div class="num" style="font-size:13px;font-weight:700;">0123456789 · 62.2% WIN · 28W - 17L · 1542 ELO</div>
+                <div class="num" style="font-size:10px;font-weight:700;letter-spacing:0.12em;color:var(--color-text-muted);margin-top:4px;">TEXT-MICRO · 10PX / 14PX</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Typography In Action -->
+          <div class="g-2" style="margin-top:24px;" id="type-in-action-grid">
+            <div class="inset type-comp-guide" style="background:#FFFFFF;padding:22px;">
+              <span class="num" style="font-size:10px;font-weight:700;color:#475569;letter-spacing:0.12em;">IN ACTION · MATCH SNAPSHOT LINE</span>
+              <div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-top:8px;">
+                <div style="font-family:var(--font-display);font-size:20px;font-weight:900;">DEEN &amp; AKASH vs NAREN &amp; SAJITH</div>
+                <div class="score" style="font-size:32px;color:#274008;line-height:1;white-space:nowrap;flex-shrink:0;">21 - 19</div>
+              </div>
+              <div class="num" style="font-size:12px;color:#475569;margin-top:6px;">+25 ELO · 54% WIN ODDS · 15W - 14L H2H</div>
+            </div>
+            <div class="inset type-comp-guide" style="background:#FFFFFF;padding:22px;">
+              <span class="num" style="font-size:10px;font-weight:700;color:#475569;letter-spacing:0.12em;">IN ACTION · STAT TILE PAIR</span>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px;">
+                <div class="inset" style="padding:12px;">
+                  <div style="font-family:var(--font-display);font-size:10px;font-weight:900;letter-spacing:0.08em;color:#475569;">WIN RATE</div>
+                  <div class="score" style="font-size:26px;color:#274008;margin-top:2px;">62.2%</div>
+                </div>
+                <div class="inset" style="padding:12px;">
+                  <div style="font-family:var(--font-display);font-size:10px;font-weight:900;letter-spacing:0.08em;color:#475569;">SYNERGY</div>
+                  <div class="score" style="font-size:26px;color:#059669;margin-top:2px;">71%</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2C. Spacing, Grid, Radii & Elevation -->
+        <div id="ds-spacing" class="stage-box">
+          <div class="ds-subhead">
+            <div>
+              <h3 class="doc-h3">C. Spacing, Concentric Radii, Elevation &amp; Grid</h3>
+              <span class="spec-line" style="margin-top:2px;">4px base spacing · 32px -> 24px -> 14px -> 999px concentric corners · 3 responsive tiers</span>
+            </div>
+          </div>
+
+          <div class="g-2">
+            <div class="inset" style="background:#FFFFFF;padding:22px;">
+              <strong style="font-family:var(--font-display);text-transform:uppercase;">Proportional Spacing Scale</strong>
+              <div style="margin-top:14px;">
+                <div class="space-bar-row"><span class="num" style="font-size:11px;font-weight:700;">space-1</span><span class="num" style="font-size:11px;color:#475569;">4px</span><div class="space-bar-fill" style="width:12px;"></div></div>
+                <div class="space-bar-row"><span class="num" style="font-size:11px;font-weight:700;">space-2</span><span class="num" style="font-size:11px;color:#475569;">8px</span><div class="space-bar-fill" style="width:24px;"></div></div>
+                <div class="space-bar-row"><span class="num" style="font-size:11px;font-weight:700;">space-3</span><span class="num" style="font-size:11px;color:#475569;">12px</span><div class="space-bar-fill" style="width:36px;"></div></div>
+                <div class="space-bar-row"><span class="num" style="font-size:11px;font-weight:700;">space-4</span><span class="num" style="font-size:11px;color:#475569;">16px</span><div class="space-bar-fill" style="width:52px;"></div></div>
+                <div class="space-bar-row"><span class="num" style="font-size:11px;font-weight:700;">space-6</span><span class="num" style="font-size:11px;color:#475569;">24px</span><div class="space-bar-fill" style="width:84px;"></div></div>
+                <div class="space-bar-row"><span class="num" style="font-size:11px;font-weight:700;">space-8</span><span class="num" style="font-size:11px;color:#475569;">32px</span><div class="space-bar-fill" style="width:120px;"></div></div>
+                <div class="space-bar-row"><span class="num" style="font-size:11px;font-weight:700;">space-12</span><span class="num" style="font-size:11px;color:#475569;">48px</span><div class="space-bar-fill" style="width:180px;"></div></div>
+              </div>
+            </div>
+
+            <div class="inset" style="background:#FFFFFF;padding:22px;">
+              <strong style="font-family:var(--font-display);text-transform:uppercase;">Concentric Radius Nesting</strong>
+              <div style="margin-top:14px;border-radius:32px;padding:12px;border:1.5px solid rgba(16,24,32,0.16);background:#F4F7F5;">
+                <div class="num" style="font-size:10px;font-weight:700;color:#475569;margin-bottom:6px;padding-left:6px;">OUTER STAGE · 32PX (PADDING 12PX)</div>
+                <div style="border-radius:20px;padding:10px;border:1.5px solid rgba(39,64,8,0.35);background:#FFFFFF;">
+                  <div class="num" style="font-size:10px;font-weight:700;color:#274008;margin-bottom:6px;padding-left:4px;">INNER CARD · 20-24PX (PADDING 10PX)</div>
+                  <div style="border-radius:14px;padding:10px 14px;border:1px solid rgba(16,24,32,0.12);background:#EFF8DE;display:flex;justify-content:space-between;align-items:center;">
+                    <span class="num" style="font-size:11px;font-weight:700;color:#274008;">CONTROL · 14PX</span>
+                    <span class="num" style="font-size:10px;font-weight:700;padding:3px 10px;border-radius:999px;background:#B8F000;color:#101820;">PILL 999PX</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Elevation & Responsive Nav Diagram -->
+          <div class="g-3" style="margin-top:20px;">
+            <div style="padding:20px;border-radius:20px;background:#FFFFFF;border:1px solid rgba(16,24,32,0.10);box-shadow:0 1px 2px rgba(0,0,0,0.06);">
+              <span class="num" style="font-size:10px;font-weight:700;color:#274008;">ELEVATION 1 · RESTING</span>
+              <div class="prose-sm" style="margin-top:6px;">0 1px 2px rgba(0,0,0,0.06) · Standard KPI &amp; Match Cards</div>
+            </div>
+            <div style="padding:20px;border-radius:20px;background:#FFFFFF;border:1px solid rgba(16,24,32,0.10);box-shadow:0 4px 12px rgba(0,0,0,0.08);">
+              <span class="num" style="font-size:10px;font-weight:700;color:#0E7490;">ELEVATION 2 · FLOATING NAV</span>
+              <div class="prose-sm" style="margin-top:6px;">0 4px 12px rgba(0,0,0,0.08) · Sticky Rails &amp; Dropdowns</div>
+            </div>
+            <div style="padding:20px;border-radius:20px;background:#FFFFFF;border:1px solid rgba(16,24,32,0.10);box-shadow:0 12px 32px rgba(0,0,0,0.14);">
+              <span class="num" style="font-size:10px;font-weight:700;color:#92400E;">ELEVATION 3 · MODALS &amp; TOASTS</span>
+              <div class="prose-sm" style="margin-top:6px;">0 12px 32px rgba(0,0,0,0.14) · ModalShell &amp; Bottom Bar</div>
+            </div>
+          </div>
+
+          <div class="g-3" style="margin-top:20px;">
+            <div class="inset" style="background:#FFFFFF;">
+              <div class="num" style="font-size:11px;font-weight:700;color:#274008;">&lt; 768PX · MOBILE BOTTOM BAR</div>
+              <div style="margin-top:10px;border:1px solid rgba(16,24,32,0.12);border-radius:14px;padding:12px;height:86px;display:flex;flex-direction:column;justify-content:flex-end;background:#F4F7F5;">
+                <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:#FFFFFF;padding:6px;border-radius:10px;border:1px solid rgba(16,24,32,0.10);text-align:center;font-size:9px;font-weight:800;">
+                  <span style="color:#274008;">HOME</span><span>MATCH</span><span>INSIGHTS</span>
+                </div>
+              </div>
+            </div>
+            <div class="inset" style="background:#FFFFFF;">
+              <div class="num" style="font-size:11px;font-weight:700;color:#0E7490;">768PX · TABLET 86PX ICON RAIL</div>
+              <div style="margin-top:10px;border:1px solid rgba(16,24,32,0.12);border-radius:14px;padding:8px;height:86px;display:grid;grid-template-columns:34px 1fr;gap:8px;background:#F4F7F5;">
+                <div style="background:#FFFFFF;border-radius:8px;border:1px solid rgba(16,24,32,0.10);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:9px;font-weight:800;"><span>H</span><span>M</span><span>I</span></div>
+                <div style="background:#FFFFFF;border-radius:8px;border:1px solid rgba(16,24,32,0.10);"></div>
+              </div>
+            </div>
+            <div class="inset" style="background:#FFFFFF;">
+              <div class="num" style="font-size:11px;font-weight:700;color:#059669;">1024PX+ · LAPTOP 232PX SIDEBAR</div>
+              <div style="margin-top:10px;border:1px solid rgba(16,24,32,0.12);border-radius:14px;padding:8px;height:86px;display:grid;grid-template-columns:72px 1fr;gap:8px;background:#F4F7F5;">
+                <div style="background:#FFFFFF;border-radius:8px;border:1px solid rgba(16,24,32,0.10);padding:6px;font-size:8px;font-weight:800;line-height:1.4;">HOME<br/>MATCH<br/>PLAYERS</div>
+                <div style="background:#FFFFFF;border-radius:8px;border:1px solid rgba(16,24,32,0.10);"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2D. Buttons & Press Animations -->
+        <div id="ds-buttons" class="stage-box">
+          <div class="ds-subhead">
+            <div>
+              <h3 class="doc-h3">D. Buttons &amp; Press Animations <span class="tech-chip">RankingBadgeButton.tsx</span></h3>
+              <span class="spec-line" style="margin-top:2px;">All 6 button variants + interactive State Inspector (Default / Hover / Active / Focus / Disabled)</span>
+            </div>
+          </div>
+
+          <div class="g-3">
+            <div class="inset" style="background:#FFFFFF;display:flex;flex-direction:column;justify-content:space-between;gap:12px;">
+              <div><strong class="num" style="font-size:11px;">PRIMARY OLIVE (.btn-primary)</strong><span class="spec-line">#274008 · white text · active scale(0.96)</span></div>
+              <div><button type="button" class="app-btn-primary" onclick="triggerLiveToast('Primary Match Saved')">Save Match Score</button></div>
+            </div>
+            <div class="inset" style="background:#FFFFFF;display:flex;flex-direction:column;justify-content:space-between;gap:12px;">
+              <div><strong class="num" style="font-size:11px;">VOLT ACCENT CTA</strong><span class="spec-line">#B8F000 · #101820 text · hover #A3D700</span></div>
+              <div><button type="button" class="app-btn-volt" onclick="triggerLiveToast('Player Switched')">Switch Player</button></div>
+            </div>
+            <div class="inset" style="background:#FFFFFF;display:flex;flex-direction:column;justify-content:space-between;gap:12px;">
+              <div><strong class="num" style="font-size:11px;">SECONDARY (.btn-secondary)</strong><span class="spec-line">#F8FAF9 · 1px border · hover #ECF2EE</span></div>
+              <div><button type="button" class="app-btn-secondary" onclick="triggerLiveToast('Teams Rotated')">Rotate Teams</button></div>
+            </div>
+            <div class="inset" style="background:#FFFFFF;display:flex;flex-direction:column;justify-content:space-between;gap:12px;">
+              <div><strong class="num" style="font-size:11px;">GHOST / SUBTLE</strong><span class="spec-line">transparent · hover #EFF8DE · #274008 text</span></div>
+              <div><button type="button" class="app-btn-ghost" onclick="triggerLiveToast('Details Toggled')">More Details</button></div>
+            </div>
+            <div class="inset" style="background:#FFFFFF;display:flex;flex-direction:column;justify-content:space-between;gap:12px;">
+              <div><strong class="num" style="font-size:11px;">DANGER / DELETE</strong><span class="spec-line">#FFF1F2 · #B91C1C · destructive feedback</span></div>
+              <div><button type="button" class="app-btn-danger" onclick="triggerLiveToast('Confirm Delete Player?')">Remove Player</button></div>
+            </div>
+            <div class="inset" style="background:#FFFFFF;display:flex;flex-direction:column;justify-content:space-between;gap:12px;">
+              <div><strong class="num" style="font-size:11px;">ICON-ONLY (44x44px)</strong><span class="spec-line">rounded-14px · hover #ECF2EE · focus ring</span></div>
+              <div style="display:flex;gap:10px;">
+                <button type="button" class="app-btn-icon" aria-label="Settings Demo" onclick="triggerLiveToast('Settings Opened')">⚙</button>
+                <button type="button" class="app-btn-icon" aria-label="QR Code Demo" onclick="triggerLiveToast('Batch QR Ready')">⊞</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- RankingBadgeButton Metallic & Temporary Variants -->
+          <div style="margin-top:20px;">
+            <strong class="kicker" style="margin-bottom:10px;">Metallic &amp; Temporary Ranking Badges</strong>
+            <div class="g-3">
+              <button type="button" class="ranking-badge-btn badge-gold shimmer-sweep" onclick="triggerLiveToast('Gold #1 Match Quality')">
+                <span>#1 · Career Elo</span><span class="num" style="font-size:11px;">PERMANENT GOLD</span>
+              </button>
+              <button type="button" class="ranking-badge-btn badge-silver shimmer-sweep" onclick="triggerLiveToast('Silver #2 Win Margin')">
+                <span>#2 · Win Margin</span><span class="num" style="font-size:11px;">PERMANENT SILVER</span>
+              </button>
+              <button type="button" class="ranking-badge-btn badge-temp-gold shimmer-sweep" onclick="triggerLiveToast('Daily #1 Champion')">
+                <span>#1 · Daily Rank</span><span class="num" style="font-size:11px;">TEMP GOLD</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- State Inspector Strip -->
+          <div class="inset" style="margin-top:20px;background:#FFFFFF;padding:20px;">
+            <div class="num" style="font-size:11px;font-weight:700;color:#475569;margin-bottom:12px;">STATE INSPECTOR STRIP (SIDE BY SIDE)</div>
+            <div style="display:flex;flex-wrap:wrap;gap:16px;align-items:center;">
+              <div style="text-align:center;"><button type="button" class="app-btn-primary">Default</button><span class="spec-line">resting</span></div>
+              <div style="text-align:center;"><button type="button" class="app-btn-primary state-demo-hover">Hover</button><span class="spec-line">#1E3206 + -1px</span></div>
+              <div style="text-align:center;"><button type="button" class="app-btn-primary state-demo-active">Active</button><span class="spec-line">scale(0.96)</span></div>
+              <div style="text-align:center;"><button type="button" class="app-btn-primary state-demo-focus">Focus</button><span class="spec-line">2px #274008 ring</span></div>
+              <div style="text-align:center;"><button type="button" class="app-btn-primary state-demo-disabled" disabled>Disabled</button><span class="spec-line">opacity 0.45</span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2E. Hover & Scroll Reactions -->
+        <div id="ds-reactions" class="stage-box">
+          <div class="ds-subhead">
+            <div>
+              <h3 class="doc-h3">E. Hover &amp; Scroll Reactions <span class="tech-chip">StatTile · StandingTile</span></h3>
+              <span class="spec-line" style="margin-top:2px;">Hover cards below to test lift/sheen, then scroll inside the self-contained preview window</span>
+            </div>
+          </div>
+
+          <div class="g-2">
+            <!-- Hover Sandbox -->
+            <div class="inset" style="background:#FFFFFF;padding:22px;display:flex;flex-direction:column;gap:14px;">
+              <div class="num" style="font-size:11px;font-weight:700;color:#274008;">HOVER REACTIONS SANDBOX</div>
+              <div class="hover-card-lift">
+                <div style="display:flex;justify-content:space-between;align-items:center;">
+                  <span class="num" style="font-size:10px;font-weight:700;color:#475569;">KPI CARD LIFT (-3PX)</span>
+                  <span class="num" style="font-size:11px;color:#274008;font-weight:700;">+14% THIS WEEK</span>
+                </div>
+                <div class="score" style="font-size:34px;margin-top:4px;">248 MATCHES LOGGED</div>
+              </div>
+              <button type="button" class="standing-tile-btn" onclick="triggerLiveToast('Opened Elo Leaderboard')">
+                <div style="display:flex;justify-content:space-between;align-items:center;">
+                  <span class="num" style="font-size:10px;font-weight:700;color:#92400E;">STANDING TILE · HOVER ARROW</span>
+                  <span class="chev">→</span>
+                </div>
+                <div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:4px;">
+                  <span class="score" style="font-size:28px;color:#92400E;">#1 OVERALL</span>
+                  <span class="num" style="font-size:11px;font-weight:700;color:#274008;">+18 PTS LEAD</span>
+                </div>
+              </button>
+            </div>
+
+            <!-- Scroll Reactions Sandbox -->
+            <div>
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                <span class="num" style="font-size:11px;font-weight:700;color:#0E7490;">SCROLL REACTIONS SANDBOX (SCROLL INSIDE)</span>
+                <span class="code-pill num" id="sandbox-scroll-state">NET: ACTIVE</span>
+              </div>
+              <div class="scroll-sandbox-frame" id="scroll-sandbox">
+                <div class="scroll-sandbox-sticky" id="scroll-sandbox-sticky">
+                  <span style="font-family:var(--font-display);font-weight:900;font-size:13px;text-transform:uppercase;">Double <span style="color:#274008;">Stats</span> Sticky Header</span>
+                  <span class="num" style="font-size:10px;font-weight:700;color:#475569;" id="sandbox-blur-badge">BLUR: RESTING</span>
+                </div>
+                <div style="padding:14px;display:flex;flex-direction:column;gap:12px;">
+                  <div class="scroll-reveal-item in-view"><strong class="num" style="font-size:12px;">MATCH #248 · HARISH &amp; AKSHAI 21-19</strong><div class="prose-sm">Scrolled frosted header triggers blur(14px) and pauses backdrop net.</div></div>
+                  <div class="scroll-reveal-item in-view"><strong class="num" style="font-size:12px;">MATCH #247 · DEEN &amp; AKASH 21-17</strong><div class="prose-sm">translate3d(0, 14px, 0) entrance runs on compositor only.</div></div>
+                  <div class="scroll-reveal-item"><strong class="num" style="font-size:12px;">MATCH #246 · NAREN &amp; SAJITH 22-20</strong><div class="prose-sm">Deuce comeback flagged automatically for Close Wins count.</div></div>
+                  <div class="scroll-reveal-item"><strong class="num" style="font-size:12px;">MATCH #245 · MEERA &amp; DEV 21-15</strong><div class="prose-sm">Pair synergy recalculated (+4.2% chemistry boost).</div></div>
+                  <div class="scroll-reveal-item"><strong class="num" style="font-size:12px;">MATCH #244 · ARUN &amp; PRABHU 21-18</strong><div class="prose-sm">5th match of morning session awards full stamina credit.</div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2F. All Interactive Inputs Showcase -->
+        <div id="ds-inputs" class="stage-box">
+          <div class="ds-subhead">
+            <div>
+              <h3 class="doc-h3">F. All Interactive Inputs Showcase <span class="tech-chip">InlineMatchLogger · AppleWheelScorePicker · VoiceMatchLogger</span></h3>
+              <span class="spec-line" style="margin-top:2px;">Live working controls replicated directly from the app codebase</span>
+            </div>
+          </div>
+
+          <div class="g-2">
+            <!-- Text, Search, Validation -->
+            <div class="inset" style="background:#FFFFFF;padding:20px;display:flex;flex-direction:column;gap:14px;">
+              <div class="num" style="font-size:11px;font-weight:700;color:#274008;">01 · TEXT, SEARCH &amp; VALIDATION INPUTS</div>
+              <div>
+                <label for="demo-search-input" class="num" style="font-size:11px;font-weight:700;color:#475569;display:block;margin-bottom:5px;">Search Milestones (with Clear button)</label>
+                <div style="position:relative;">
+                  <input id="demo-search-input" class="app-input" type="text" value="Down Swinging" placeholder="Search 150+ milestones..." style="padding-right:34px;" />
+                  <button type="button" id="demo-search-clear" aria-label="Clear search" style="position:absolute;right:8px;top:50%;transform:translateY(-50%);border:none;background:transparent;cursor:pointer;font-weight:700;color:#475569;">×</button>
+                </div>
+              </div>
+              <div>
+                <label for="demo-error-input" class="num" style="font-size:11px;font-weight:700;color:#B91C1C;display:block;margin-bottom:5px;">Validation Error State (Duplicate Score)</label>
+                <input id="demo-error-input" class="app-input is-error" type="text" value="21 - 21 (Invalid tie in badminton)" />
+              </div>
+            </div>
+
+            <!-- Segmented Switchers, Toggles, Checkboxes & Chips -->
+            <div class="inset" style="background:#FFFFFF;padding:20px;display:flex;flex-direction:column;gap:14px;">
+              <div class="num" style="font-size:11px;font-weight:700;color:#274008;">02 · SEGMENTED SWITCHERS, TOGGLES &amp; FILTER CHIPS</div>
+              <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;">
+                <div class="seg-well" role="group" aria-label="Match Type">
+                  <button type="button" data-seg="singles" onclick="setSegActive(this)">Singles</button>
+                  <button type="button" class="active" data-seg="doubles" onclick="setSegActive(this)">Doubles</button>
+                </div>
+                <button type="button" id="gyro-demo-toggle" class="ds-chip" aria-pressed="false">Gyro (Badges &amp; BG): OFF</button>
+              </div>
+              <div style="display:flex;flex-wrap:wrap;gap:8px;">
+                <button type="button" class="ds-chip active" onclick="this.classList.toggle('active')">Badminton</button>
+                <button type="button" class="ds-chip" onclick="this.classList.toggle('active')">Pickleball</button>
+                <button type="button" class="ds-chip" onclick="this.classList.toggle('active')">Close Wins</button>
+              </div>
+              <label style="display:inline-flex;align-items:center;gap:8px;font-size:12.5px;font-weight:600;cursor:pointer;">
+                <input type="checkbox" checked style="width:16px;height:16px;accent-color:#274008;" />
+                <span>Require 10+ matches for comparative rankings</span>
+              </label>
+            </div>
+
+            <!-- Range Slider & Dropdown -->
+            <div class="inset" style="background:#FFFFFF;padding:20px;display:flex;flex-direction:column;gap:14px;">
+              <div class="num" style="font-size:11px;font-weight:700;color:#274008;">03 · RANGE SLIDER &amp; SELECT DROPDOWN</div>
+              <div>
+                <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700;margin-bottom:6px;">
+                  <span>Match Duration</span>
+                  <span class="num" id="dur-slider-val" style="color:#274008;">15 mins</span>
+                </div>
+                <input id="dur-slider" type="range" min="5" max="90" step="5" value="15" style="width:100%;accent-color:#274008;cursor:pointer;" aria-label="Match duration minutes" />
+              </div>
+              <div>
+                <label for="demo-sort-select" class="num" style="font-size:11px;font-weight:700;color:#475569;display:block;margin-bottom:5px;">Sort Achievements / Last 10 Dropdown</label>
+                <select id="demo-sort-select" class="app-input" style="cursor:pointer;">
+                  <option>Sort: Closest to Unlock (94%)</option>
+                  <option>Sort: Rarest in Batch (%)</option>
+                  <option>Sort: Latest Received</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Score Wheel Picker -->
+            <div class="inset" style="background:#FFFFFF;padding:20px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+                <span class="num" style="font-size:11px;font-weight:700;color:#274008;">04 · 40PX SCORE WHEEL PICKER</span>
+                <div style="display:flex;gap:6px;">
+                  <button type="button" class="ds-chip" onclick="setWheelDemo(21,19)">21-19</button>
+                  <button type="button" class="ds-chip" onclick="setWheelDemo(22,20)">22-20</button>
+                </div>
+              </div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+                <div class="wheel-box win">
+                  <div class="num" style="font-size:10px;font-weight:700;">TEAM GREEN</div>
+                  <div class="num" id="w-a-prev" style="font-size:12px;opacity:0.45;">20</div>
+                  <div class="wheel-slot-active" id="w-a-curr">21</div>
+                  <div class="num" id="w-a-next" style="font-size:12px;opacity:0.45;">22</div>
+                  <div style="display:flex;justify-content:center;gap:6px;margin-top:6px;">
+                    <button type="button" class="ds-chip" style="padding:3px 10px;" onclick="stepWheelDemo('a',-1)">−</button>
+                    <button type="button" class="ds-chip" style="padding:3px 10px;" onclick="stepWheelDemo('a',1)">+</button>
+                  </div>
+                </div>
+                <div class="wheel-box loss">
+                  <div class="num" style="font-size:10px;font-weight:700;">TEAM RED</div>
+                  <div class="num" id="w-b-prev" style="font-size:12px;opacity:0.45;">18</div>
+                  <div class="wheel-slot-active" id="w-b-curr">19</div>
+                  <div class="num" id="w-b-next" style="font-size:12px;opacity:0.45;">20</div>
+                  <div style="display:flex;justify-content:center;gap:6px;margin-top:6px;">
+                    <button type="button" class="ds-chip" style="padding:3px 10px;" onclick="stepWheelDemo('b',-1)">−</button>
+                    <button type="button" class="ds-chip" style="padding:3px 10px;" onclick="stepWheelDemo('b',1)">+</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Voice Match Trigger -->
+            <div class="inset" style="background:#FFFFFF;padding:20px;display:flex;flex-direction:column;justify-content:space-between;gap:12px;">
+              <div class="num" style="font-size:11px;font-weight:700;color:#274008;">05 · VOICE MATCH LOGGER TRIGGER</div>
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
+                <button type="button" id="voice-mic-btn" class="app-btn-volt">Tap Mic to Speak</button>
+                <div id="voice-lab-wave" class="lab-wave" style="opacity:0.25;"><span></span><span></span><span></span><span></span></div>
+              </div>
+              <div class="num" id="voice-lab-transcript" style="font-size:12px;color:#334155;">Ready: "Akash and Deen beat Naren and Sajith 21 19"</div>
+            </div>
+
+            <!-- Admin PIN Entry -->
+            <div class="inset" style="background:#FFFFFF;padding:20px;display:flex;flex-direction:column;justify-content:space-between;gap:12px;">
+              <div class="num" style="font-size:11px;font-weight:700;color:#274008;">06 · ADMIN PIN NUMERIC ENTRY (DEMO PIN: 4321)</div>
+              <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+                <input id="pin-demo-input" class="app-input num" type="password" maxlength="4" placeholder="4-digit PIN" style="max-width:140px;text-align:center;letter-spacing:0.25em;font-size:16px;" />
+                <button type="button" class="app-btn-primary" id="pin-verify-btn">Unlock</button>
+                <span class="num" id="pin-status-lbl" style="font-size:11px;font-weight:700;color:#475569;">LOCKED</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2G. Shared UI Primitives, Motion, Sound & Haptics -->
+        <div id="ds-primitives" class="stage-box">
+          <div class="ds-subhead">
+            <div>
+              <h3 class="doc-h3">G. Shared UI Primitives, Motion, Sound &amp; Haptics <span class="tech-chip">ModalShell · ToastBanner · soundEffects.ts</span></h3>
+              <span class="spec-line" style="margin-top:2px;">Live modal/toast triggers, dynamic motion puck, synthesized Web Audio tones, and Android haptic patterns</span>
+            </div>
+          </div>
+
+          <div class="g-3">
+            <div class="inset" style="background:#FFFFFF;">
+              <strong>ModalShell &amp; ToastBanner</strong>
+              <p class="prose-sm" style="margin-top:4px;">Escape-to-close focus-trapped dialog plus <span class="num">4.2s</span> auto-dismissing toast banner.</p>
+              <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;">
+                <button type="button" class="app-btn-primary" id="open-demo-modal-btn">Open Demo Modal</button>
+                <button type="button" class="app-btn-secondary" onclick="triggerLiveToast('Match saved to Tuesday Batch (+25 Elo)')">Trigger 4.2s Toast</button>
+              </div>
+            </div>
+            <div class="inset" style="background:#FFFFFF;">
+              <strong>StatTile &amp; SectionHeader</strong>
+              <div style="margin-top:10px;padding:12px;border-radius:14px;background:#F8FAF9;border:1px solid rgba(16,24,32,0.10);">
+                <div style="font-family:var(--font-display);font-size:10px;font-weight:900;letter-spacing:0.08em;color:#475569;">CLOSE WINS</div>
+                <div class="score" style="font-size:24px;color:#92400E;">14 WINS</div>
+              </div>
+            </div>
+            <div class="inset" style="background:#FFFFFF;border-style:dashed;text-align:center;">
+              <strong>EmptyState Recovery</strong>
+              <p class="prose-sm" style="margin-top:6px;">No matches match current filters. Clear sport filter to view batch games.</p>
+            </div>
+          </div>
+
+          <!-- Dynamic Motion Curve Tester -->
+          <div class="inset" style="background:#FFFFFF;padding:22px;margin-top:20px;">
+            <strong style="font-family:var(--font-display);text-transform:uppercase;">Motion Physics Tester <span class="tech-chip">src/lib/motion.ts</span></strong>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;">
+              <button type="button" class="motion-pill" data-curve="cubic-bezier(0.16, 1, 0.3, 1)" data-dur="220">ease.standard (220ms)</button>
+              <button type="button" class="motion-pill" data-curve="cubic-bezier(0.34, 1.56, 0.64, 1)" data-dur="380">springs.bouncy (400/15)</button>
+              <button type="button" class="motion-pill" data-curve="cubic-bezier(0.22, 1, 0.36, 1)" data-dur="180">springs.snappy (500/25)</button>
+              <button type="button" class="motion-pill" data-curve="cubic-bezier(0.25, 0.1, 0.25, 1)" data-dur="320">springs.gentle (300/30)</button>
+            </div>
+            <div class="motion-track">
+              <div class="motion-puck" id="motion-puck"></div>
+            </div>
+          </div>
+
+          <!-- Synthesized Web Audio & Haptics Pattern Visualizer -->
+          <div class="g-2" style="margin-top:20px;">
+            <div class="inset" style="background:#FFFFFF;padding:20px;">
+              <strong style="font-family:var(--font-display);text-transform:uppercase;">Web Audio Synthesizer <span class="tech-chip">soundEffects.ts</span></strong>
+              <p class="prose-sm" style="margin-top:4px;">Zero external audio files; synthesized on demand on user tap.</p>
+              <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;">
+                <button type="button" class="ds-chip" onclick="playSynthTone(580, 0.025, 'triangle')">Wheel Up (580Hz)</button>
+                <button type="button" class="ds-chip" onclick="playSynthTone(510, 0.025, 'triangle')">Wheel Down (510Hz)</button>
+                <button type="button" class="ds-chip" onclick="playScoreChime()">Preset Chime (480→640Hz)</button>
+                <button type="button" class="ds-chip" onclick="playSynthTone(1046.5, 0.12, 'sine')">Gold Badge (C6)</button>
+              </div>
+            </div>
+            <div class="inset" style="background:#FFFFFF;padding:20px;">
+              <strong style="font-family:var(--font-display);text-transform:uppercase;">Android Haptic Patterns <span class="tech-chip">haptics.ts</span></strong>
+              <p class="prose-sm" style="margin-top:4px;">Millisecond vibration envelopes guarding against unsupported browsers.</p>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px;font-family:var(--font-mono-num);font-size:11px;">
+                <div class="inset" style="padding:8px 10px;">pointTick: <strong>5ms</strong></div>
+                <div class="inset" style="padding:8px 10px;">tabSwitch: <strong>7ms</strong></div>
+                <div class="inset" style="padding:8px 10px;">badgeTap: <strong>[6, 18, 8]</strong></div>
+                <div class="inset" style="padding:8px 10px;">error: <strong>[20, 50, 20]</strong></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PART C: 03. PERSONAS & FEEDBACK -->
+      <section id="personas" class="chapter">
+        <span class="kicker">03 · Part C · Discover · Who It Is Built For</span>
+        <h2 class="doc-h2">Built For Every Tier Across The Batch</h2>
+        <p class="prose">
+          In most morning batches, two or three top players dominate raw Elo standings while everyone else sits in the middle or bottom half. We designed around four representative batch archetypes gathered from real club dynamics and player feedback.
+        </p>
+
+        <div class="g-2" style="margin-top:20px;">
+          <div class="card" style="margin-top:0;">
+            <div class="num" style="font-size:11px;font-weight:700;color:#274008;margin-bottom:6px;">REPRESENTATIVE PERSONA 01 · THE CONSISTENT REGULAR</div>
+            <h3 class="doc-h3">Arun, 34 (44% Win Rate, 5 Mornings / Week)</h3>
+            <p class="prose-sm" style="margin-bottom:8px;"><strong>Playing habit:</strong> First on court at 6:15 AM every weekday, rarely sits out, happy playing mixed skill levels.</p>
+            <p class="prose-sm" style="margin-bottom:8px;"><strong>Main frustration:</strong> Always sits #7 or #8 on Elo even though he organizes the net and outplays others by stamina in game 4 and 5.</p>
+            <p class="prose-sm"><strong>What keeps him coming back:</strong> <span class="hl-arun">Most Active</span> leaderboard, 28-day <span class="hl-arun">Batch-Relative Attendance</span> (89%), and Daily stamina bonuses.</p>
+          </div>
+          <div class="card" style="margin-top:0;">
+            <div class="num" style="font-size:11px;font-weight:700;color:#0E7490;margin-bottom:6px;">REPRESENTATIVE PERSONA 02 · THE COMPETITIVE CLIMBER</div>
+            <h3 class="doc-h3">Meera, 27 (58% Win Rate, Chasing Top 3)</h3>
+            <p class="prose-sm" style="margin-bottom:8px;"><strong>Playing habit:</strong> Plays 3 intense sessions per week, focuses on closing out higher-rated opponents and trimming unforced errors.</p>
+            <p class="prose-sm" style="margin-bottom:8px;"><strong>Main frustration:</strong> Lifetime Elo moves slowly after 200 matches, making recent improvement invisible.</p>
+            <p class="prose-sm"><strong>What keeps her coming back:</strong> <span class="hl-meera">Weekly Elo Gain</span>, <span class="hl-meera">Most Improved</span> (recent 5 vs baseline 5), and pre-match <span class="hl-meera">Win Probability</span> receipts.</p>
+          </div>
+          <div class="card" style="margin-top:0;">
+            <div class="num" style="font-size:11px;font-weight:700;color:#92400E;margin-bottom:6px;">REPRESENTATIVE PERSONA 03 · THE BANTER-DRIVEN MID-TIER</div>
+            <h3 class="doc-h3">Karthik, 31 (50% Win Rate, Loves Settling Scores)</h3>
+            <p class="prose-sm" style="margin-bottom:8px;"><strong>Playing habit:</strong> Shows up for intense rival matchups and chai-table post-game trash talk with longtime friends.</p>
+            <p class="prose-sm" style="margin-bottom:8px;"><strong>Main frustration:</strong> Friends always claim "we beat you every time this month" based on one loud game yesterday.</p>
+            <p class="prose-sm"><strong>What keeps him coming back:</strong> <span class="hl-karthik">Rivalry Clock Ring</span> (upsets and 7-7 ties), expandable <span class="hl-karthik">Match Snapshot</span> H2H records, and Weekend Summaries.</p>
+          </div>
+          <div class="card" style="margin-top:0;">
+            <div class="num" style="font-size:11px;font-weight:700;color:#059669;margin-bottom:6px;">REPRESENTATIVE PERSONA 04 · THE DOUBLES &amp; CHEMISTRY PLAYER</div>
+            <h3 class="doc-h3">Dev, 39 (Smart Rotations, Close-Game Specialist)</h3>
+            <p class="prose-sm" style="margin-bottom:8px;"><strong>Playing habit:</strong> Prefers tactical net play over hard smashes and pairs naturally with attackers who read his setups.</p>
+            <p class="prose-sm" style="margin-bottom:8px;"><strong>Main frustration:</strong> Clashing partner styles feel chaotic, while losing 19-21 gets grouped with 8-21 blowouts.</p>
+            <p class="prose-sm"><strong>What keeps him coming back:</strong> <span class="hl-dev">Chemistry Spiral Web</span>, <span class="hl-dev">Losing Margin</span> leaderboard (-4.1 pt deficits), <span class="hl-dev">Close Wins</span>, and <span class="hl-dev">Team Generator</span>.</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 class="doc-h3">Real Batch Player Feedback Themes</h3>
+          <div class="g-2" style="margin-top:14px;">
+            <div class="quote-card"><div class="num" style="font-size:11px;color:#B91C1C;font-weight:700;margin-bottom:4px;">THEME 01 · FORGETTING GOOD GAMES</div><p class="prose-sm">"I lost my last match 19-21 when my legs were dead and drove home thinking I played terrible all morning. Then the summary card showed 3 wins and +5.5 average margin."</p></div>
+            <div class="quote-card"><div class="num" style="font-size:11px;color:#274008;font-weight:700;margin-bottom:4px;">THEME 02 · TRACKING ACTUAL PROGRESS</div><p class="prose-sm">"I do not care about catching the club #1 yet, I just want to know if I am getting better compared to how I played last month."</p></div>
+            <div class="quote-card"><div class="num" style="font-size:11px;color:#0E7490;font-weight:700;margin-bottom:4px;">THEME 03 · SWEATY HANDS AFTER A RALLY</div><p class="prose-sm">"Between games I have a towel in one hand and my phone screen will not take typing cleanly. Saying 'Akash and Deen beat Naren 21-19' saves me ten taps."</p></div>
+            <div class="quote-card"><div class="num" style="font-size:11px;color:#92400E;font-weight:700;margin-bottom:4px;">THEME 04 · FRIENDLY RIVALRY RECEIPTS</div><p class="prose-sm">"Nobody believes who leads our pair head-to-head until someone pulls up the 15W-14L receipt right beside the court bench."</p></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 04. DEFINE & GUARDRAILS -->
+      <section id="define" class="chapter">
+        <span class="kicker">04 · Define · Product Rules &amp; Calm Notifications</span>
+        <h2 class="doc-h2">Product Guardrails Before Screens</h2>
+        <div class="g-3" style="margin-top:20px;">
+          <div class="rail-note"><h3 class="doc-h3">Temporary vs Permanent</h3><p class="prose-sm">Elo moves slowly over hundreds of matches. Daily and weekly temporary badges reset cleanly so consistent effort wins recognition right away.</p></div>
+          <div class="rail-note"><h3 class="doc-h3">Fast Sweaty-Hand Logging</h3><p class="prose-sm">One-tap predicted score presets, tall 40px wheel digits, and spoken phonetic matching make logging take seconds with damp hands.</p></div>
+          <div class="rail-note"><h3 class="doc-h3">Calm Notifications Only</h3><p class="prose-sm">Verified in <span class="num">notificationService.ts</span>: alerts fire ONLY for Daily post-play summaries (5 to 30m after play), Weekly weekend summaries (Sat/Sun 10:00 AM), and Month-end summaries. Zero streak-shaming pings.</p></div>
+        </div>
+      </section>
+
+      <!-- 05. DELIVER: FEATURES & INLINE COLOR-CODED DESIGN DECISIONS -->
+      <section id="deliver" class="chapter">
+        <span class="kicker">05 · Deliver · Inline Design Decisions &amp; Formulas</span>
+        <h2 class="doc-h2">Every Feature &amp; Math Rule Explained Simply</h2>
+
+        <div class="reading-key-bar" aria-label="Reading Color Legend">
+          <div class="legend-item"><span class="legend-dot" style="background:#274008"></span><span><span class="hl-arun">Arun / Regulars</span></span></div>
+          <div class="legend-item"><span class="legend-dot" style="background:#0E7490"></span><span><span class="hl-meera">Meera / Climbers</span></span></div>
+          <div class="legend-item"><span class="legend-dot" style="background:#92400E"></span><span><span class="hl-karthik">Karthik / Banter</span></span></div>
+          <div class="legend-item"><span class="legend-dot" style="background:#059669"></span><span><span class="hl-dev">Dev / Chemistry</span></span></div>
+          <div class="legend-item"><span class="legend-dot" style="background:#64748B"></span><span><span class="hl-why">Why it's built</span> · <span class="hl-ui">UI choice</span></span></div>
+        </div>
+
+        <!-- A. Rankings, Badges & Stamina -->
+        <div class="card">
+          <div class="num" style="font-size:11px;font-weight:700;color:#274008;margin-bottom:8px;">A · HOME, BADGES &amp; RANKINGS (DAILY, WEEKLY &amp; PERMANENT)</div>
+          <h3 class="doc-h3">Temporary Badges &amp; Multi-Pillar Leaderboards</h3>
+          <p class="prose">
+            Because <span class="hl-why">lifetime Elo changes too slowly to keep morning regulars motivated</span>, we added <span class="hl-ui">temporary Daily and Weekly badge ribbons right at the top of Home</span> alongside specialized <span class="hl-ui">Most Active, Losing Margin, Winning Margin, Streaks, Close Wins, and Most Improved tabs</span>. This immediately gives <span class="hl-arun">consistent regulars like Arun</span> recognition for stamina across 4 to 5 games, validates <span class="hl-dev">gritty defenders like Dev</span> who keep losing sets tight, and lets <span class="hl-meera">rising climbers like Meera</span> track recent form through <span class="hl-ui">pinned metallic podium pills (#1 Matches, #2 Win Margin, #2 Close Wins)</span>.
+          </p>
+
+          <div class="formula-box">
+            <strong style="font-family:var(--font-display);text-transform:uppercase;">Daily &amp; Weekly Score Formula <span class="tech-chip">dailyRankingEngine.ts · weeklyRankingEngine.ts</span></strong>
+            <code class="formula-code">Daily = 45% Match Quality (Result 40% + Points Reached 30% + Closeness 20% + Moments 10%) + 30% Improvement + 15% Daily Activity (1m=40 ... 5+m=100) + 10% Elo Impact
+Weekly = 25% Improvement + 25% Match Quality + 20% Consistency (1d=40 ... 5+d=100) + 20% Elo Impact + 5% Moments + 5% Milestones</code>
+            <p class="prose-sm" style="margin-bottom:6px;"><strong>What it measures:</strong> How well and how persistently a player performed today or this week, factoring opponent Elo difficulty, points scored in defeat (20 pts scores 92/100), margin closeness (0 to 2 pts scores 100/100), and stamina.</p>
+            <p class="prose-sm"><strong>Why we chose this approach:</strong> Winning one quick match and walking off should not beat a player who fought through five games or showed up five mornings straight.</p>
+          </div>
+
+          <div class="formula-box">
+            <strong style="font-family:var(--font-display);text-transform:uppercase;">Elo, Point Margins, Most Improved &amp; Close Wins</strong>
+            <code class="formula-code">Elo K-Factor = 32 * (ln(margin + 1) * 0.8 + 0.8)  [playerTimelineEngine.ts]
+Winning Margin = avg(winnerScore - loserScore) | Losing Margin = avg(oppScore - myScore) [pointMarginsEngine.ts]
+Most Improved (Recent 10) = Recent 5 Win% - Prior Baseline 5 Win%  (Weekly requires 2+ prior &amp; 2+ week games)
+Close Wins = verified deuces (20-20+, 14-14+ in 15pt) + games decided by <= 2 pts [closeMatchEngine.ts]</code>
+            <p class="prose-sm" style="margin-bottom:6px;"><strong>What it measures:</strong> Elo adjusts skill rating faster on decisive margins; Point Margins separate blowout dominance from stubborn defense; Most Improved isolates recent form swings; Close Wins tracks composure at match point.</p>
+            <p class="prose-sm">A player averaging a <span class="num">-4.1</span> point losing margin pushes top pairs in every rally, so showing narrow defeats tracks defensive effort beside wins.</p>
+          </div>
+
+          <div class="g-3" style="margin-top:20px;">
+            <div><div class="phone"><img src="../captures/raw/device/Screenshot_20261223_163136_Chrome.jpg" alt="Daily Podium" /></div><div class="cap">Daily Top Players &amp; Teams</div></div>
+            <div><div class="phone"><img src="../captures/raw/device/Screenshot_20261223_163346_Chrome.jpg" alt="Losing Margin Leaderboard" /></div><div class="cap">Tight Losing Margin Ranks</div></div>
+            <div><div class="phone"><img src="../captures/raw/device/Screenshot_20261223_163349_Chrome.jpg" alt="Most Improved Last 10" /></div><div class="cap">Most Improved (5 vs 5 Split)</div></div>
+          </div>
+        </div>
+
+        <!-- B. Steam Achievements -->
+        <div class="card">
+          <div class="num" style="font-size:11px;font-weight:700;color:#059669;margin-bottom:8px;">B · STEAM-STYLE ACHIEVEMENTS</div>
+          <h3 class="doc-h3">199 Milestones With Live Batch Ownership Rarity <span class="tech-chip">achievementEngine.ts</span></h3>
+          <div class="g-2" style="align-items:center;margin-top:10px;">
+            <div>
+              <p class="prose">
+                To solve the frustration where <span class="hl-why">only top-ranked winners earn lasting trophies</span>, we built a <span class="hl-ui">199-badge milestone tracker across 9 categories</span> (combat, session bursts, grit, dominance, close play, chemistry, rivalry, attendance, and trajectory). Showing live batch ownership rarity lets <span class="hl-dev">close-game specialists like Dev</span> and <span class="hl-arun">ironman attendees like Arun</span> earn badges held by fewer than 5% of the group, surfaced through <span class="hl-ui">Pioneer #1 tags and Next Up cards at 94% to 99% completion</span>.
+              </p>
+              <p class="prose-sm">
+                Seeing "4.2% of players in your batch earned Down Swinging I" turns tough 19-21 losses into memorable progress instead of discouragement.
+              </p>
+            </div>
+            <div class="phone" style="max-width:290px;margin:0 auto;">
+              <img src="../captures/raw/device/Screenshot_20261223_163607_Chrome.jpg" alt="Achievements View" />
+            </div>
+          </div>
+        </div>
+
+        <!-- C & D. Summaries, Wrapped 2026 & Match Snapshots -->
+        <div class="card">
+          <div class="num" style="font-size:11px;font-weight:700;color:#0E7490;margin-bottom:8px;">C &amp; D · SUMMARIES, WRAPPED 2026 &amp; MATCH SNAPSHOTS</div>
+          <h3 class="doc-h3">Receipts That Cure Post-Session Memory Bias</h3>
+          <p class="prose">
+            Because <span class="hl-why">walking off after one tired 19-21 loss distorts how a player remembers an entire morning</span>, Double Stats compiles <span class="hl-ui">auto-generated Today/Yesterday, Weekly, and Monthly summary decks, an 11-slide Wrapped 2026 story, and expandable MatchCard snapshot drawers</span>. Yesterday's recap greets <span class="hl-arun">every regular</span> directly on Home, while <span class="hl-karthik">banter-driven rivals like Karthik</span> can tap any match row to reveal exact Elo delta, pre-match win probability, and pair head-to-head receipts beside the bench.
+          </p>
+          <div class="g-3" style="margin-top:16px;">
+            <div><div class="phone"><img src="../captures/raw/device/Screenshot_20261223_163040_Chrome.jpg" alt="Match History Feed" /></div><div class="cap">My Matches vs Batch Feed</div></div>
+            <div><div class="phone"><img src="../captures/raw/device/Screenshot_20261223_163058_Chrome.jpg" alt="Expanded Match Snapshot" /></div><div class="cap">Match Snapshot (+25 Elo, 15W-14L)</div></div>
+            <div><div class="phone"><img src="../captures/raw/device/Screenshot_20261223_163002_Chrome.jpg" alt="Wrapped 2026" /></div><div class="cap">Wrapped 2026: The Ironman</div></div>
+          </div>
+        </div>
+
+        <!-- E. Frictionless Logging, Voice & Live Scoreboard -->
+        <div class="card">
+          <div class="num" style="font-size:11px;font-weight:700;color:#274008;margin-bottom:8px;">E · MATCH LOGGING, VOICE PARSER, LIVE SCOREBOARD &amp; SAFETY CHECKS</div>
+          <h3 class="doc-h3">Built For Wet Hands &amp; Courtside Speed</h3>
+          <p class="prose">
+            Since <span class="hl-why">damp hands and bright courtside glare make tiny text fields slow between sets</span>, the logger combines <span class="hl-ui">one-tap calculated score chips (21-19 Probable), a 40px drum score wheel, a Voice Match Parser, a split-screen Live Scoreboard, and duplicate-save warnings</span>. Whether <span class="hl-meera">Meera wants to check pre-match Win Probability</span> before serving or <span class="hl-karthik">Karthik speaks "Akash and Deen beat Naren 21-19"</span> on his walk to the bench, scores log in seconds with Levenshtein phonetic name matching.
+          </p>
+          <div class="g-3" style="margin-top:16px;">
+            <div><div class="phone"><img src="../captures/raw/mobile-390-match-winprob-light.png" alt="Match Logger and Win Prob" /></div><div class="cap">Win Odds + Calculated Chips</div></div>
+            <div><div class="phone"><img src="../captures/raw/02-match-logger-mobile-light.png" alt="Doubles Wheel and Voice Mic" /></div><div class="cap">40px Drum Wheel + Voice Trigger</div></div>
+            <div><div class="phone"><img src="../captures/raw/live-scoreboard-mobile-light.png" alt="Active Light Live Scoreboard" /></div><div class="cap">Live Split Scoreboard (Light)</div></div>
+          </div>
+        </div>
+
+        <!-- F. Attendance & Players Directory -->
+        <div class="card">
+          <div class="num" style="font-size:11px;font-weight:700;color:#059669;margin-bottom:8px;">F · BATCH-RELATIVE ATTENDANCE, INSIGHTS &amp; DIRECTORY</div>
+          <h3 class="doc-h3">Fair Attendance Math &amp; Balanced Rotations</h3>
+          <p class="prose">
+            To avoid <span class="hl-why">penalizing attendance streaks on rain-outs or public holidays when the courts are closed</span>, the calendar computes attendance strictly against days when the batch held sessions, giving <span class="hl-arun">dedicated regulars like Arun</span> an honest 89% rate and helping <span class="hl-dev">rotation organizers like Dev</span> balance odd-player rosters across the <span class="hl-ui">Players &amp; Teams Directory and Elo Progression charts</span>.
+          </p>
+          <div class="formula-box">
+            <strong style="font-family:var(--font-display);text-transform:uppercase;">Batch-Relative Attendance Rule <span class="tech-chip">AttendanceCalendar.tsx</span></strong>
+            <code class="formula-code">Status(day) = 'PLAYED' if userMatches &gt; 0 | 'ABSENT' if userMatches == 0 AND batchMatches &gt; 0 | 'HOLIDAY' if batchMatches == 0</code>
+            <p class="prose-sm" style="margin-bottom:6px;"><strong>What it measures:</strong> How often you showed up compared only to days when your batch actually held court sessions.</p>
+            <p class="prose-sm"><strong>Why we chose this approach:</strong> Marking players absent on rain-outs punishes attendance averages unfairly. If nobody played that morning, the calendar logs a neutral Court Holiday.</p>
+          </div>
+          <div class="g-3" style="margin-top:20px;">
+            <div><div class="phone"><img src="../captures/raw/device/Screenshot_20261223_163536_Chrome.jpg" alt="Elo Progression Graph" /></div><div class="cap">Elo Progression Line Chart</div></div>
+            <div><div class="phone"><img src="../captures/raw/device/Screenshot_20261223_163559_Chrome.jpg" alt="28d Batch-Relative Attendance" /></div><div class="cap">28d Batch-Relative Attendance</div></div>
+            <div><div class="phone"><img src="../captures/raw/laptop-1280-players-light.png" alt="Players and Teams Directory" /></div><div class="cap">Players (100) &amp; Teams Directory</div></div>
+          </div>
+        </div>
+
+        <!-- G. Edge Cases & Safety Nets -->
+        <div class="card">
+          <div class="num" style="font-size:11px;font-weight:700;color:#92400E;margin-bottom:8px;">G · EDGE CASES &amp; COURTSIDE SAFETY NETS</div>
+          <h3 class="doc-h3">Graceful Recovery Under Bad Court Wi-Fi &amp; Double Taps</h3>
+          <p class="prose">
+            Because <span class="hl-why">gym basements drop Wi-Fi and players occasionally double-tap Save</span>, three quiet guardrails protect session data: <span class="hl-ui">OfflineScreen</span> keeps cached <span class="num">localStorage</span> state intact during offline boots, <span class="hl-ui">DuplicateMatchWarningModal</span> flags identical same-day rosters before saving twice, and <span class="hl-ui">ErrorBoundary</span> clears stale Service Worker chunks safely without blank white screens.
+          </p>
+        </div>
+      </section>
+
+      <!-- 06. CUSTOM VISUALIZATION SPOTLIGHTS -->
+      <section id="spotlights" class="chapter">
+        <span class="kicker">06 · Hero Information Design Spotlights</span>
+        <h2 class="doc-h2">Chemistry Web &amp; Rivalry Clock Ring</h2>
+        <div class="g-2" style="margin-top:20px;">
+          <div class="card" style="margin-top:0;">
+            <div class="num" style="font-size:11px;font-weight:700;color:#059669;margin-bottom:6px;">SPOTLIGHT 1 · SPATIAL PARTNER GRAPH</div>
+            <h3 class="doc-h3">Chemistry &amp; Synergy Spiral Web <span class="tech-chip">PartnershipNetwork.tsx</span></h3>
+            <p class="prose-sm" style="margin-bottom:12px;">
+              Built for <span class="hl-dev">tactical doubles players like Dev</span> so <span class="hl-why">390px screens do not collapse into unreadable NxN tables</span>, using <span class="hl-ui">radial distance for synergy score and line thickness for total matches together</span>.
+            </p>
+            <div class="formula-box" style="margin-bottom:16px;">
+              <strong style="font-family:var(--font-display);text-transform:uppercase;">Pair Synergy Score <span class="tech-chip">analyticsEngine.ts</span></strong>
+              <code class="formula-code">synergyScore = clamp(1..99, round(50 + 1.2 * (PairWin% - ExpectedCombinedWin%) - 1.5 * AvgLossMargin))</code>
+              <p class="prose-sm"><strong>What it measures:</strong> Whether two partners outperform their solo win rates while keeping defeats tight.</p>
+            </div>
+            <div class="phone" style="max-width:290px;margin:0 auto;">
+              <img src="../captures/raw/device/Screenshot_20261223_163629_Chrome.jpg" alt="Chemistry Web Graph" />
+            </div>
+          </div>
+
+          <div class="card" style="margin-top:0;">
+            <div class="num" style="font-size:11px;font-weight:700;color:#92400E;margin-bottom:6px;">SPOTLIGHT 2 · HEAD-TO-HEAD CLOCK</div>
+            <h3 class="doc-h3">Rivalry Clock Ring (1 to 12) <span class="tech-chip">TeamRivalriesRing.tsx</span></h3>
+            <p class="prose-sm" style="margin-bottom:12px;">
+              Built for <span class="hl-karthik">rivalry banter (Karthik)</span> and <span class="hl-meera">upset tracking (Meera)</span> because <span class="hl-why">flat lists bury head-to-head parity and upset wins</span>, using <span class="hl-ui">a 12-hour clock anchoring #1 at 12 o'clock with arcs for upsets and ties</span>.
+            </p>
+            <div class="formula-box" style="margin-bottom:16px;">
+              <strong style="font-family:var(--font-display);text-transform:uppercase;">Ring Threshold &amp; Upset Rule <span class="tech-chip">TeamRivalriesRing.tsx</span></strong>
+              <code class="formula-code">Clock Pos #1 = 12 o'clock | Min Threshold = 2+ H2H | Upset = Lower Elo wins (oppElo - teamElo &gt;= 15)</code>
+              <p class="prose-sm"><strong>What it measures:</strong> Head-to-head rivalries among top ranked pairs, isolating upset victories and even ties (such as 7-7 draws).</p>
+            </div>
+            <div class="phone" style="max-width:290px;margin:0 auto;">
+              <img src="../captures/raw/device/Screenshot_20261223_163706_Chrome.jpg" alt="Rivalry Clock Ring" />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 07. RESPONSIVE & THEME FINALE -->
+      <section id="finale" class="chapter">
+        <span class="kicker">07 · Responsive &amp; Theme Finale</span>
+        <h2 class="doc-h2">Mobile, Tablet, Laptop &amp; Dark Theme Parity</h2>
+        <p class="prose">
+          Below <span class="num">768px</span>, navigation sits in a thumb-friendly 3-tab bottom bar. At <span class="num">768px</span> it switches to an <span class="num">86px</span> compact icon rail, and at <span class="num">1024px+</span> expands to a labeled <span class="num">232px</span> sidebar. <span class="num">useIsDarkTheme.ts</span> preserves exact feature parity when switching to Carbon OLED Dark for indoor night halls.
+        </p>
+
+        <div class="card">
+          <div class="num" style="font-size:11.5px;font-weight:700;color:#274008;margin-bottom:14px;">A · MULTI-DEVICE RESPONSIVE GALLERY (LIGHT THEME)</div>
+          <div class="responsive-trio-grid">
+            <div><div class="phone"><img src="../captures/raw/mobile-390-home-light.png" alt="Mobile 390x844 Light" /></div><div class="cap">Mobile · 390x844</div></div>
+            <div><div class="phone"><img src="../captures/raw/tablet-768-home-light.png" alt="Tablet 768x1024 Light" /></div><div class="cap">Tablet · 768x1024 (86px Rail)</div></div>
+            <div><div class="phone"><img src="../captures/raw/laptop-1280-home-light.png" alt="Laptop 1280x800 Light" /></div><div class="cap">Laptop · 1280x800 (232px Rail)</div></div>
+          </div>
+        </div>
+
+        <div class="g-2" style="margin-top:24px;">
+          <div class="card" style="margin-top:0;">
+            <div class="num" style="font-size:11.5px;font-weight:700;color:#274008;margin-bottom:14px;">B1 · LIGHT THEME SET (DAYLIGHT COURTS)</div>
+            <div class="g-3" style="gap:14px;">
+              <div><div class="phone" style="padding:6px;border-radius:14px;"><img src="../captures/raw/mobile-390-home-light.png" alt="Light Home" style="border-radius:8px;" /></div><div class="cap" style="text-align:center;">Home</div></div>
+              <div><div class="phone" style="padding:6px;border-radius:14px;"><img src="../captures/raw/02-match-logger-mobile-light.png" alt="Light Match" style="border-radius:8px;" /></div><div class="cap" style="text-align:center;">Match</div></div>
+              <div><div class="phone" style="padding:6px;border-radius:14px;"><img src="../captures/raw/mobile-390-insights-light.png" alt="Light Insights" style="border-radius:8px;" /></div><div class="cap" style="text-align:center;">Insights</div></div>
+            </div>
+          </div>
+          <div class="dark-box">
+            <div class="num" style="font-size:11.5px;font-weight:700;color:#CCFF00;margin-bottom:14px;">B2 · DARK THEME SET (INDOOR HALLS) <span class="tech-chip" style="background:#1B212D;border-color:rgba(255,255,255,0.22);color:#CBD5E1;">useIsDarkTheme.ts</span></div>
+            <div class="g-3" style="gap:14px;">
+              <div><div style="border-radius:14px;padding:6px;background:#1B212D;border:1px solid rgba(255,255,255,0.16);"><img src="../captures/raw/mobile-390-home-dark.png" alt="Dark Home" style="width:100%;display:block;border-radius:8px;" /></div><div class="cap" style="text-align:center;color:#CBD5E1;">Home</div></div>
+              <div><div style="border-radius:14px;padding:6px;background:#1B212D;border:1px solid rgba(255,255,255,0.16);"><img src="../captures/raw/05-match-logger-mobile-dark.png" alt="Dark Match" style="width:100%;display:block;border-radius:8px;" /></div><div class="cap" style="text-align:center;color:#CBD5E1;">Match</div></div>
+              <div><div style="border-radius:14px;padding:6px;background:#1B212D;border:1px solid rgba(255,255,255,0.16);"><img src="../captures/raw/mobile-390-insights-dark.png" alt="Dark Insights" style="width:100%;display:block;border-radius:8px;" /></div><div class="cap" style="text-align:center;color:#CBD5E1;">Insights</div></div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Live ModalShell Demo -->
+  <div class="demo-modal-backdrop" id="demo-modal" role="dialog" aria-modal="true" aria-labelledby="demo-modal-title">
+    <div class="demo-modal-box" onclick="event.stopPropagation()">
+      <div style="display:flex;justify-content:space-between;align-items:center;padding-bottom:12px;border-bottom:1px solid rgba(16,24,32,0.10);">
+        <h3 id="demo-modal-title" style="font-size:18px;font-weight:900;">ModalShell Preview</h3>
+        <button type="button" class="app-btn-icon" id="close-demo-modal-btn" aria-label="Close Modal" style="width:34px;height:34px;">×</button>
+      </div>
+      <p class="prose-sm" style="margin-top:14px;">
+        Matches <span class="num">ModalShell.tsx</span>: Escape key closes, backdrop click closes, <span class="num">90vh</span> internal overflow cap, and focus ring preserved.
+      </p>
+      <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:18px;">
+        <button type="button" class="app-btn-primary" id="confirm-demo-modal-btn">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Live ToastBanner Demo -->
+  <div id="live-toast" class="toast-banner-live" role="status" aria-live="polite">
+    <span id="live-toast-text">Notification</span>
+    <button type="button" id="live-toast-close" aria-label="Dismiss notification" style="border:none;background:transparent;color:#A7F3D0;cursor:pointer;font-weight:900;">×</button>
+  </div>
+
+  <script>
+    (() => {
+      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      // Global Motion Pause State & M Shortcut
+      const docState = {
+        isPaused: reduced,
+        netEnabled: true,
+        netInspect: false,
+        netDark: false,
+        gyroEnabled: false,
+        netPauseUntil: 0,
+        tiltPauseUntil: 0,
+        lastTs: 0,
+        masterTime: 0,
+        netLastDraw: 0,
+        visibleLabs: new Set(['net-lab'])
+      };
+
+      const motionToggleBtn = document.getElementById('motion-toggle');
+      const motionLabelEl = document.getElementById('motion-label');
+      function syncMotionUI() {
+        document.body.classList.toggle('motion-paused', docState.isPaused);
+        if (motionToggleBtn) motionToggleBtn.setAttribute('aria-pressed', String(docState.isPaused));
+        if (motionLabelEl) motionLabelEl.textContent = docState.isPaused ? 'Paused' : 'Live';
+      }
+      syncMotionUI();
+
+      function toggleMotion() {
+        docState.isPaused = !docState.isPaused;
+        syncMotionUI();
+        updateNetStatusPill();
+      }
+      if (motionToggleBtn) motionToggleBtn.addEventListener('click', toggleMotion);
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && demoModal.classList.contains('open')) {
+          demoModal.classList.remove('open');
+          return;
+        }
+        if (e.key !== 'm' && e.key !== 'M') return;
+        const tag = document.activeElement ? document.activeElement.tagName : '';
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+        toggleMotion();
+      });
+
+      // ToastBanner (4.2s auto-dismiss)
+      const toastEl = document.getElementById('live-toast');
+      const toastText = document.getElementById('live-toast-text');
+      let toastTimer = null;
+      window.triggerLiveToast = function (msg) {
+        toastText.textContent = msg;
+        toastEl.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove('show'), 4200);
+      };
+      document.getElementById('live-toast-close').addEventListener('click', () => {
+        clearTimeout(toastTimer);
+        toastEl.classList.remove('show');
+      });
+
+      // ModalShell Demo
+      const demoModal = document.getElementById('demo-modal');
+      document.getElementById('open-demo-modal-btn').addEventListener('click', () => demoModal.classList.add('open'));
+      document.getElementById('close-demo-modal-btn').addEventListener('click', () => demoModal.classList.remove('open'));
+      document.getElementById('confirm-demo-modal-btn').addEventListener('click', () => demoModal.classList.remove('open'));
+      demoModal.addEventListener('click', () => demoModal.classList.remove('open'));
+
+      // =====================================================================
+      // PART A: EXACT APP COURT NET ENGINE (BadmintonCardBackdrop.tsx 1:1)
+      // Drives both the subtle full-page app background (#app-bg-net-canvas)
+      // and the interactive playground (#backdrop-lab-canvas).
+      // =====================================================================
+      const pageBgCanvas = document.getElementById('app-bg-net-canvas');
+      const netPlayground = document.getElementById('net-playground');
+      const netCanvas = document.getElementById('backdrop-lab-canvas');
+      const netStatusPill = document.getElementById('net-status-pill');
+      const netStatusText = document.getElementById('net-status-text');
+      const netToggleBtn = document.getElementById('net-toggle-btn');
+      const netModeBtn = document.getElementById('net-mode-btn');
+      const netGyroBtn = document.getElementById('net-gyro-btn');
+      const netThemeBtn = document.getElementById('net-theme-btn');
+      const netPauseBtn = document.getElementById('net-scroll-pause-btn');
+      const tiltEnableBtn = document.getElementById('tilt-enable-btn');
+
+      const BLEED_X = 64;
+      const BLEED_Y = 32;
+
+      function createNetInstance(canvasEl, getDims) {
+        if (!canvasEl) return null;
+        const ctx = canvasEl.getContext('2d');
+        if (!ctx) return null;
+        return {
+          canvas: canvasEl,
+          ctx,
+          getDims,
+          w: 0,
+          h: 0,
+          dpr: 1,
+          cols: 16,
+          rows: 22,
+          pts: [],
+          ripples: [],
+          smoothTilt: { x: 0, y: 0 },
+          targetTilt: { x: 0, y: 0 }
+        };
+      }
+
+      function initNetInstance(inst, force) {
+        if (!inst) return false;
+        const { baseW, baseH } = inst.getDims();
+        if (baseW <= 0 || baseH <= 0) return false;
+        const w = Math.round(baseW + BLEED_X * 2);
+        const h = Math.round(baseH + BLEED_Y * 2);
+        const dpr = Math.min(window.devicePixelRatio || 1, 1.75);
+        if (force || w !== inst.w || h !== inst.h || dpr !== inst.dpr) {
+          inst.w = w;
+          inst.h = h;
+          inst.dpr = dpr;
+          inst.canvas.width = Math.round(w * dpr);
+          inst.canvas.height = Math.round(h * dpr);
+          inst.canvas.style.width = `${w}px`;
+          inst.canvas.style.height = `${h}px`;
+          inst.canvas.style.left = `${-BLEED_X}px`;
+          inst.canvas.style.top = `${-BLEED_Y}px`;
+
+          const targetCell = baseW < 640 ? 42 : 48;
+          inst.cols = Math.max(10, Math.round(w / targetCell));
+          inst.rows = Math.max(14, Math.round(h / targetCell));
+          const colStep = w / (inst.cols - 1);
+          const rowStep = h / (inst.rows - 1);
+          inst.pts = [];
+          for (let r = 0; r < inst.rows; r++) {
+            inst.pts[r] = [];
+            const normY = r / (inst.rows - 1);
+            const y = r * rowStep;
+            for (let c = 0; c < inst.cols; c++) {
+              const normX = c / (inst.cols - 1);
+              const x = c * colStep;
+              const sag = Math.sin(normX * Math.PI) * (1.8 + normY * 2.5);
+              const iy = y + sag;
+              const pinned = (r === 0 || r === inst.rows - 1) && (c === 0 || c === inst.cols - 1);
+              inst.pts[r][c] = { x, y: iy, bx: x, by: iy, vx: 0, vy: 0, pinned, rippleGlow: 0, idleGlow: 0 };
+            }
+          }
+        }
+        inst.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        return true;
+      }
+
+      function stepNetInstance(inst, dt, nowSec, useGyro) {
+        if (!initNetInstance(inst, false) || !inst.pts.length) return;
+        inst.ripples = inst.ripples.filter((rp) => nowSec - rp.t < 1.35);
+
+        if (useGyro) {
+          const bx = Math.sin(nowSec * 1.0) * 2.0;
+          const by = Math.cos(nowSec * 0.8) * 1.5;
+          inst.smoothTilt.x += (inst.targetTilt.x + bx - inst.smoothTilt.x) * 0.08;
+          inst.smoothTilt.y += (inst.targetTilt.y + by - inst.smoothTilt.y) * 0.08;
+        } else {
+          inst.smoothTilt.x += (0 - inst.smoothTilt.x) * 0.08;
+          inst.smoothTilt.y += (0 - inst.smoothTilt.y) * 0.08;
+        }
+
+        const gyroForceX = inst.smoothTilt.x * 0.85;
+        const gyroForceY = inst.smoothTilt.y * 0.65;
+        const kCloth = 11.0;
+        const damping = 0.91;
+        const shimmerCenter = ((nowSec * 0.24) % 1.8) - 0.3;
+
+        for (let r = 0; r < inst.rows; r++) {
+          const normY = r / (inst.rows - 1);
+          const drapeFactor = 0.35 + 0.65 * normY;
+          for (let c = 0; c < inst.cols; c++) {
+            const pt = inst.pts[r][c];
+            if (pt.pinned) continue;
+            const normX = c / (inst.cols - 1);
+            const phase = nowSec * 1.15 - normX * 3.4 + normY * 1.2;
+            const idleX = Math.sin(phase) * 1.5 * drapeFactor;
+            const idleY = Math.cos(phase * 0.9) * 1.2 * drapeFactor;
+
+            const diagPos = normX * 0.85 + normY * 0.25;
+            const distS = Math.abs(diagPos - shimmerCenter);
+            pt.idleGlow = distS < 0.22 ? Math.cos((distS / 0.22) * Math.PI * 0.5) * 0.42 : 0;
+
+            let ripX = 0, ripY = 0, peakGlow = 0;
+            for (const rp of inst.ripples) {
+              const age = nowSec - rp.t;
+              if (age < 0 || age > 1.35) continue;
+              const rad = age * 380;
+              const dx = pt.bx - rp.x;
+              const dy = pt.by - rp.y;
+              const dist = Math.hypot(dx, dy) || 1;
+              const delta = dist - rad;
+              const span = 52 * 1.8;
+              if (Math.abs(delta) < span) {
+                const env = Math.cos((delta / span) * Math.PI * 0.5);
+                const decay = Math.max(0, 1 - age / 1.35);
+                const wv = Math.sin((delta / 52) * Math.PI * 2) * env * 16 * decay * decay;
+                ripX += (dx / dist) * wv;
+                ripY += (dy / dist) * wv * 0.75;
+                peakGlow = Math.max(peakGlow, Math.min(1.0, (Math.abs(wv) / (16 * 0.65)) * decay));
+              }
+            }
+            pt.rippleGlow = peakGlow;
+
+            const tx = pt.bx + gyroForceX * drapeFactor + idleX + ripX;
+            const ty = pt.by + gyroForceY * drapeFactor + idleY + ripY;
+            pt.vx = (pt.vx + (tx - pt.x) * kCloth * dt) * damping;
+            pt.vy = (pt.vy + (ty - pt.y) * kCloth * dt) * damping;
+            pt.x += pt.vx * dt * 2.5;
+            pt.y += pt.vy * dt * 2.5;
+          }
+        }
+
+        // Structural relaxation pass (matching BadmintonCardBackdrop.tsx)
+        const restCol = inst.w / (inst.cols - 1);
+        const restRow = inst.h / (inst.rows - 1);
+        for (let r = 0; r < inst.rows; r++) {
+          const comp = r === 0 ? 0.3 : 0.14;
+          for (let c = 0; c < inst.cols - 1; c++) {
+            const p1 = inst.pts[r][c], p2 = inst.pts[r][c + 1];
+            const dx = p2.x - p1.x, dy = p2.y - p1.y;
+            const dist = Math.hypot(dx, dy) || 1;
+            const delta = (dist - restCol) * comp;
+            const nx = dx / dist, ny = dy / dist;
+            if (!p1.pinned) { p1.x += nx * delta * 0.5; p1.y += ny * delta * 0.5; }
+            if (!p2.pinned) { p2.x -= nx * delta * 0.5; p2.y -= ny * delta * 0.5; }
+          }
+        }
+        for (let c = 0; c < inst.cols; c++) {
+          for (let r = 0; r < inst.rows - 1; r++) {
+            const p1 = inst.pts[r][c], p2 = inst.pts[r + 1][c];
+            const dx = p2.x - p1.x, dy = p2.y - p1.y;
+            const dist = Math.hypot(dx, dy) || 1;
+            const delta = (dist - restRow) * 0.14;
+            const nx = dx / dist, ny = dy / dist;
+            if (!p1.pinned) { p1.x += nx * delta * 0.5; p1.y += ny * delta * 0.5; }
+            if (!p2.pinned) { p2.x -= nx * delta * 0.5; p2.y -= ny * delta * 0.5; }
+          }
+        }
+      }
+
+      function drawNetInstance(inst, isDark, inspectMode, alphaScale) {
+        if (!initNetInstance(inst, false) || !inst.pts.length) return;
+        const ctx = inst.ctx;
+        ctx.clearRect(0, 0, inst.w, inst.h);
+
+        const cordColor = isDark
+          ? `rgba(255, 255, 255, ${(inspectMode ? 0.34 : 0.14) * alphaScale})`
+          : `rgba(96, 142, 38, ${(inspectMode ? 0.50 : 0.20) * alphaScale})`;
+        const accentColor = isDark
+          ? `rgba(204, 255, 0, ${(inspectMode ? 0.68 : 0.30) * alphaScale})`
+          : `rgba(78, 120, 28, ${(inspectMode ? 0.65 : 0.28) * alphaScale})`;
+        const headbandColor = isDark ? '#CCFF00' : '#88CF2A';
+
+        for (let c = 0; c < inst.cols; c++) {
+          let colGlow = 0, colIdle = 0;
+          ctx.beginPath();
+          ctx.moveTo(inst.pts[0][c].x, inst.pts[0][c].y);
+          for (let r = 1; r < inst.rows; r++) {
+            const p0 = inst.pts[r - 1][c], p1 = inst.pts[r][c];
+            colGlow = Math.max(colGlow, p1.rippleGlow);
+            colIdle = Math.max(colIdle, p1.idleGlow);
+            ctx.quadraticCurveTo(p0.x, p0.y, (p0.x + p1.x) / 2, (p0.y + p1.y) / 2);
+          }
+          ctx.lineTo(inst.pts[inst.rows - 1][c].x, inst.pts[inst.rows - 1][c].y);
+          const sheen = Math.max(colGlow, colIdle);
+          const isAccent = c % 4 === 0;
+          ctx.strokeStyle = sheen > 0.14 || isAccent ? accentColor : cordColor;
+          ctx.lineWidth = colGlow > 0.14 ? 2.0 + colGlow : isAccent ? 1.4 : 1.1;
+          ctx.globalAlpha = sheen > 0.14 ? Math.min(0.92, (0.55 + sheen * 0.4) * alphaScale) : (isDark ? 0.82 : 0.92);
+          ctx.stroke();
+        }
+        for (let r = 1; r < inst.rows; r++) {
+          let rowGlow = 0, rowIdle = 0;
+          ctx.beginPath();
+          ctx.moveTo(inst.pts[r][0].x, inst.pts[r][0].y);
+          for (let c = 1; c < inst.cols; c++) {
+            const p0 = inst.pts[r][c - 1], p1 = inst.pts[r][c];
+            rowGlow = Math.max(rowGlow, p1.rippleGlow);
+            rowIdle = Math.max(rowIdle, p1.idleGlow);
+            ctx.quadraticCurveTo(p0.x, p0.y, (p0.x + p1.x) / 2, (p0.y + p1.y) / 2);
+          }
+          ctx.lineTo(inst.pts[r][inst.cols - 1].x, inst.pts[r][inst.cols - 1].y);
+          const sheen = Math.max(rowGlow, rowIdle);
+          const isAccent = r % 4 === 0;
+          ctx.strokeStyle = sheen > 0.14 || isAccent ? accentColor : cordColor;
+          ctx.lineWidth = rowGlow > 0.14 ? 2.0 + rowGlow : isAccent ? 1.4 : 1.1;
+          ctx.globalAlpha = sheen > 0.14 ? Math.min(0.92, (0.55 + sheen * 0.4) * alphaScale) : (isDark ? 0.82 : 0.92);
+          ctx.stroke();
+        }
+
+        // Top Headband
+        ctx.beginPath();
+        ctx.moveTo(inst.pts[0][0].x, inst.pts[0][0].y);
+        for (let c = 1; c < inst.cols; c++) {
+          const p0 = inst.pts[0][c - 1], p1 = inst.pts[0][c];
+          ctx.quadraticCurveTo(p0.x, p0.y, (p0.x + p1.x) / 2, (p0.y + p1.y) / 2);
+        }
+        ctx.lineTo(inst.pts[0][inst.cols - 1].x, inst.pts[0][inst.cols - 1].y);
+        ctx.strokeStyle = headbandColor;
+        ctx.lineWidth = 3.0;
+        ctx.globalAlpha = (isDark ? 0.42 : 0.38) * alphaScale;
+        ctx.stroke();
+
+        // Intersection Knots
+        ctx.fillStyle = isDark ? '#CCFF00' : 'rgba(96, 142, 38, 0.40)';
+        ctx.globalAlpha = (isDark ? 0.42 : 0.60) * alphaScale;
+        ctx.beginPath();
+        for (let r = 0; r < inst.rows; r += 2) {
+          for (let c = 0; c < inst.cols; c += 2) {
+            const pt = inst.pts[r][c];
+            const rad = r === 0 ? 2.0 : 1.3;
+            ctx.moveTo(pt.x + rad, pt.y);
+            ctx.arc(pt.x, pt.y, rad, 0, Math.PI * 2);
+          }
+        }
+        ctx.fill();
+        ctx.globalAlpha = 1;
+      }
+
+      const bgNetInst = createNetInstance(pageBgCanvas, () => ({ baseW: window.innerWidth, baseH: window.innerHeight }));
+      const labNetInst = createNetInstance(netCanvas, () => {
+        const r = netPlayground ? netPlayground.getBoundingClientRect() : { width: 0, height: 0 };
+        return { baseW: r.width, baseH: r.height };
+      });
+
+      function pauseNetFor(ms) {
+        const until = performance.now() + ms;
+        if (until > docState.netPauseUntil) docState.netPauseUntil = until;
+        updateNetStatusPill();
+      }
+      function updateNetStatusPill() {
+        if (!netStatusPill || !netStatusText) return;
+        const now = performance.now();
+        const isScrollPaused = now < docState.netPauseUntil;
+        if (!docState.netEnabled) {
+          netStatusPill.classList.add('is-paused');
+          netStatusText.textContent = 'NET OFF';
+        } else if (docState.isPaused) {
+          netStatusPill.classList.add('is-paused');
+          netStatusText.textContent = 'GLOBAL PAUSED (M)';
+        } else if (isScrollPaused) {
+          netStatusPill.classList.add('is-paused');
+          netStatusText.textContent = 'PAUSED (850MS)';
+        } else {
+          netStatusPill.classList.remove('is-paused');
+          netStatusText.textContent = 'ACTIVE · 18FPS (55MS)';
+        }
+      }
+
+      const tiltReadout = document.getElementById('tilt-readout');
+      const tiltPauseLbl = document.getElementById('tilt-pause-status');
+      const tiltCard = document.getElementById('tilt-card-live');
+      const gyroBtn = document.getElementById('gyro-demo-toggle');
+
+      function setGyroMode(on) {
+        docState.gyroEnabled = on;
+        if (netGyroBtn) {
+          netGyroBtn.classList.toggle('active', on);
+          netGyroBtn.setAttribute('aria-pressed', String(on));
+          netGyroBtn.textContent = on ? 'Gyro Net: ON' : 'Gyro Net: OFF (Shimmer)';
+        }
+        if (tiltEnableBtn) {
+          tiltEnableBtn.classList.toggle('active', on);
+          tiltEnableBtn.setAttribute('aria-pressed', String(on));
+          tiltEnableBtn.textContent = on ? 'Gyro Animation: ON (Badges & BG)' : 'Gyro Animation: OFF (Default)';
+        }
+        if (gyroBtn) {
+          gyroBtn.classList.toggle('active', on);
+          gyroBtn.setAttribute('aria-pressed', String(on));
+          gyroBtn.textContent = on ? 'Gyro (Badges & BG): ON' : 'Gyro (Badges & BG): OFF';
+        }
+        if (!on) {
+          if (labNetInst) labNetInst.targetTilt = { x: 0, y: 0 };
+          if (bgNetInst) bgNetInst.targetTilt = { x: 0, y: 0 };
+          if (tiltCard) tiltCard.style.transform = 'perspective(1100px) rotateX(0deg) rotateY(0deg)';
+          if (tiltReadout) tiltReadout.textContent = 'Badges: Ambient Shimmer (0.0deg)';
+          if (tiltPauseLbl) tiltPauseLbl.textContent = 'STATUS: NON-GYRO SHIMMER (DEFAULT)';
+        } else {
+          if (tiltReadout) tiltReadout.textContent = 'Badges: Gyro Active · KPI Cards: 0.0deg';
+          if (tiltPauseLbl) tiltPauseLbl.textContent = 'STATUS: GYRO TRACKING (BADGES + BG ONLY)';
+        }
+      }
+
+      if (netToggleBtn) {
+        netToggleBtn.addEventListener('click', () => {
+          docState.netEnabled = !docState.netEnabled;
+          netToggleBtn.textContent = docState.netEnabled ? 'Net: ON' : 'Net: OFF';
+          netToggleBtn.classList.toggle('active', docState.netEnabled);
+          netCanvas.style.opacity = docState.netEnabled ? '1' : '0';
+          updateNetStatusPill();
+        });
+      }
+      if (netModeBtn) {
+        netModeBtn.addEventListener('click', () => {
+          docState.netInspect = !docState.netInspect;
+          netModeBtn.textContent = docState.netInspect ? 'Opacity: Inspect Mesh (0.55)' : 'Opacity: Resting (0.20)';
+          netModeBtn.classList.toggle('active', docState.netInspect);
+          drawNetInstance(labNetInst, docState.netDark, docState.netInspect, 1);
+        });
+      }
+      if (netGyroBtn) netGyroBtn.addEventListener('click', () => setGyroMode(!docState.gyroEnabled));
+      if (tiltEnableBtn) tiltEnableBtn.addEventListener('click', () => setGyroMode(!docState.gyroEnabled));
+      if (netThemeBtn && netPlayground) {
+        netThemeBtn.addEventListener('click', () => {
+          docState.netDark = !docState.netDark;
+          netPlayground.classList.toggle('is-dark-bg', docState.netDark);
+          netThemeBtn.classList.toggle('active', docState.netDark);
+          netThemeBtn.textContent = docState.netDark ? 'BG: Dark Hall' : 'BG: Light Court';
+          drawNetInstance(labNetInst, docState.netDark, docState.netInspect, 1);
+        });
+      }
+      if (netPauseBtn) netPauseBtn.addEventListener('click', () => pauseNetFor(850));
+
+      if (netPlayground && labNetInst) {
+        netPlayground.addEventListener('pointermove', (e) => {
+          if (!docState.gyroEnabled || docState.isPaused || performance.now() < docState.netPauseUntil) return;
+          const r = netPlayground.getBoundingClientRect();
+          const nx = ((e.clientX - r.left) / Math.max(r.width, 1) - 0.5) * 2;
+          const ny = ((e.clientY - r.top) / Math.max(r.height, 1) - 0.5) * 2;
+          labNetInst.targetTilt = { x: nx * 20, y: ny * 15 };
+        });
+        netPlayground.addEventListener('pointerleave', () => {
+          labNetInst.targetTilt = { x: 0, y: 0 };
+        });
+        netPlayground.addEventListener('pointerdown', (e) => {
+          if (e.target.closest('button')) return;
+          const r = netPlayground.getBoundingClientRect();
+          labNetInst.ripples.push({ x: (e.clientX - r.left) + BLEED_X, y: (e.clientY - r.top) + BLEED_Y, t: docState.masterTime });
+          if (labNetInst.ripples.length > 3) labNetInst.ripples.shift();
+        });
+      }
+
+      window.addEventListener('scroll', () => pauseNetFor(850), { passive: true });
+      drawNetInstance(bgNetInst, false, false, 0.72);
+      drawNetInstance(labNetInst, docState.netDark, docState.netInspect, 1);
+
+      // Badge-Only Gyroscope Preview (useDeviceTilt.ts -> RankingBadgeButton only)
+      const tiltArea = document.getElementById('tilt-demo-area');
+      if (tiltArea && tiltCard && !reduced) {
+        tiltArea.addEventListener('pointermove', (e) => {
+          if (!docState.gyroEnabled || docState.isPaused || performance.now() < docState.tiltPauseUntil) return;
+          const r = tiltCard.getBoundingClientRect();
+          const rx = Math.max(-7, Math.min(7, ((e.clientY - r.top) / Math.max(r.height, 1) - 0.5) * -12));
+          const ry = Math.max(-9, Math.min(9, ((e.clientX - r.left) / Math.max(r.width, 1) - 0.5) * 14));
+          tiltCard.style.transform = `perspective(1100px) rotateX(${rx.toFixed(1)}deg) rotateY(${ry.toFixed(1)}deg)`;
+          if (tiltReadout) tiltReadout.textContent = `Badges: ${rx.toFixed(1)}deg / ${ry.toFixed(1)}deg · KPI: 0.0deg`;
+          if (bgNetInst) bgNetInst.targetTilt = { x: ry * 1.4, y: rx * -1.4 };
+        });
+        tiltArea.addEventListener('pointerleave', () => {
+          tiltCard.style.transform = 'perspective(1100px) rotateX(0deg) rotateY(0deg)';
+          if (tiltReadout) tiltReadout.textContent = docState.gyroEnabled ? 'Badges: Gyro Active · KPI Cards: 0.0deg' : 'Badges: Ambient Shimmer (0.0deg)';
+          if (bgNetInst) bgNetInst.targetTilt = { x: 0, y: 0 };
+        });
+        tiltCard.addEventListener('pointerdown', () => {
+          docState.tiltPauseUntil = performance.now() + 750;
+          if (tiltPauseLbl) tiltPauseLbl.textContent = 'STATUS: PAUSED 750MS FOR TAP';
+          setTimeout(() => {
+            if (tiltPauseLbl) {
+              tiltPauseLbl.textContent = docState.gyroEnabled
+                ? 'STATUS: GYRO TRACKING (BADGES + BG ONLY)'
+                : 'STATUS: NON-GYRO SHIMMER (DEFAULT)';
+            }
+          }, 760);
+        });
+      }
+
+      // =====================================================================
+      // PART B: COLORS, TYPOGRAPHY, SCROLL SANDBOX, INPUTS & AUDIO
+      // =====================================================================
+      const SURFACE_SWATCHES = [
+        { n: 'Canvas Ground', tok: '--app-bg', hex: '#F4F7F5', wcag: 'Base', fg: '#101820' },
+        { n: 'Stadium Wash', tok: '--app-shell-bg', hex: '#EFF8DE', wcag: 'Hero Tint', fg: '#101820' },
+        { n: 'Card Surface', tok: '--app-card', hex: '#FFFFFF', wcag: '16.8:1 AAA', fg: '#101820' },
+        { n: 'Elevated Inset', tok: '--app-elevated', hex: '#F8FAF9', wcag: 'Subtle', fg: '#101820' },
+        { n: 'Interactive Well', tok: '--app-interactive', hex: '#ECF2EE', wcag: 'Pills', fg: '#101820' }
+      ];
+      const SEMANTIC_SWATCHES = [
+        { n: 'Primary Ink', tok: '--app-text', hex: '#101820', wcag: '17.6:1 AAA', fg: '#FFFFFF' },
+        { n: 'Deep Volt-Olive', tok: '--app-accent-strong', hex: '#274008', wcag: '9.2:1 AAA', fg: '#FFFFFF' },
+        { n: 'Neon Volt Fill', tok: '--app-accent', hex: '#B8F000', wcag: 'Ink Fill', fg: '#101820' },
+        { n: 'Synergy Emerald', tok: '--app-synergy', hex: '#059669', wcag: '4.6:1 AA', fg: '#FFFFFF' },
+        { n: 'Neutral Info', tok: '--app-info', hex: '#0E7490', wcag: '5.2:1 AA', fg: '#FFFFFF' },
+        { n: 'Tight / Warning', tok: '--app-warning', hex: '#92400E', wcag: '6.5:1 AA', fg: '#FFFFFF' },
+        { n: 'Negative / Loss', tok: '--app-negative', hex: '#B91C1C', wcag: '6.1:1 AA', fg: '#FFFFFF' }
+      ];
+
+      function renderSwatches(targetId, list) {
+        const el = document.getElementById(targetId);
+        if (!el) return;
+        el.innerHTML = list.map((s) => `
+          <button type="button" class="swatch-tile" onclick="copyHex('${s.hex}')">
+            <div class="swatch-fill" style="background:${s.hex};color:${s.fg};">
+              <span class="num" style="font-size:10px;font-weight:700;">${s.tok}</span>
+              <span class="wcag-badge">${s.wcag}</span>
+            </div>
+            <div class="swatch-body">
+              <div style="font-family:var(--font-display);font-weight:800;font-size:14px;text-transform:uppercase;">${s.n}</div>
+              <div class="num" style="font-size:11.5px;color:#475569;margin-top:2px;">${s.hex}</div>
+            </div>
+          </button>
+        `).join('');
+      }
+      renderSwatches('swatch-surfaces', SURFACE_SWATCHES);
+      renderSwatches('swatch-semantic', SEMANTIC_SWATCHES);
+      window.copyHex = function (hex) {
+        if (navigator.clipboard) navigator.clipboard.writeText(hex).catch(() => {});
+        triggerLiveToast(`Copied ${hex} to clipboard`);
+      };
+
+      const NUM_DEMOS = {
+        elo: { val: '+25 ELO', col: '#274008', tok: 'getEloDeltaColor(+25) -> text-positive (#274008)', desc: 'Positive skill delta uses Deep Olive (9.2:1 AAA) on light surfaces.' },
+        loss: { val: '-12 ELO', col: '#B91C1C', tok: 'getEloDeltaColor(-12) -> text-negative (#B91C1C)', desc: 'Negative rating drop uses Red 700 (6.1:1 AA) without harsh neon.' },
+        tight: { val: '21 - 19', col: '#92400E', tok: 'getMarginColor(2) -> text-warning (#92400E)', desc: 'Margins <= 2 pts shift to Amber 800 (6.5:1 AA) to spotlight clutch play.' },
+        synergy: { val: '71% SYN', col: '#059669', tok: 'getSynergyColor() -> text-synergy (#059669)', desc: 'Partner chemistry uses Emerald 600 consistently across graphs and badges.' },
+        tie: { val: '7 - 7 TIE', col: '#0E7490', tok: 'formatColoredText() -> text-info (#0E7490)', desc: 'Even head-to-head series highlight in Cyan 700 (5.2:1 AA).' }
+      };
+      document.querySelectorAll('[data-numdemo]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('[data-numdemo]').forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          const d = NUM_DEMOS[btn.dataset.numdemo];
+          const valEl = document.getElementById('num-demo-val');
+          valEl.textContent = d.val;
+          valEl.style.color = d.col;
+          document.getElementById('num-demo-token').textContent = d.tok;
+          document.getElementById('num-demo-desc').textContent = d.desc;
+        });
+      });
+
+      // Typography Baseline / Scale Guides Toggle
+      const guidesBtn = document.getElementById('type-guides-btn');
+      const actionGrid = document.getElementById('type-in-action-grid');
+      if (guidesBtn && actionGrid) {
+        guidesBtn.addEventListener('click', () => {
+          const on = actionGrid.classList.toggle('type-guides-on');
+          guidesBtn.classList.toggle('active', on);
+          guidesBtn.textContent = on ? 'Hide Baseline / Scale Guides' : 'Show Baseline / Scale Guides';
+        });
+      }
+
+      // Scroll Reactions Sandbox
+      const scrollSandbox = document.getElementById('scroll-sandbox');
+      const sandboxSticky = document.getElementById('scroll-sandbox-sticky');
+      const sandboxBlurBadge = document.getElementById('sandbox-blur-badge');
+      const sandboxNetState = document.getElementById('sandbox-scroll-state');
+      const sandboxItems = Array.from(document.querySelectorAll('.scroll-reveal-item'));
+      let sandboxScrollTimer = null;
+
+      if (scrollSandbox) {
+        scrollSandbox.addEventListener('scroll', () => {
+          const top = scrollSandbox.scrollTop;
+          const isScrolled = top > 8;
+          sandboxSticky.classList.toggle('scrolled', isScrolled);
+          sandboxBlurBadge.textContent = isScrolled ? 'BLUR: FROSTED 14PX' : 'BLUR: RESTING';
+
+          sandboxNetState.textContent = 'NET: PAUSED (850MS)';
+          clearTimeout(sandboxScrollTimer);
+          sandboxScrollTimer = setTimeout(() => { sandboxNetState.textContent = 'NET: ACTIVE'; }, 850);
+
+          const boxRect = scrollSandbox.getBoundingClientRect();
+          sandboxItems.forEach((item) => {
+            const r = item.getBoundingClientRect();
+            if (r.top < boxRect.bottom - 18) item.classList.add('in-view');
+          });
+        }, { passive: true });
+      }
+
+      // Inputs Showcase
+      const searchIn = document.getElementById('demo-search-input');
+      document.getElementById('demo-search-clear').addEventListener('click', () => {
+        searchIn.value = '';
+        searchIn.focus();
+      });
+      window.setSegActive = function (btn) {
+        btn.parentElement.querySelectorAll('button').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+      };
+      if (gyroBtn) {
+        gyroBtn.addEventListener('click', () => setGyroMode(!docState.gyroEnabled));
+      }
+      const durSlider = document.getElementById('dur-slider');
+      const durVal = document.getElementById('dur-slider-val');
+      durSlider.addEventListener('input', (e) => { durVal.textContent = `${e.target.value} mins`; });
+
+      let wheelA = 21, wheelB = 19;
+      window.setWheelDemo = function (a, b) {
+        wheelA = a; wheelB = b;
+        renderWheelDemo();
+      };
+      window.stepWheelDemo = function (team, delta) {
+        if (team === 'a') wheelA = Math.max(1, Math.min(30, wheelA + delta));
+        else wheelB = Math.max(1, Math.min(30, wheelB + delta));
+        renderWheelDemo();
+      };
+      function renderWheelDemo() {
+        const aEl = document.getElementById('w-a-curr');
+        const bEl = document.getElementById('w-b-curr');
+        document.getElementById('w-a-prev').textContent = wheelA - 1;
+        aEl.textContent = wheelA;
+        document.getElementById('w-a-next').textContent = wheelA + 1;
+        document.getElementById('w-b-prev').textContent = wheelB - 1;
+        bEl.textContent = wheelB;
+        document.getElementById('w-b-next').textContent = wheelB + 1;
+        aEl.classList.add('snap'); bEl.classList.add('snap');
+        setTimeout(() => { aEl.classList.remove('snap'); bEl.classList.remove('snap'); }, 180);
+      }
+
+      const voiceMicBtn = document.getElementById('voice-mic-btn');
+      const voiceWave = document.getElementById('voice-lab-wave');
+      const voiceTranscript = document.getElementById('voice-lab-transcript');
+      let voiceTimer = null;
+      voiceMicBtn.addEventListener('click', () => {
+        voiceMicBtn.textContent = 'Listening...';
+        voiceWave.style.opacity = '1';
+        voiceTranscript.textContent = 'Hearing: "Akshai and Avinash lost to Harish..."';
+        clearTimeout(voiceTimer);
+        voiceTimer = setTimeout(() => {
+          voiceMicBtn.textContent = 'Tap Mic to Speak';
+          voiceWave.style.opacity = '0.25';
+          voiceTranscript.textContent = 'Matched 4/4: Harish & Prabhu 21-18 Akshai & Avinash';
+        }, 1400);
+      });
+
+      const pinIn = document.getElementById('pin-demo-input');
+      const pinStatus = document.getElementById('pin-status-lbl');
+      document.getElementById('pin-verify-btn').addEventListener('click', () => {
+        if (pinIn.value === '4321') {
+          pinIn.classList.remove('is-error');
+          pinStatus.style.color = '#274008';
+          pinStatus.textContent = 'UNLOCKED';
+          triggerLiveToast('Admin controls unlocked');
+        } else {
+          pinIn.classList.add('is-error');
+          pinStatus.style.color = '#B91C1C';
+          pinStatus.textContent = 'INVALID PIN';
+        }
+      });
+
+      // Motion Puck Tester
+      const puck = document.getElementById('motion-puck');
+      const track = puck.parentElement;
+      let toggled = false;
+      document.querySelectorAll('.motion-pill').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          toggled = !toggled;
+          const dur = btn.dataset.dur;
+          const curve = btn.dataset.curve;
+          const maxTravel = Math.max(0, track.clientWidth - puck.offsetWidth - 16);
+          puck.style.transition = `transform ${dur}ms ${curve}`;
+          puck.style.transform = toggled ? `translateX(${maxTravel}px)` : 'translateX(0px)';
+        });
+      });
+
+      // Web Audio Synthesizer (User-triggered only)
+      let audioCtx = null;
+      function getAudioCtx() {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return null;
+        if (!audioCtx) audioCtx = new AC();
+        if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+        return audioCtx;
+      }
+      window.playSynthTone = function (freq, dur, type) {
+        const ctx = getAudioCtx();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type || 'triangle';
+        osc.frequency.setValueAtTime(freq, now);
+        osc.frequency.exponentialRampToValueAtTime(freq * 0.5, now + dur);
+        gain.gain.setValueAtTime(0.05, now);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + dur + 0.005);
+      };
+      window.playScoreChime = function () {
+        playSynthTone(480, 0.04, 'sine');
+        setTimeout(() => playSynthTone(640, 0.05, 'sine'), 30);
+      };
+
+      // Unified Visibility-Aware rAF Loop (for Net Lab at 18fps / 55ms throttle)
+      if ('IntersectionObserver' in window) {
+        const labObs = new IntersectionObserver((entries) => {
+          entries.forEach((e) => {
+            if (e.isIntersecting) docState.visibleLabs.add('net-lab');
+            else docState.visibleLabs.delete('net-lab');
+          });
+        }, { rootMargin: '120px' });
+        const netSection = document.getElementById('net-lab');
+        if (netSection) labObs.observe(netSection);
+      }
+
+      function masterTick(ts) {
+        if (!docState.lastTs) docState.lastTs = ts;
+        let dt = Math.min((ts - docState.lastTs) / 1000, 0.08);
+        docState.lastTs = ts;
+
+        const now = performance.now();
+        if (document.hidden || docState.isPaused || now < docState.netPauseUntil) {
+          dt = 0;
+        }
+        updateNetStatusPill();
+        docState.masterTime += dt;
+
+        if (dt > 0 && ts - docState.netLastDraw >= 55) {
+          docState.netLastDraw = ts;
+          if (bgNetInst) {
+            stepNetInstance(bgNetInst, 0.055, docState.masterTime, docState.gyroEnabled);
+            drawNetInstance(bgNetInst, false, false, 0.72);
+          }
+          if (docState.netEnabled && docState.visibleLabs.has('net-lab') && labNetInst) {
+            stepNetInstance(labNetInst, 0.055, docState.masterTime, docState.gyroEnabled);
+            drawNetInstance(labNetInst, docState.netDark, docState.netInspect, 1);
+          }
+        }
+        requestAnimationFrame(masterTick);
+      }
+      requestAnimationFrame(masterTick);
+
+      // Sidebar Scroll-Spy (Chapters + Living Design System Sub-Sections)
+      const sideLinks = Array.from(document.querySelectorAll('.doc-sidebar a'));
+      const spyTargets = sideLinks
+        .map((a) => document.querySelector(a.getAttribute('href')))
+        .filter(Boolean);
+
+      if (sideLinks.length && spyTargets.length) {
+        const setActive = (id) => {
+          sideLinks.forEach((a) => a.classList.toggle('active', a.getAttribute('href') === `#${id}`));
+        };
+        const updateSpy = () => {
+          let current = spyTargets[0].id;
+          for (const el of spyTargets) {
+            if (el.getBoundingClientRect().top <= 180) {
+              current = el.id;
+            }
+          }
+          setActive(current);
+        };
+        updateSpy();
+        let ticking = false;
+        window.addEventListener('scroll', () => {
+          if (!ticking) {
+            requestAnimationFrame(() => {
+              updateSpy();
+              ticking = false;
+            });
+            ticking = true;
+          }
+        }, { passive: true });
+      }
+    })();
+  </script>
+</body>
+</html>

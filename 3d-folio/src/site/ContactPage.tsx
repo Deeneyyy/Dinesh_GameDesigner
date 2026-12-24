@@ -45,7 +45,7 @@ export const ContactPage: React.FC<ContactPageProps> = ({ isNightMode }) => {
         <h1
           className={`mt-1.5 font-sans text-3xl sm:text-4xl font-extrabold tracking-[-0.025em] ${t.textPrimary}`}
         >
-          Get in Touch
+          Get in touch
         </h1>
         <p className={`mt-2 font-sans text-sm sm:text-base max-w-[60ch] ${t.textSecondary}`}>
           Open for game design, level design, systems architecture, and visual

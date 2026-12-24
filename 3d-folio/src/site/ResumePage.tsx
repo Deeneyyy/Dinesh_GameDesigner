@@ -107,7 +107,7 @@ export const ResumePage: React.FC<ResumePageProps> = ({
               01 · Experience
             </p>
             <h2 className={`mt-1 font-sans text-2xl font-bold tracking-[-0.02em] ${t.textPrimary}`}>
-              Professional &amp; Design Projects
+              Professional and design projects
             </h2>
 
             <div className={`mt-5 divide-y ${t.border} border-y ${t.border}`}>
@@ -160,22 +160,22 @@ export const ResumePage: React.FC<ResumePageProps> = ({
                 {
                   title: 'First Class Distinction · 76.3%',
                   detail:
-                    'Bachelor of Fine Arts in Painting at Government College of Fine Arts, Chennai (2016–2020).',
+                    'Bachelor of Fine Arts in Painting at Government College of Fine Arts, Chennai (2016 to 2020).',
                 },
                 {
-                  title: 'Shipped Multi-Title Internship Impact',
+                  title: 'Shipped multi-title internship work',
                   detail:
-                    'Delivered gameplay systems, AI tuning curves, FTUE, dynamic audio, and VFX supervision on Pro Football & Death Race at Terrabyte Technologies.',
+                    'Delivered gameplay systems, AI tuning curves, FTUE, dynamic audio, and VFX supervision on Pro Football and Death Race at Terrabyte Technologies.',
                 },
                 {
-                  title: 'Published Game Prototypes & 21 Behance Works',
+                  title: 'Published game prototypes and 21 Behance works',
                   detail:
-                    'Released playable Unity prototypes on Itch.io alongside 21 published case studies and design explorations on Behance.',
+                    'Released playable Unity prototypes on Itch.io alongside 21 case studies and design explorations on Behance.',
                 },
                 {
-                  title: 'Cross-Discipline National Commissions',
+                  title: 'Cross-discipline national commissions',
                   detail:
-                    'Authored visual identity and publication systems for UPSC and Khadi & Village Industries Commission (KVIC).',
+                    'Built visual identity and publication systems for UPSC and Khadi and Village Industries Commission (KVIC).',
                 },
               ].map((ach) => (
                 <div

@@ -1,0 +1,3094 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Double Stats: Courtside Doubles Analytics</title>
+  <link rel="icon" type="image/svg+xml" href="../02-assets/icon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;700;800;900&family=Bebas+Neue&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../01-tokens/tokens.css" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html {
+      scroll-behavior: smooth;
+      background: var(--color-bg);
+      color: var(--color-text-primary);
+    }
+    body {
+      margin: 0;
+      font-family: var(--font-body);
+      background: var(--color-bg);
+      color: var(--color-text-primary);
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    /* Crisp Accessibility Focus Ring & Global Motion Pause */
+    :focus-visible {
+      outline: 2px solid var(--color-accent-strong);
+      outline-offset: 2px;
+    }
+    body.motion-paused .shimmer-sweep::after,
+    body.motion-paused .wave-bars span,
+    body.motion-paused .motion-dot {
+      animation-play-state: paused !important;
+    }
+
+    /* Shared Top Switcher Bar */
+    .top-rail {
+      position: sticky;
+      top: 0;
+      z-index: 60;
+      background: rgba(255, 255, 255, 0.90);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid rgba(16, 24, 32, 0.10);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65);
+      height: 62px;
+      display: flex;
+      align-items: center;
+    }
+    .top-rail-inner {
+      width: min(1240px, calc(100% - 56px));
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .brand-lockup {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--color-text-primary);
+      border-radius: 10px;
+    }
+    .brand-lockup img {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      border: 1px solid rgba(16, 24, 32, 0.10);
+    }
+    .brand-title {
+      font-family: var(--font-display);
+      font-weight: 900;
+      font-size: 18px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .brand-title span { color: var(--color-accent-strong); }
+
+    .rail-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .motion-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(16, 24, 32, 0.10);
+      background: var(--color-surface);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65);
+      color: var(--color-text-secondary);
+      font-family: var(--font-mono-num);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: transform 120ms cubic-bezier(0.16, 1, 0.3, 1), border-color 150ms ease, background-color 150ms ease;
+    }
+    .motion-toggle:hover { border-color: rgba(16, 24, 32, 0.18); }
+    .motion-toggle:active { transform: scale(0.96); }
+    .motion-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: var(--color-synergy);
+      box-shadow: 0 0 0 2px rgba(5, 150, 105, 0.18);
+      animation: dotPulse 1.8s ease-in-out infinite;
+    }
+    body.motion-paused .motion-dot {
+      background: var(--color-warning);
+      box-shadow: 0 0 0 2px rgba(146, 64, 14, 0.18);
+    }
+    .motion-key {
+      padding: 1px 5px;
+      border-radius: 5px;
+      background: var(--color-interactive);
+      border: 1px solid rgba(16, 24, 32, 0.10);
+      font-size: 10px;
+      color: var(--color-text-muted);
+    }
+    @keyframes dotPulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.5; transform: scale(0.84); }
+    }
+
+    .page-switcher {
+      display: inline-flex;
+      background: var(--color-interactive);
+      border: 1px solid rgba(16, 24, 32, 0.10);
+      border-radius: 999px;
+      padding: 4px;
+      gap: 4px;
+    }
+    .page-switcher a {
+      text-decoration: none;
+      font-family: var(--font-display);
+      font-size: 12.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: 6px 15px;
+      border-radius: 999px;
+      color: var(--color-text-muted);
+      transition: background-color 150ms cubic-bezier(0.16, 1, 0.3, 1), color 150ms ease, transform 120ms ease;
+    }
+    .page-switcher a:active { transform: scale(0.96); }
+    .page-switcher a.active {
+      background: var(--color-accent);
+      color: var(--color-accent-text);
+      box-shadow: var(--shadow-elevation-1);
+    }
+
+    /* Standardized Gallery Container & Balanced Vertical Cadence */
+    .stage {
+      width: min(1240px, calc(100% - 56px));
+      margin: 0 auto;
+      padding: 88px 0;
+      position: relative;
+    }
+    .stage-panel {
+      position: relative;
+      overflow: hidden;
+      border-radius: 32px;
+      padding: 56px 52px;
+      border: 1px solid rgba(16, 24, 32, 0.10);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65), 0 10px 30px rgba(16, 24, 32, 0.04);
+      background: var(--color-surface);
+      transition: border-color 180ms ease;
+    }
+    .stage-panel.stage-plain {
+      background: transparent;
+      border: none;
+      box-shadow: none;
+      padding: 12px 0;
+      overflow: visible;
+    }
+
+    /* Hero Stage: Framed Within 100svh */
+    #hero.stage {
+      padding: 20px 0 64px;
+      min-height: calc(100svh - 62px);
+      display: flex;
+      align-items: stretch;
+    }
+    .hero-panel {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: calc(100svh - 146px);
+      padding: 36px 52px 52px;
+    }
+    .hero-top-chips {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      position: relative;
+      z-index: 2;
+      margin-bottom: 24px;
+    }
+    .chip-row-quiet {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .quiet-chip {
+      font-family: var(--font-mono-num);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--color-text-muted);
+      background: rgba(255, 255, 255, 0.68);
+      border: 1px solid rgba(16, 24, 32, 0.10);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65);
+      padding: 5px 11px;
+      border-radius: 999px;
+    }
+
+    /* Intentional Light Surfaces + Tactile Grain Overlay */
+    .surf-hero {
+      background:
+        radial-gradient(ellipse 72% 58% at 78% 24%, rgba(184, 240, 0, 0.18), transparent 70%),
+        linear-gradient(180deg, var(--color-shell-bg) 0%, var(--color-bg) 100%);
+    }
+    .surf-paper { background: var(--color-surface); }
+    .surf-canvas { background: var(--color-surface-elevated); }
+    .surf-wash-synergy {
+      background:
+        radial-gradient(circle at 22% 50%, rgba(5, 150, 105, 0.065), transparent 56%),
+        var(--color-surface);
+    }
+    .surf-wash-info {
+      background:
+        radial-gradient(circle at 80% 35%, rgba(14, 116, 144, 0.065), transparent 56%),
+        var(--color-surface);
+    }
+    .surf-wash-amber {
+      background:
+        radial-gradient(circle at 76% 42%, rgba(146, 64, 14, 0.055), transparent 54%),
+        var(--color-surface);
+    }
+    .surf-wash-volt {
+      background:
+        radial-gradient(circle at 20% 45%, rgba(101, 163, 13, 0.085), transparent 55%),
+        var(--color-surface-elevated);
+    }
+    .surf-finale {
+      background: linear-gradient(180deg, var(--color-surface) 0%, var(--color-shell-bg) 100%);
+    }
+
+    .grain-overlay {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0.045;
+      pointer-events: none;
+      z-index: 1;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+
+    /* Section Header Rhythm + Quiet Micro-Kickers */
+    .eyebrow {
+      display: block;
+      font-family: var(--font-mono-num);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--color-text-muted);
+      margin-bottom: 10px;
+    }
+    .section-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 24px;
+      flex-wrap: wrap;
+      margin-bottom: 38px;
+    }
+    .meta-note {
+      max-width: 300px;
+      margin: 0;
+      font-size: 12px;
+      line-height: 1.5;
+      color: var(--color-text-muted);
+      text-align: right;
+    }
+    h1, h2, h3 {
+      margin: 0;
+      font-family: var(--font-display);
+      text-transform: uppercase;
+      letter-spacing: -0.02em;
+      line-height: 0.94;
+      color: var(--color-text-primary);
+    }
+    .hero-display { font-size: clamp(54px, 6.2vw, 88px); font-weight: 900; }
+    .ad-h2 { font-size: clamp(36px, 4.1vw, 56px); font-weight: 900; }
+    .accent-strong { color: var(--color-accent-strong); }
+    .tone-synergy { color: var(--color-synergy); }
+    .tone-info { color: var(--color-info); }
+    .tone-warning { color: var(--color-warning); }
+    .tone-negative { color: var(--color-negative); }
+
+    .subline {
+      font-size: clamp(16px, 1.45vw, 19px);
+      font-weight: 500;
+      color: var(--color-text-muted);
+      margin: 14px 0 0 0;
+      line-height: 1.5;
+      max-width: 46ch;
+    }
+    .num { font-family: var(--font-mono-num); font-variant-numeric: tabular-nums; font-feature-settings: "tnum" 1; }
+    .score { font-family: var(--font-score); font-variant-numeric: tabular-nums; font-feature-settings: "tnum" 1; letter-spacing: 0.02em; }
+
+    /* Asymmetrical Alternating Grids */
+    .split-hero {
+      display: grid;
+      grid-template-columns: 1.12fr 0.88fr;
+      gap: 56px;
+      align-items: end;
+      position: relative;
+      z-index: 2;
+      margin-top: auto;
+    }
+    .split-left-anim {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 56px;
+      align-items: center;
+      position: relative;
+      z-index: 2;
+    }
+    .split-right-anim {
+      display: grid;
+      grid-template-columns: 0.92fr 1.08fr;
+      gap: 56px;
+      align-items: center;
+      position: relative;
+      z-index: 2;
+    }
+
+    @media (max-width: 820px) {
+      .top-rail { height: auto; min-height: 54px; padding: 8px 0; }
+      .top-rail-inner { width: calc(100% - 32px); gap: 8px; }
+      .brand-lockup { min-width: 0; gap: 8px; }
+      .brand-title { font-size: 15px; white-space: nowrap; }
+      .rail-controls { gap: 6px; flex-shrink: 0; }
+      .motion-toggle { padding: 5px 9px; font-size: 10px; white-space: nowrap; }
+      .page-switcher a { padding: 5px 10px; font-size: 11px; white-space: nowrap; }
+      .stage { width: calc(100% - 32px); padding: 64px 0; }
+      #hero.stage { padding: 14px 0 48px; min-height: auto; }
+      .hero-panel { min-height: auto; padding: 28px 20px; }
+      .stage-panel { padding: 32px 20px; border-radius: 24px; }
+      .section-head { margin-bottom: 24px; }
+      .meta-note { text-align: left; }
+      .split-hero, .split-left-anim, .split-right-anim { grid-template-columns: 1fr; gap: 32px; }
+      .motion-key { display: none; }
+    }
+    @media (max-width: 600px) {
+      .top-rail-inner { width: calc(100% - 24px); gap: 6px; }
+      .brand-lockup { gap: 6px; flex-shrink: 0; }
+      .brand-lockup img { width: 26px; height: 26px; border-radius: 8px; }
+      .brand-title { font-size: 13.5px; letter-spacing: 0.02em; }
+      .motion-toggle { padding: 4px 8px; gap: 5px; font-size: 10px; letter-spacing: 0.04em; }
+      .page-switcher { padding: 3px; gap: 2px; }
+      .page-switcher a { padding: 5px 8px; font-size: 10.5px; letter-spacing: 0.04em; }
+    }
+
+    /* Concentric Device Frames & 3D Tilt (24px outer -> 14px inner) */
+    .tilt-stage {
+      perspective: 1100px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+    .phone-ad {
+      background: var(--color-surface);
+      border: 1px solid rgba(16, 24, 32, 0.10);
+      border-radius: 24px;
+      padding: 10px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65), 0 22px 54px rgba(16, 24, 32, 0.10);
+      transition: transform 220ms cubic-bezier(0.23, 1, 0.32, 1), box-shadow 220ms ease, border-color 180ms ease;
+      will-change: transform;
+      max-width: 304px;
+      width: 100%;
+    }
+    .phone-ad:hover {
+      border-color: rgba(16, 24, 32, 0.18);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65), 0 30px 66px rgba(16, 24, 32, 0.14);
+    }
+    .phone-ad img { display: block; width: 100%; border-radius: 14px; }
+
+    /* GPU-Composited Scroll Reveals */
+    .k-in {
+      opacity: 0;
+      transform: translate3d(0, 22px, 0);
+      transition:
+        opacity 700ms cubic-bezier(0.23, 1, 0.32, 1),
+        transform 700ms cubic-bezier(0.23, 1, 0.32, 1);
+      will-change: opacity, transform;
+    }
+    .k-delay-1 { transition-delay: 80ms; }
+    .k-delay-2 { transition-delay: 160ms; }
+    .k-delay-3 { transition-delay: 240ms; }
+    .k-in.visible { opacity: 1; transform: translate3d(0, 0, 0); }
+
+    /* Hero Net Canvas */
+    #hero-net-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* Buttons (14px concentric inner radius + tactile press) */
+    .btn-volt {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 14px 26px;
+      border-radius: 14px;
+      background: var(--color-accent-strong);
+      color: var(--color-surface);
+      font-family: var(--font-display);
+      font-size: 16px;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      text-decoration: none;
+      border: 1px solid rgba(16, 24, 32, 0.10);
+      cursor: pointer;
+      transition: transform 140ms cubic-bezier(0.23, 1, 0.32, 1), background-color 150ms ease;
+    }
+    .btn-volt:hover { background: var(--color-accent-hover); transform: translateY(-2px); }
+    .btn-volt:active { transform: scale(0.96); }
+    .btn-outline {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 14px 22px;
+      border-radius: 14px;
+      background: var(--color-surface);
+      color: var(--color-text-primary);
+      border: 1px solid rgba(16, 24, 32, 0.10);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65);
+      font-family: var(--font-display);
+      font-size: 16px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      text-decoration: none;
+      transition: transform 140ms cubic-bezier(0.23, 1, 0.32, 1), border-color 150ms ease;
+    }
+    .btn-outline:hover { border-color: rgba(16, 24, 32, 0.18); transform: translateY(-2px); }
+    .btn-outline:active { transform: scale(0.96); }
+
+    /* Inner Reaction Card (24px concentric radius) */
+    .anim-card {
+      background: var(--color-surface);
+      border: 1px solid rgba(16, 24, 32, 0.10);
+      border-radius: 24px;
+      padding: 24px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65), 0 14px 34px rgba(16, 24, 32, 0.06);
+      margin-top: 22px;
+      transition: border-color 180ms ease;
+    }
+    .anim-card:hover { border-color: rgba(16, 24, 32, 0.18); }
+
+    /* 02 Podium Scroll-Triggered Animation (14px-16px tight gaps) */
+    .podium-stage {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      align-items: end;
+      margin-top: 22px;
+    }
+    .pod-col {
+      background: var(--color-surface);
+      border: 1px solid rgba(16, 24, 32, 0.10);
+      border-radius: 24px;
+      padding: 18px 14px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+      opacity: 0;
+      transform: translate3d(0, 34px, 0) scale(0.95);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65), 0 8px 20px rgba(16, 24, 32, 0.04);
+      transition:
+        opacity 420ms cubic-bezier(0.23, 1, 0.32, 1),
+        transform 540ms cubic-bezier(0.34, 1.56, 0.64, 1),
+        border-color 180ms ease;
+    }
+    .pod-col.entered {
+      opacity: 1;
+      transform: translate3d(0, 0, 0) scale(1);
+    }
+    .pod-col.p1 {
+      min-height: 210px;
+      border-color: rgba(217, 154, 0, 0.55);
+      background: linear-gradient(180deg, #FFFBEB 0%, var(--color-surface) 100%);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8), 0 14px 32px rgba(217, 154, 0, 0.13);
+    }
+    .pod-col.p2 { min-height: 170px; }
+    .pod-col.p3 { min-height: 146px; }
+    .shimmer-sweep { position: relative; overflow: hidden; }
+    .shimmer-sweep::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      width: 45%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.72), transparent);
+      transform: translateX(-140%) skewX(-20deg);
+      animation: sheenSweep 1.8s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+      pointer-events: none;
+    }
+    @keyframes sheenSweep {
+      0% { transform: translateX(-140%) skewX(-20deg); }
+      45%, 100% { transform: translateX(340%) skewX(-20deg); }
+    }
+
+    /* 03 Achievements (24px inner card, 999px pill bar) */
+    .ach-modal {
+      background: var(--color-surface);
+      border: 1.5px solid rgba(5, 150, 105, 0.42);
+      border-radius: 24px;
+      padding: 24px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65), 0 18px 44px rgba(5, 150, 105, 0.10);
+      margin-top: 22px;
+    }
+    .rarity-bar {
+      height: 10px;
+      border-radius: 999px;
+      background: var(--color-interactive);
+      overflow: hidden;
+      margin-top: 12px;
+    }
+    .rarity-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--color-accent-strong), var(--color-accent));
+      border-radius: 999px;
+    }
+
+    /* 04 Match Snapshot Expandable (14px inner tiles) */
+    .snap-drawer {
+      overflow: hidden;
+      max-height: 0;
+      opacity: 0;
+      transition: max-height 320ms cubic-bezier(0.23, 1, 0.32, 1), opacity 260ms ease, margin-top 260ms ease;
+    }
+    .snap-drawer.open {
+      max-height: 220px;
+      opacity: 1;
+      margin-top: 14px;
+    }
+    .snap-stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      padding-top: 14px;
+      border-top: 1px solid rgba(16, 24, 32, 0.10);
+    }
+    .snap-stat {
+      background: var(--color-surface-elevated);
+      padding: 12px;
+      border-radius: 14px;
+      border: 1px solid rgba(16, 24, 32, 0.10);
+    }
+
+    /* 05 Apple Wheel Drum Scroll (14px drums & chips) */
+    .wheel-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-top: 16px;
+    }
+    .wheel-drum {
+      background: var(--color-surface-elevated);
+      border: 1px solid rgba(16, 24, 32, 0.10);
+      border-radius: 14px;
+      padding: 12px;
+      text-align: center;
+    }
+    .wheel-drum.win { border-color: rgba(101, 163, 13, 0.45); background: #F7FEE7; color: var(--color-accent-strong); }
+    .wheel-drum.loss { border-color: rgba(225, 29, 72, 0.35); background: #FFF1F2; color: var(--color-negative); }
+    .wheel-center {
+      background: var(--color-surface);
+      border: 1.5px solid currentColor;
+      border-radius: 14px;
+      padding: 5px 0;
+      margin: 6px 0;
+      font-family: var(--font-score);
+      font-size: 36px;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+      transition: transform 240ms cubic-bezier(0.34, 1.56, 0.64, 1), opacity 180ms ease;
+    }
+    .wheel-center.rolling {
+      transform: translate3d(0, -10px, 0) scale(0.92);
+      opacity: 0.4;
+    }
+    .prob-track {
+      height: 12px;
+      border-radius: 999px;
+      background: #FEE2E2;
+      overflow: hidden;
+      display: flex;
+      margin-top: 10px;
+    }
+    .prob-fill {
+      height: 100%;
+      background: var(--color-win-bar);
+    }
+    .chip-btn {
+      font-family: var(--font-display);
+      font-size: 13px;
+      font-weight: 800;
+      padding: 8px 14px;
+      border-radius: 14px;
+      border: 1px solid rgba(16, 24, 32, 0.10);
+      background: var(--color-surface-elevated);
+      color: var(--color-text-primary);
+      cursor: pointer;
+      transition: transform 110ms cubic-bezier(0.23, 1, 0.32, 1), background-color 140ms ease, border-color 140ms ease;
+    }
+    .chip-btn:hover { border-color: rgba(16, 24, 32, 0.18); }
+    .chip-btn.active {
+      background: var(--color-accent);
+      border-color: var(--color-accent-strong);
+    }
+    .chip-btn:active { transform: scale(0.96); }
+
+    /* 06 Voice Waveform + Staggered Token Pop */
+    .wave-bars {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      height: 36px;
+    }
+    .wave-bars span {
+      display: block;
+      width: 5px;
+      border-radius: 999px;
+      background: var(--color-accent-strong);
+      animation: wavePulse 0.8s ease-in-out infinite;
+    }
+    .wave-bars span:nth-child(2) { animation-delay: 0.12s; }
+    .wave-bars span:nth-child(3) { animation-delay: 0.24s; }
+    .wave-bars span:nth-child(4) { animation-delay: 0.36s; }
+    .wave-bars span:nth-child(5) { animation-delay: 0.48s; }
+    @keyframes wavePulse {
+      0%, 100% { height: 10px; opacity: 0.45; }
+      50% { height: 32px; opacity: 1; }
+    }
+    .voice-phrase {
+      font-family: var(--font-display);
+      font-size: 22px;
+      font-weight: 800;
+      margin-top: 14px;
+      transition: opacity 200ms ease, transform 220ms cubic-bezier(0.23, 1, 0.32, 1);
+    }
+    .voice-phrase.swapping { opacity: 0; transform: translate3d(0, 5px, 0); }
+    .voice-token {
+      display: inline-block;
+      padding: 6px 12px;
+      border-radius: 14px;
+      background: var(--color-interactive);
+      border: 1px solid rgba(16, 24, 32, 0.10);
+      font-family: var(--font-mono-num);
+      font-variant-numeric: tabular-nums;
+      font-size: 12px;
+      font-weight: 700;
+      opacity: 0.22;
+      transform: translate3d(0, 6px, 0) scale(0.92);
+      transition:
+        opacity 220ms ease,
+        transform 280ms cubic-bezier(0.34, 1.56, 0.64, 1),
+        background-color 220ms ease,
+        border-color 220ms ease;
+    }
+    .voice-token.popped {
+      opacity: 1;
+      transform: translate3d(0, 0, 0) scale(1);
+      background: var(--color-shell-bg);
+      border-color: var(--color-accent-strong);
+      color: var(--color-accent-strong);
+    }
+
+    /* 08 & 11 Smooth Content Crossfade */
+    .swap-panel {
+      background: var(--color-surface-elevated);
+      border: 1px solid rgba(16, 24, 32, 0.10);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65);
+      border-radius: 14px;
+      padding: 18px;
+      transition: opacity 180ms cubic-bezier(0.23, 1, 0.32, 1), transform 200ms cubic-bezier(0.23, 1, 0.32, 1);
+    }
+    .swap-panel.fading {
+      opacity: 0;
+      transform: translate3d(0, 6px, 0);
+    }
+
+    /* 10 Ring Nodes + Drawn Arcs */
+    .ring-node {
+      cursor: pointer;
+      transition: transform 180ms cubic-bezier(0.34, 1.56, 0.64, 1);
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+    .ring-node:hover { transform: scale(1.14); }
+    .ring-node:active { transform: scale(0.96); }
+    .ring-arc {
+      fill: none;
+      transition: stroke-dashoffset 440ms cubic-bezier(0.23, 1, 0.32, 1), stroke 200ms ease;
+    }
+
+    /* 12 Symmetric Multi-Device & Light vs Dark Sets */
+    .device-trio {
+      display: grid;
+      grid-template-columns: 0.44fr 0.78fr 1.18fr;
+      gap: 16px;
+      align-items: end;
+      max-width: 1080px;
+      margin: 0 auto 44px;
+      position: relative;
+      z-index: 2;
+    }
+    .theme-compare-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      align-items: stretch;
+      position: relative;
+      z-index: 2;
+    }
+    .theme-set-card {
+      border-radius: 24px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .theme-set-card.light-set {
+      background: var(--color-surface);
+      border: 1px solid rgba(16, 24, 32, 0.10);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65), 0 16px 38px rgba(16, 24, 32, 0.07);
+    }
+    .theme-set-card.dark-set {
+      background: #0E1217;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: 0 22px 52px rgba(14, 18, 23, 0.24);
+      color: #F8FAFC;
+    }
+    .set-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+    .set-phones {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+    .set-frame-light {
+      background: var(--color-surface-elevated);
+      border: 1px solid rgba(16, 24, 32, 0.10);
+      border-radius: 14px;
+      padding: 6px;
+    }
+    .set-frame-dark {
+      background: #FFFFFF;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      border-radius: 16px;
+      padding: 6px;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.28);
+    }
+    .set-frame-light img, .set-frame-dark img {
+      display: block;
+      width: 100%;
+      border-radius: 8px;
+    }
+    .set-cap {
+      margin-top: 8px;
+      text-align: center;
+      font-family: var(--font-mono-num);
+      font-variant-numeric: tabular-nums;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    @media (max-width: 980px) {
+      .device-trio, .theme-compare-grid { grid-template-columns: 1fr; }
+    }
+
+    /* 01B Apple-Style Animated Mobile Screen Gallery Banner */
+    .reel-panel {
+      background:
+        radial-gradient(ellipse 64% 55% at 20% 15%, rgba(184, 240, 0, 0.10), transparent 65%),
+        radial-gradient(ellipse 58% 55% at 85% 85%, rgba(5, 150, 105, 0.07), transparent 65%),
+        linear-gradient(180deg, #FFFFFF 0%, #F7FAF8 100%);
+      transition: background 260ms ease, border-color 260ms ease, color 260ms ease;
+    }
+    .reel-panel.reel-dark-stage {
+      background:
+        radial-gradient(ellipse 64% 55% at 20% 15%, rgba(204, 255, 0, 0.12), transparent 65%),
+        radial-gradient(ellipse 58% 55% at 85% 85%, rgba(6, 182, 212, 0.10), transparent 65%),
+        linear-gradient(180deg, #0E1217 0%, #141922 100%);
+      border-color: rgba(255, 255, 255, 0.14);
+    }
+    .reel-panel.reel-dark-stage .eyebrow,
+    .reel-panel.reel-dark-stage .meta-note { color: #CBD5E1; }
+    .reel-panel.reel-dark-stage .ad-h2 { color: #F8FAFC; }
+    .reel-panel.reel-dark-stage .ad-h2 .accent-strong { color: #CCFF00; }
+    .reel-panel.reel-dark-stage .reel-filter-bar {
+      background: #1B212D;
+      border-color: rgba(255, 255, 255, 0.14);
+    }
+    .reel-panel.reel-dark-stage .reel-filter-btn { color: #94A3B8; }
+    .reel-panel.reel-dark-stage .reel-filter-btn.active {
+      background: #CCFF00;
+      color: #101820;
+    }
+    .reel-filter-bar {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px;
+      border-radius: 999px;
+      background: var(--color-interactive);
+      border: 1px solid rgba(16, 24, 32, 0.10);
+    }
+    .reel-filter-btn {
+      border: none;
+      background: transparent;
+      padding: 7px 16px;
+      border-radius: 999px;
+      font-family: var(--font-mono-num);
+      font-variant-numeric: tabular-nums;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--color-text-muted);
+      cursor: pointer;
+      transition: background-color 140ms ease, color 140ms ease, transform 110ms ease;
+    }
+    .reel-filter-btn:active { transform: scale(0.96); }
+    .reel-filter-btn.active {
+      background: #FFFFFF;
+      color: var(--color-accent-strong);
+      box-shadow: 0 1px 4px rgba(16, 24, 32, 0.12);
+    }
+    .reel-viewport {
+      position: relative;
+      overflow: hidden;
+      margin: 26px -52px -8px;
+      padding: 18px 0 28px;
+      -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 7%, #000 93%, transparent 100%);
+      mask-image: linear-gradient(90deg, transparent 0%, #000 7%, #000 93%, transparent 100%);
+    }
+    .reel-track {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      width: max-content;
+      will-change: transform;
+    }
+    .apple-device-card {
+      flex: 0 0 auto;
+      width: 176px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      background: transparent;
+      border: none;
+      padding: 0;
+      cursor: pointer;
+      transition: transform 340ms cubic-bezier(0.22, 1, 0.36, 1), filter 220ms ease;
+    }
+    .apple-device-card:nth-child(even) { margin-top: 14px; }
+    .apple-device-card:hover { transform: translate3d(0, -10px, 0) scale(1.03); }
+    .apple-device-card:active { transform: translate3d(0, -4px, 0) scale(0.98); }
+    .apple-hardware {
+      width: 100%;
+      border-radius: 26px;
+      padding: 8px;
+      background: #FFFFFF;
+      border: 1px solid rgba(16, 24, 32, 0.12);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.9),
+        0 18px 38px -12px rgba(16, 24, 32, 0.16),
+        0 4px 10px rgba(16, 24, 32, 0.06);
+      position: relative;
+      overflow: hidden;
+    }
+    .apple-hardware img {
+      width: 100%;
+      height: auto;
+      border-radius: 18px;
+      display: block;
+      background: #EFF8DE;
+    }
+    .reel-lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 120;
+      background: rgba(16, 24, 32, 0.64);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .reel-lightbox.open { display: flex; }
+    .reel-lightbox-card {
+      background: var(--color-surface);
+      border: 1px solid rgba(16, 24, 32, 0.12);
+      border-radius: 28px;
+      padding: 18px;
+      max-width: 380px;
+      width: 100%;
+      box-shadow: 0 28px 64px rgba(16, 24, 32, 0.30);
+    }
+    .reel-lightbox-card img {
+      width: 100%;
+      max-height: 70vh;
+      object-fit: contain;
+      border-radius: 20px;
+      display: block;
+      background: #EFF8DE;
+    }
+    @media (max-width: 820px) {
+      .reel-viewport { margin: 20px -24px -4px; }
+      .apple-device-card { width: 148px; }
+      .apple-hardware { border-radius: 22px; padding: 6px; }
+      .apple-hardware img { border-radius: 16px; }
+    }
+
+    /* Behance Export Freeze Mode & Contiguous 1400px Slice Mode */
+    body.behance-export-mode .top-rail,
+    body.behance-slice-mode .top-rail { display: none !important; }
+    body.behance-export-mode .k-in,
+    body.behance-export-mode .pod-col,
+    body.behance-export-mode .voice-token,
+    body.behance-export-mode .swap-panel,
+    body.behance-export-mode .ring-arc,
+    body.behance-slice-mode .k-in,
+    body.behance-slice-mode .pod-col,
+    body.behance-slice-mode .voice-token,
+    body.behance-slice-mode .swap-panel,
+    body.behance-slice-mode .ring-arc,
+    body.behance-slice-mode #dir-fill,
+    body.behance-slice-mode .wheel-center,
+    body.behance-slice-mode .apple-device-card {
+      transition: none !important;
+    }
+    body.behance-export-mode .k-in,
+    body.behance-export-mode .pod-col,
+    body.behance-export-mode .voice-token,
+    body.behance-export-mode .swap-panel,
+    body.behance-export-mode .ring-arc,
+    body.behance-export-mode .shimmer-sweep::after,
+    body.behance-export-mode .wave-bars span {
+      animation: none !important;
+    }
+
+    html.behance-slice-root {
+      scroll-behavior: auto !important;
+    }
+    html.behance-slice-root,
+    body.behance-slice-mode {
+      background: #F4F7F5 !important;
+      width: 1400px !important;
+      margin: 0 !important;
+      overflow-x: hidden !important;
+    }
+    body.behance-slice-mode .stage {
+      width: 1400px !important;
+      max-width: 1400px !important;
+      margin: 0 !important;
+      padding: 36px 64px !important;
+      background: #F4F7F5 !important;
+    }
+    body.behance-slice-mode #hero.stage {
+      min-height: auto !important;
+      padding: 36px 64px !important;
+    }
+    body.behance-slice-mode .hero-panel {
+      min-height: 760px !important;
+      padding: 44px 52px 52px !important;
+    }
+    body.behance-slice-mode .stage-panel {
+      border-radius: 32px !important;
+      padding: 48px 52px !important;
+      background: #FFFFFF !important;
+      background-image: none !important;
+      border: 1px solid rgba(16, 24, 32, 0.10) !important;
+      box-shadow: none !important;
+    }
+    body.behance-slice-mode .stage-panel.surf-canvas {
+      background: #F8FAF9 !important;
+    }
+    body.behance-slice-mode .grain-overlay {
+      display: none !important;
+    }
+    body.behance-slice-mode .reel-viewport {
+      -webkit-mask-image: linear-gradient(90deg, transparent 0%, #FFFFFF 6%, #FFFFFF 94%, transparent 100%);
+      mask-image: linear-gradient(90deg, transparent 0%, #000 6%, #000 94%, transparent 100%);
+    }
+    body.behance-slice-mode.behance-cover-mode #hero.stage {
+      min-height: 1050px !important;
+      height: 1050px !important;
+      padding: 44px 64px !important;
+    }
+    body.behance-slice-mode.behance-cover-mode .hero-panel {
+      min-height: 100% !important;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .k-in, .pod-col { opacity: 1 !important; transform: none !important; transition: none !important; }
+      .voice-token { opacity: 1 !important; transform: none !important; transition: none !important; }
+      .shimmer-sweep::after, .wave-bars span, .motion-dot { animation: none !important; }
+      .ring-arc { transition: none !important; stroke-dashoffset: 0 !important; }
+      html { scroll-behavior: auto; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Shared Top Switcher Bar -->
+  <header class="top-rail">
+    <div class="top-rail-inner">
+      <a href="#hero" class="brand-lockup">
+        <img src="../02-assets/icon.svg" alt="Double Stats Icon" />
+        <span class="brand-title">Double <span>Stats</span></span>
+      </a>
+      <div class="rail-controls">
+        <button id="motion-toggle" class="motion-toggle" type="button" aria-pressed="false" title="Toggle live animations (M)">
+          <span class="motion-dot" aria-hidden="true"></span>
+          <span id="motion-label">Live</span>
+          <span class="motion-key">M</span>
+        </button>
+        <nav class="page-switcher" aria-label="View Switcher">
+          <a href="index.html" class="active">Showcase</a>
+          <a href="design-doc.html">Design Doc</a>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <!-- 01. HERO ENTRANCE -->
+  <section id="hero" class="stage" data-slice="01">
+    <div class="stage-panel surf-hero hero-panel" data-gif-band="hero">
+      <div class="grain-overlay" aria-hidden="true"></div>
+      <canvas id="hero-net-canvas"></canvas>
+
+      <div class="hero-top-chips">
+        <div class="chip-row-quiet">
+          <span class="quiet-chip">Badminton &amp; Racket Batch PWA</span>
+          <span class="quiet-chip num">5 Sports · Light Theme</span>
+        </div>
+        <span class="quiet-chip num">390px · 768px · 1280px</span>
+      </div>
+
+      <div class="split-hero">
+        <div class="k-in k-delay-1 visible">
+          <span class="eyebrow">00 · Courtside Doubles Analytics</span>
+          <h1 class="hero-display">Score Doubles.<br/><span class="accent-strong">Track Chemistry.</span></h1>
+          <p class="subline">Objective receipts, fair rotations, and friendly court banter for regular doubles batches.</p>
+          <div style="display:flex;flex-wrap:wrap;gap:14px;margin-top:28px;">
+            <a href="#rankings" class="btn-volt">Jump to rankings</a>
+            <a href="design-doc.html" class="btn-outline">Read design doc</a>
+          </div>
+        </div>
+
+        <div class="tilt-stage k-in k-delay-2 visible" data-tilt>
+          <div class="phone-ad" style="max-width:316px;">
+            <img src="../captures/raw/device/Screenshot_20261223_162953_Chrome.jpg" alt="Double Stats Home Dashboard" />
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 01B. APPLE-STYLE ANIMATED ALL-SCREENS GALLERY BANNER -->
+  <section id="screen-reel" class="stage" data-slice="01b">
+    <div class="stage-panel reel-panel" id="reel-stage-panel">
+      <div class="grain-overlay" aria-hidden="true"></div>
+      <div class="section-head k-in k-delay-1" style="position:relative;z-index:2;">
+        <div>
+          <span class="eyebrow">All Screens · Interactive Reel</span>
+          <h2 class="ad-h2">Every court screen in one scroll.</h2>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:flex-end;gap:10px;">
+          <div class="reel-filter-bar" role="group" aria-label="Theme Switch">
+            <button type="button" class="reel-filter-btn active" data-reel-filter="light">Light</button>
+            <button type="button" class="reel-filter-btn" data-reel-filter="dark">Dark</button>
+          </div>
+          <p class="meta-note" id="reel-status-note" data-behance-text="Light-theme app screens shown in a continuous loop.">Hover to pause glide. Tap any phone frame to enlarge.</p>
+        </div>
+      </div>
+
+      <div class="reel-viewport k-in k-delay-2" id="reel-viewport" data-gif-band="screen-reel">
+        <div class="reel-track" id="reel-track"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 02. BADGES & DAILY/WEEKLY RANKINGS -->
+  <section id="rankings" class="stage" data-slice="02">
+    <div class="stage-panel surf-paper">
+      <div class="section-head k-in k-delay-1">
+        <div>
+          <span class="eyebrow">01 · Badges &amp; Live Rankings</span>
+          <h2 class="ad-h2">Showing Up Counts<br/><span class="accent-strong">As Much As Skill.</span></h2>
+        </div>
+        <p class="meta-note" data-behance-text="Daily and weekly podiums reset to reward stamina and closeness beside Elo.">Daily and weekly badges reset after play so stamina and close matches compete beside Elo.</p>
+      </div>
+
+      <div class="split-right-anim" data-gif-band="rankings">
+        <div class="tilt-stage k-in k-delay-2" data-tilt>
+          <div class="phone-ad">
+            <img src="../captures/raw/device/Screenshot_20261223_163136_Chrome.jpg" alt="Daily Podium Rankings" />
+          </div>
+        </div>
+
+        <div class="k-in k-delay-3">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+            <p class="subline" style="margin:0;">Temporary daily and weekly badges reward stamina next to Elo.</p>
+            <div style="display:flex;gap:8px;">
+              <button class="chip-btn active" type="button" data-pod-mode="daily">Daily</button>
+              <button class="chip-btn" type="button" data-pod-mode="weekly">Weekly</button>
+            </div>
+          </div>
+
+          <div class="podium-stage">
+            <div class="pod-col p2 shimmer-sweep" id="pod-2">
+              <div class="num" id="pod-2-lbl" style="font-size:11px;color:var(--color-text-muted);font-weight:700;">#2 DAILY</div>
+              <div id="pod-2-name" style="font-family:var(--font-display);font-size:20px;font-weight:900;margin-top:6px;">AKSHAI</div>
+              <div class="score tone-info" id="pod-2-val" style="font-size:34px;">69 PTS</div>
+            </div>
+            <div class="pod-col p1 shimmer-sweep" id="pod-1">
+              <div class="num tone-warning" id="pod-1-lbl" style="font-size:11px;font-weight:700;">#1 CHAMPION</div>
+              <div id="pod-1-name" style="font-family:var(--font-display);font-size:24px;font-weight:900;margin-top:6px;">HARISH</div>
+              <div class="score accent-strong" id="pod-1-val" style="font-size:44px;">73 PTS</div>
+            </div>
+            <div class="pod-col p3 shimmer-sweep" id="pod-3">
+              <div class="num" id="pod-3-lbl" style="font-size:11px;color:var(--color-text-muted);font-weight:700;">#3 DAILY</div>
+              <div id="pod-3-name" style="font-family:var(--font-display);font-size:20px;font-weight:900;margin-top:6px;">AKASH</div>
+              <div class="score tone-warning" id="pod-3-val" style="font-size:34px;">69 PTS</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 03. STEAM-STYLE ACHIEVEMENTS -->
+  <section id="achievements" class="stage" data-slice="03">
+    <div class="stage-panel surf-wash-synergy">
+      <div class="section-head k-in k-delay-1">
+        <div>
+          <span class="eyebrow">02 · Steam-Style Rarity</span>
+          <h2 class="ad-h2">199 Milestones.<br/><span class="tone-synergy">Even Losses Count.</span></h2>
+        </div>
+        <p class="meta-note" data-behance-text="Batch rarity percentages track every player milestone across 9 achievement tiers.">Batch ownership rarity tracks how many regulars hold each milestone across 9 categories.</p>
+      </div>
+
+      <div class="split-left-anim" data-gif-band="achievements">
+        <div class="k-in k-delay-2">
+          <p class="subline" style="margin-top:0;">Live batch ownership percentages and Next-Up targets keep regulars chasing realistic goals.</p>
+
+          <div class="ach-modal shimmer-sweep" id="ach-card-stage">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;">
+              <span class="num tone-synergy" id="ach-tier-lbl" style="font-size:11px;font-weight:700;">BADGE EARNED · TIER I</span>
+              <span class="num tone-warning" id="rarity-counter" style="font-size:13px;font-weight:700;">0.0% BATCH OWNERSHIP</span>
+            </div>
+            <div id="ach-title" style="font-family:var(--font-display);font-size:28px;font-weight:900;margin-top:8px;">DOWN SWINGING I</div>
+            <div id="ach-desc" style="font-size:13.5px;color:var(--color-text-muted);margin-top:4px;">Average losing margin under 5.0 points across 25+ defeats</div>
+            <div class="rarity-bar"><div class="rarity-fill" id="rarity-fill"></div></div>
+            <div style="display:flex;justify-content:space-between;margin-top:12px;font-family:var(--font-mono-num);font-size:12px;color:var(--color-accent-strong);font-weight:700;">
+              <span class="num" id="ach-xp">+250 XP</span>
+              <span class="num" id="badge-count-anim">0 / 199 EARNED</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="tilt-stage k-in k-delay-3" data-tilt>
+          <div class="phone-ad">
+            <img src="../captures/raw/device/Screenshot_20261223_163607_Chrome.jpg" alt="Achievements Progression" />
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 04. MATCH SNAPSHOTS & HISTORY CARDS -->
+  <section id="snapshots" class="stage" data-slice="04">
+    <div class="stage-panel surf-paper">
+      <div class="section-head k-in k-delay-1">
+        <div>
+          <span class="eyebrow">03 · Match Snapshots</span>
+          <h2 class="ad-h2">Open Any Match<br/><span class="tone-info">For Full Context.</span></h2>
+        </div>
+        <p class="meta-note" data-behance-text="Expanded match receipts surface Elo deltas, pre-match odds, and rivalry records.">Toggle Hide Receipt or View Receipt to inspect Elo delta, odds, and pair history.</p>
+      </div>
+
+      <div class="split-right-anim" data-gif-band="snapshots">
+        <div class="tilt-stage k-in k-delay-2" data-tilt>
+          <div class="phone-ad">
+            <img src="../captures/raw/device/Screenshot_20261223_163058_Chrome.jpg" alt="Expanded Match Snapshot Card" />
+          </div>
+        </div>
+
+        <div class="k-in k-delay-3">
+          <p class="subline" style="margin-top:0;" data-behance-text="Each result row expands to verify Elo shifts, win odds, and rivalry history.">Tap a result row to inspect Elo shift, pre-match odds, and rivalry history.</p>
+
+          <div class="anim-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:14px;">
+              <div>
+                <div class="num" id="snap-tag" style="font-size:11px;font-weight:700;color:var(--color-text-muted);">DOUBLES · YESTERDAY</div>
+                <div class="num" id="snap-title" style="font-family:var(--font-display);font-size:24px;font-weight:900;margin-top:2px;">DEEN &amp; AKASH 21 - 19 NAREN &amp; SAJITH</div>
+              </div>
+              <button class="chip-btn active" id="snap-toggle-btn" type="button">Hide Receipt</button>
+            </div>
+            <div class="snap-drawer open" id="snap-drawer">
+              <div class="snap-stats-grid" id="snap-stats-grid">
+                <div class="snap-stat">
+                  <div class="num" style="font-size:10px;color:var(--color-text-muted);font-weight:700;">ELO SHIFT</div>
+                  <div class="score accent-strong" id="snap-elo" style="font-size:28px;">+25 ELO</div>
+                </div>
+                <div class="snap-stat">
+                  <div class="num" style="font-size:10px;color:var(--color-text-muted);font-weight:700;">PRE-MATCH ODDS</div>
+                  <div class="score tone-info" id="snap-odds" style="font-size:28px;">54% WIN</div>
+                </div>
+                <div class="snap-stat">
+                  <div class="num" style="font-size:10px;color:var(--color-text-muted);font-weight:700;">RIVALRY H2H</div>
+                  <div class="score tone-warning" id="snap-h2h" style="font-size:28px;">15W - 14L</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 05. MATCH LOGGING & SCORE SCROLLING -->
+  <section id="logging" class="stage" data-slice="05">
+    <div class="stage-panel surf-wash-volt">
+      <div class="section-head k-in k-delay-1">
+        <div>
+          <span class="eyebrow">04 · Match Logging &amp; Score Picker</span>
+          <h2 class="ad-h2">One-Tap Presets.<br/><span class="accent-strong">Smooth Score Wheel.</span></h2>
+        </div>
+        <p class="meta-note" data-behance-text="Calculated score presets roll the wheel and update pre-match win odds live.">Click any preset chip to roll the score wheel and update pre-match win odds smoothly.</p>
+      </div>
+
+      <div class="split-left-anim" data-gif-band="logging">
+        <div class="k-in k-delay-2">
+          <p class="subline" style="margin-top:0;">See live win odds first, pick a likely finish, or scroll the 40px score drum.</p>
+
+          <div class="anim-card">
+            <div style="display:flex;flex-wrap:wrap;gap:14px;">
+              <button class="chip-btn active" type="button" data-score="21,19,68">21-19 Probable</button>
+              <button class="chip-btn" type="button" data-score="21,18,62">21-18 Calculated</button>
+              <button class="chip-btn" type="button" data-score="22,20,54">22-20 Deuce</button>
+            </div>
+
+            <div style="margin-top:16px;">
+              <div style="display:flex;justify-content:space-between;font-family:var(--font-mono-num);font-size:12px;font-weight:700;">
+                <span class="accent-strong num" id="prob-a-lbl">WIN PROB · 68%</span>
+                <span class="tone-negative num" id="prob-b-lbl">32%</span>
+              </div>
+              <div class="prob-track"><div class="prob-fill" id="prob-fill" style="width:68%;"></div></div>
+            </div>
+
+            <div class="wheel-grid">
+              <div class="wheel-drum win">
+                <div class="num" style="font-size:11px;font-weight:700;">TEAM GREEN</div>
+                <div class="num" style="font-size:13px;opacity:0.45;" id="wa-prev">20</div>
+                <div class="wheel-center" id="wa-curr">21</div>
+                <div class="num" style="font-size:13px;opacity:0.45;" id="wa-next">22</div>
+              </div>
+              <div class="wheel-drum loss">
+                <div class="num" style="font-size:11px;font-weight:700;">TEAM RED</div>
+                <div class="num" style="font-size:13px;opacity:0.45;" id="wb-prev">18</div>
+                <div class="wheel-center" id="wb-curr">19</div>
+                <div class="num" style="font-size:13px;opacity:0.45;" id="wb-next">20</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="tilt-stage k-in k-delay-3" data-tilt>
+          <div class="phone-ad">
+            <img src="../captures/raw/mobile-390-match-winprob-light.png" alt="Match Logger and Win Probability" />
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 06. VOICE MATCH RECORDING -->
+  <section id="voice" class="stage" data-slice="06">
+    <div class="stage-panel surf-canvas">
+      <div class="section-head k-in k-delay-1">
+        <div>
+          <span class="eyebrow">05 · Voice Match Recording</span>
+          <h2 class="ad-h2">Sweaty Hands?<br/><span class="accent-strong">Just Say The Score.</span></h2>
+        </div>
+        <p class="meta-note" data-behance-text="Spoken court calls parse into listening pulse, verified transcript, and team chips.">Spoken scores move from mic pulse to matched transcript and team chips.</p>
+      </div>
+
+      <div class="split-right-anim" data-gif-band="voice">
+        <div class="tilt-stage k-in k-delay-2" data-tilt>
+          <div class="phone-ad">
+            <img src="../captures/raw/02-match-logger-mobile-light.png" alt="Match Logger with Voice Microphone Button" />
+          </div>
+        </div>
+
+        <div class="k-in k-delay-3">
+          <p class="subline" style="margin-top:0;" data-behance-text="Spoken player names and scores resolve into balanced team chips right off court.">Speak player names and points naturally right off court, then tap confirm to save.</p>
+
+          <div class="anim-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:14px;">
+              <div class="wave-bars" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
+              <span class="num tone-synergy" id="voice-status" style="font-size:12px;font-weight:700;">PARSED · 4/4 PLAYERS MATCHED</span>
+            </div>
+            <div class="voice-phrase" id="voice-phrase">
+              "Akash and Deen beat Naren and Sajith 21 19"
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:14px;margin-top:16px;" id="voice-tokens">
+              <span class="voice-token popped">GREEN: Akash</span>
+              <span class="voice-token popped">GREEN: Deen</span>
+              <span class="voice-token popped">RED: Naren</span>
+              <span class="voice-token popped">RED: Sajith</span>
+              <span class="voice-token popped">SCORE: 21-19</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 07. LIVE SCOREBOARD & MOMENTUM -->
+  <section id="momentum" class="stage" data-slice="07">
+    <div class="stage-panel surf-wash-info">
+      <div class="section-head k-in k-delay-1">
+        <div>
+          <span class="eyebrow">06 · Live Scoreboard &amp; Momentum</span>
+          <h2 class="ad-h2">Watch Every Lead<br/><span class="tone-info">Turn Point By Point.</span></h2>
+        </div>
+        <p class="meta-note" data-behance-text="Live rally scoring traces point-by-point lead swings through the closing comeback.">Court referee taps trace the rally lead swing live through the closing comeback.</p>
+      </div>
+
+      <div class="split-left-anim" data-gif-band="momentum">
+        <div class="k-in k-delay-2">
+          <p class="subline" style="margin-top:0;" data-behance-text="Live match scoring converts closing runs into instant momentum comeback curves.">Court referee taps turn nail-biting rallies into comeback and lead-swing charts.</p>
+
+          <div class="anim-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:14px;">
+              <span class="num tone-info" style="font-size:12px;font-weight:700;">LIVE RALLY TICKER</span>
+              <span class="num accent-strong" id="live-score-tick" style="font-size:13px;font-weight:700;">GREEN 21 - 19 FINAL</span>
+            </div>
+            <svg viewBox="0 0 520 150" style="width:100%;height:150px;">
+              <line x1="16" y1="75" x2="504" y2="75" stroke="rgba(16, 24, 32, 0.14)" stroke-width="1.5" stroke-dasharray="5 5" />
+              <path d="M 16 75 L 65 98 L 115 118 L 170 108 L 220 124 L 275 88 L 330 66 L 390 46 L 445 52 L 504 26" fill="none" stroke="rgba(16, 24, 32, 0.10)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+              <path id="mom-path" pathLength="1" d="M 16 75 L 65 98 L 115 118 L 170 108 L 220 124 L 275 88 L 330 66 L 390 46 L 445 52 L 504 26" fill="none" stroke="#274008" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="1" stroke-dashoffset="0" />
+              <circle id="mom-dot-aura" cx="504" cy="26" r="9" fill="rgba(184, 240, 0, 0.45)" />
+              <circle id="mom-dot" cx="504" cy="26" r="4.5" fill="#B8F000" stroke="#274008" stroke-width="2" />
+            </svg>
+            <div style="display:flex;justify-content:space-between;font-family:var(--font-mono-num);font-size:11px;color:var(--color-text-muted);margin-top:8px;">
+              <span class="num">OPENING (0-7)</span><span class="num">MID (8-15)</span><span>CLOSING COMEBACK</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="tilt-stage k-in k-delay-3" data-tilt>
+          <div class="phone-ad">
+            <img src="../captures/raw/live-scoreboard-mobile-light.png" alt="Live Split Scoreboard Light Mode" />
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 08. DYNAMIC SUMMARIES & WRAPPED 2026 -->
+  <section id="summaries" class="stage" data-slice="08">
+    <div class="stage-panel surf-paper">
+      <div class="section-head k-in k-delay-1">
+        <div>
+          <span class="eyebrow">07 · Dynamic Summaries &amp; Wrapped</span>
+          <h2 class="ad-h2">Quiet Session Recaps.<br/><span class="accent-strong">Full Season Stories.</span></h2>
+        </div>
+        <p class="meta-note" data-behance-text="Daily, weekly, and Wrapped 2026 cards summarize club play.">Switch between Today, Weekly, and Wrapped 2026 cards to preview automatic recaps.</p>
+      </div>
+
+      <div class="split-right-anim" data-gif-band="summaries">
+        <div class="tilt-stage k-in k-delay-2" data-tilt>
+          <div class="phone-ad">
+            <img src="../captures/raw/device/Screenshot_20261223_163002_Chrome.jpg" alt="Wrapped 2026 Story Deck" />
+          </div>
+        </div>
+
+        <div class="k-in k-delay-3">
+          <p class="subline" style="margin-top:0;">Daily summaries arrive after play, weekly recaps land on weekends, plus Wrapped 2026.</p>
+
+          <div class="anim-card">
+            <div style="display:flex;gap:14px;margin-bottom:16px;flex-wrap:wrap;">
+              <button class="chip-btn active" type="button" data-deck="0">Today</button>
+              <button class="chip-btn" type="button" data-deck="1">Weekly</button>
+              <button class="chip-btn" type="button" data-deck="2">Wrapped 2026</button>
+            </div>
+            <div class="swap-panel" id="deck-card">
+              <div class="num tone-info" id="deck-tag" style="font-size:11px;font-weight:700;">SESSION SUMMARY · AFTER PLAY</div>
+              <div id="deck-title" class="num" style="font-family:var(--font-display);font-size:30px;font-weight:900;margin-top:6px;">5 MATCHES · +5.5 WIN MARGIN</div>
+              <div id="deck-meta" class="num" style="font-size:13.5px;color:var(--color-text-secondary);margin-top:8px;">Match of the Day: 21-19 W vs Naren &amp; Sajith (+25 Elo)</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 09. CHEMISTRY & SYNERGY WEB -->
+  <section id="chemistry" class="stage" data-slice="09">
+    <div class="stage-panel surf-wash-synergy">
+      <div class="section-head k-in k-delay-1">
+        <div>
+          <span class="eyebrow">08 · Chemistry &amp; Synergy Web</span>
+          <h2 class="ad-h2">Closer Rings Mean<br/><span class="tone-synergy">Stronger Pairs.</span></h2>
+        </div>
+        <p class="meta-note" data-behance-text="Concentric synergy orbits illustrate partner distance and match-weight shifts.">Tap Simulate Partner Shift to watch pair distance and line weight interpolate smoothly.</p>
+      </div>
+
+      <div class="split-left-anim" data-gif-band="chemistry">
+        <div class="k-in k-delay-2">
+          <p class="subline" style="margin-top:0;">Distance shows synergy rating, and line thickness shows total matches played together.</p>
+
+          <div class="anim-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:14px;">
+              <span class="num tone-synergy" style="font-size:12px;font-weight:700;">PAIR SYNERGY MAP · LIVE PREVIEW</span>
+              <button class="chip-btn" type="button" id="chem-pulse-btn">Simulate Partner Shift</button>
+            </div>
+            <svg id="chem-svg" viewBox="0 0 360 270" style="width:100%;height:250px;">
+              <g id="chem-orbits">
+                <circle id="chem-ring-inner" cx="180" cy="135" r="62" fill="none" stroke="rgba(5, 150, 105, 0.28)" stroke-width="1.2" stroke-dasharray="6 6" />
+                <circle id="chem-ring-mid" cx="180" cy="135" r="94" fill="none" stroke="rgba(14, 116, 144, 0.22)" stroke-width="1.2" stroke-dasharray="5 5" />
+                <circle id="chem-ring-outer" cx="180" cy="135" r="122" fill="none" stroke="rgba(16, 24, 32, 0.14)" stroke-width="1" stroke-dasharray="4 6" />
+              </g>
+              <g id="chem-edges"></g>
+              <g id="chem-pulses"></g>
+              <circle id="chem-halo" cx="180" cy="135" r="28" fill="rgba(184, 240, 0, 0.28)" />
+              <circle cx="180" cy="135" r="22" fill="#B8F000" stroke="#274008" stroke-width="2.5" />
+              <text x="180" y="139" text-anchor="middle" font-size="11" font-weight="900" fill="#101820">YOU</text>
+            </svg>
+          </div>
+        </div>
+
+        <div class="tilt-stage k-in k-delay-3" data-tilt>
+          <div class="phone-ad">
+            <img src="../captures/raw/device/Screenshot_20261223_163629_Chrome.jpg" alt="Chemistry Web Graph Device Screen" />
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 10. RIVALRY CLOCK RING (1 TO 12) -->
+  <section id="rivalry" class="stage" data-slice="10">
+    <div class="stage-panel surf-wash-amber">
+      <div class="section-head k-in k-delay-1">
+        <div>
+          <span class="eyebrow">09 · Rivalry Clock Ring (1 to 12)</span>
+          <h2 class="ad-h2">Upsets And Ties<br/><span class="tone-warning">Set On A Clock.</span></h2>
+        </div>
+        <p class="meta-note" data-behance-text="Head-to-head upset wins and 7-7 deadlocks connect across the 12-pair clock dial.">Tap any pair on the ring to trace head-to-head matchups.</p>
+      </div>
+
+      <div class="split-right-anim" data-gif-band="rivalry">
+        <div class="tilt-stage k-in k-delay-2" data-tilt>
+          <div class="phone-ad">
+            <img src="../captures/raw/device/Screenshot_20261223_163706_Chrome.jpg" alt="Rivalry Clock Ring Device Screen" />
+          </div>
+        </div>
+
+        <div class="k-in k-delay-3">
+          <p class="subline" style="margin-top:0;" data-behance-text="Rank #1 anchors 12 o'clock while matchup arcs connect rivals around the clock.">Rank #1 sits at 12 o'clock. Tap any pair on the ring to trace head-to-head matchups.</p>
+
+          <div class="anim-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:14px;">
+              <span class="num tone-warning" id="ring-readout" style="font-size:12px;font-weight:700;">ACTIVE: PAIR #8 · UPSET VS #1 · TIED 7-7 VS #10</span>
+            </div>
+            <svg id="ring-svg" viewBox="0 0 360 280" style="width:100%;height:250px;">
+              <circle id="ring-outer-spiral" cx="180" cy="140" r="118" fill="none" stroke="rgba(217, 119, 6, 0.22)" stroke-width="1.2" stroke-dasharray="8 8" />
+              <circle cx="180" cy="140" r="102" fill="none" stroke="rgba(16, 24, 32, 0.14)" stroke-dasharray="4 4" />
+              <circle id="ring-inner-spiral" cx="180" cy="140" r="68" fill="none" stroke="rgba(14, 116, 144, 0.22)" stroke-width="1.2" stroke-dasharray="6 6" />
+              <line id="ring-radar-hand" x1="180" y1="140" x2="180" y2="38" stroke="rgba(217, 119, 6, 0.30)" stroke-width="2" stroke-linecap="round" />
+              <circle id="ring-active-halo" cx="180" cy="140" r="20" fill="rgba(184, 240, 0, 0.34)" />
+              <g id="ring-arcs"></g>
+              <g id="ring-sparks"></g>
+              <g id="ring-nodes"></g>
+            </svg>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 11. PLAYERS & TEAMS DIRECTORY -->
+  <section id="directory" class="stage" data-slice="11">
+    <div class="stage-panel surf-canvas">
+      <div class="section-head k-in k-delay-1">
+        <div>
+          <span class="eyebrow">10 · Players &amp; Teams Directory</span>
+          <h2 class="ad-h2">Every Player Card.<br/><span class="accent-strong">Every Balanced Team.</span></h2>
+        </div>
+        <p class="meta-note" data-behance-text="Unified directory balances solo Elo ratings alongside doubles partnership cards.">Flip between solo player ratings and paired team cards to compare batch records.</p>
+      </div>
+
+      <div class="split-left-anim" data-gif-band="directory">
+        <div class="k-in k-delay-2">
+          <p class="subline" style="margin-top:0;">Browse streaks, career splits, and fair odd-player court rotations across the batch.</p>
+
+          <div class="anim-card">
+            <div style="display:flex;gap:14px;margin-bottom:14px;">
+              <button class="chip-btn active" type="button" data-dir="player">Player Profile</button>
+              <button class="chip-btn" type="button" data-dir="team">Team Pair Card</button>
+            </div>
+            <div class="swap-panel" id="dir-card" style="background:var(--color-surface);">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:14px;">
+                <div style="font-family:var(--font-display);font-size:24px;font-weight:900;" id="dir-name">HARISH · #1 SEED</div>
+                <span class="score accent-strong" style="font-size:32px;" id="dir-stat">62% WIN</span>
+              </div>
+              <div class="rarity-bar" style="margin-top:10px;height:8px;"><div class="rarity-fill" id="dir-fill" style="width:62%;transition:width 420ms cubic-bezier(0.23, 1, 0.32, 1);"></div></div>
+              <div class="num" style="font-size:12.5px;color:var(--color-text-muted);margin-top:8px;" id="dir-sub">28W - 17L RECORD · 3W STREAK · RIGHT-HANDED ATTACKER</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="tilt-stage k-in k-delay-3" data-tilt>
+          <div class="phone-ad" style="max-width:440px;">
+            <img src="../captures/raw/laptop-1280-players-light.png" alt="Players and Teams Directory" />
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 12. MULTI-DEVICE & SYMMETRIC LIGHT / DARK THEME SETS -->
+  <section id="finale" class="stage" data-slice="12">
+    <div class="stage-panel surf-finale">
+      <div class="grain-overlay" aria-hidden="true"></div>
+      <div class="section-head k-in k-delay-1" style="position:relative;z-index:2;">
+        <div>
+          <span class="eyebrow">11 · Responsive &amp; Theme Parity</span>
+          <h2 class="ad-h2">Bright Sunlight Or<br/><span class="accent-strong">Night Hall Contrast.</span></h2>
+        </div>
+        <p class="meta-note" data-behance-text="Mobile 390px, Tablet 768px, and Laptop 1280px views retain parity in Light and Dark themes.">Mobile 390px, Tablet 768px, and Laptop 1280px views keep full feature parity across both themes.</p>
+      </div>
+
+      <!-- Top Band: Responsive Trio -->
+      <div class="device-trio k-in k-delay-2">
+        <div>
+          <div class="phone-ad"><img src="../captures/raw/mobile-390-home-light.png" alt="Mobile View 390x844" /></div>
+          <div class="set-cap" style="color:var(--color-text-muted);">Mobile · 390x844</div>
+        </div>
+        <div>
+          <div class="phone-ad" style="max-width:none;"><img src="../captures/raw/tablet-768-home-light.png" alt="Tablet View 768x1024" /></div>
+          <div class="set-cap" style="color:var(--color-text-muted);">Tablet · 768x1024</div>
+        </div>
+        <div>
+          <div class="phone-ad" style="max-width:none;"><img src="../captures/raw/laptop-1280-home-light.png" alt="Laptop View 1280x800" /></div>
+          <div class="set-cap" style="color:var(--color-text-muted);">Laptop · 1280x800</div>
+        </div>
+      </div>
+
+      <!-- Bottom Band: Symmetrical Light Theme Set (Left) vs Dark Theme Set (Right) -->
+      <div class="theme-compare-grid k-in k-delay-3">
+        <div class="theme-set-card light-set">
+          <div class="set-header">
+            <span style="font-family:var(--font-display);font-size:22px;font-weight:900;text-transform:uppercase;color:var(--color-text-primary);">Light Theme Set</span>
+            <span class="num" style="font-size:11px;font-weight:700;padding:4px 10px;border-radius:999px;background:var(--color-shell-bg);color:var(--color-accent-strong);border:1px solid rgba(39,64,8,0.22);">#F4F7F5 · #274008 · DAYLIGHT</span>
+          </div>
+          <div class="set-phones">
+            <div>
+              <div class="set-frame-light"><img src="../captures/raw/mobile-390-home-light.png" alt="Light Theme Home" /></div>
+              <div class="set-cap" style="color:var(--color-text-muted);">01 · Home</div>
+            </div>
+            <div>
+              <div class="set-frame-light"><img src="../captures/raw/02-match-logger-mobile-light.png" alt="Light Theme Match Logger" /></div>
+              <div class="set-cap" style="color:var(--color-text-muted);">02 · Match</div>
+            </div>
+            <div>
+              <div class="set-frame-light"><img src="../captures/raw/mobile-390-insights-light.png" alt="Light Theme Insights" /></div>
+              <div class="set-cap" style="color:var(--color-text-muted);">03 · Insights</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="theme-set-card dark-set">
+          <div class="set-header">
+            <span style="font-family:var(--font-display);font-size:22px;font-weight:900;text-transform:uppercase;color:#F8FAFC;">Dark Theme Set</span>
+            <span class="num" style="font-size:11px;font-weight:700;padding:4px 10px;border-radius:999px;background:#1B212D;color:#CCFF00;border:1px solid rgba(204,255,0,0.35);">#0E1217 · #CCFF00 · NIGHT HALL</span>
+          </div>
+          <div class="set-phones">
+            <div>
+              <div class="set-frame-dark"><img src="../captures/raw/mobile-390-home-dark.png" alt="Dark Theme Home" /></div>
+              <div class="set-cap" style="color:#CBD5E1;">01 · Home</div>
+            </div>
+            <div>
+              <div class="set-frame-dark"><img src="../captures/raw/05-match-logger-mobile-dark.png" alt="Dark Theme Match Logger" /></div>
+              <div class="set-cap" style="color:#CBD5E1;">02 · Match</div>
+            </div>
+            <div>
+              <div class="set-frame-dark"><img src="../captures/raw/mobile-390-insights-dark.png" alt="Dark Theme Insights" /></div>
+              <div class="set-cap" style="color:#CBD5E1;">03 · Insights</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div style="text-align:center;margin-top:42px;position:relative;z-index:2;" class="k-in k-delay-3">
+        <a href="design-doc.html" class="btn-volt">Explore the Full Design Document</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Lightbox Modal for Enlarged Screen Inspection -->
+  <div class="reel-lightbox" id="reel-lightbox" role="dialog" aria-modal="true" aria-labelledby="reel-lb-title">
+    <div class="reel-lightbox-card" onclick="event.stopPropagation()">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <span id="reel-lb-title" class="num" style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--color-accent-strong);">Home Dashboard</span>
+        <button type="button" id="reel-lb-close" class="chip-btn" style="padding:5px 11px;font-size:11px;">Close</button>
+      </div>
+      <img id="reel-lb-img" src="../captures/raw/01-home-mobile-light.png" alt="Screen Inspection Preview" />
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const SVG_NS = 'http://www.w3.org/2000/svg';
+      const clamp01 = (v) => Math.max(0, Math.min(1, v));
+      const easeOutCubic = (p) => 1 - Math.pow(1 - clamp01(p), 3);
+      const easeInOutCubic = (p) => {
+        const t = clamp01(p);
+        return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+      };
+      const easeOutBack = (p) => {
+        const t = clamp01(p);
+        const c1 = 1.70158;
+        const c3 = c1 + 1;
+        return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2);
+      };
+
+      const state = {
+        isPaused: reduced,
+        exportLocked: false,
+        sliceMode: false,
+        masterTime: 0,
+        lastTs: 0,
+        visibleSections: new Set(['hero']),
+
+        // Podium (3.6s)
+        podiumEntered: false,
+        podMode: 'daily',
+        podClock: 0,
+        podHold: 0,
+
+        // Achievements (4.8s)
+        achStarted: false,
+        achProgress: reduced ? 1 : 0,
+        achSlideIdx: 0,
+        achCycleClock: 0,
+        achFillCurrent: 94,
+        achFillTarget: 94,
+
+        // Snapshots (3.6s)
+        snapIdx: 0,
+        snapClock: 0,
+
+        // Score Wheel & Prob Bar (4.2s)
+        probCurrent: 68,
+        probTarget: 68,
+        scoreA: 21,
+        scoreB: 19,
+        logClock: 0,
+        logPresetIdx: 0,
+        logHold: 0,
+
+        // Voice (3.2s)
+        voiceClock: 2.0,
+        voiceSampleIdx: 0,
+        voiceManualPhase: null,
+        voiceLastKey: '',
+
+        // Momentum (3.6s)
+        momClock: reduced ? 2.6 : 0,
+        momProgressOverride: null,
+
+        // Chemistry Web (4.0s)
+        chemShifted: false,
+        chemCurrent: 0,
+        chemTarget: 0,
+        chemClock: 0,
+        chemHold: 0,
+
+        // Rivalry Clock Ring (4.8s)
+        activeRank: 8,
+        ringClock: 0,
+        ringHold: 0,
+        ringArcStartTime: -1,
+
+        // Summaries Deck (4.5s)
+        deckIdx: 0,
+        deckClock: 0,
+        deckManualHold: 0,
+
+        // Directory (3.6s)
+        dirMode: 'player',
+        dirClock: 0,
+        dirHold: 0,
+
+        // Screen Reel Banner (4.8s)
+        reelFilter: 'light',
+        reelRepeat: 2,
+        reelOffset: 0,
+        reelHoverPaused: false
+      };
+
+      const motionToggleBtn = document.getElementById('motion-toggle');
+      const motionLabelEl = document.getElementById('motion-label');
+
+      function applyMotionClass() {
+        document.body.classList.toggle('motion-paused', state.isPaused);
+        if (motionToggleBtn) {
+          motionToggleBtn.setAttribute('aria-pressed', String(state.isPaused));
+        }
+        if (motionLabelEl) {
+          motionLabelEl.textContent = state.isPaused ? 'Paused' : 'Live';
+        }
+      }
+      applyMotionClass();
+
+      function toggleMotion(forceState) {
+        state.isPaused = typeof forceState === 'boolean' ? forceState : !state.isPaused;
+        applyMotionClass();
+      }
+
+      if (motionToggleBtn) {
+        motionToggleBtn.addEventListener('click', () => toggleMotion());
+      }
+      window.addEventListener('keydown', (e) => {
+        if (e.key !== 'm' && e.key !== 'M') return;
+        const tag = document.activeElement ? document.activeElement.tagName : '';
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+        toggleMotion();
+      });
+
+      // 1. Visibility-Aware Registry (rootMargin: '120px')
+      const trackedIds = ['hero', 'screen-reel', 'rankings', 'achievements', 'snapshots', 'logging', 'voice', 'momentum', 'summaries', 'chemistry', 'rivalry', 'directory'];
+      if ('IntersectionObserver' in window) {
+        const visObserver = new IntersectionObserver((entries) => {
+          entries.forEach((entry) => {
+            const id = entry.target.id;
+            if (!id) return;
+            if (entry.isIntersecting) {
+              state.visibleSections.add(id);
+              if (id === 'rankings' && !state.podiumEntered) triggerPodium(false);
+              if (id === 'achievements' && !state.achStarted) state.achStarted = true;
+            } else {
+              state.visibleSections.delete(id);
+            }
+          });
+        }, { rootMargin: '120px', threshold: 0.02 });
+        trackedIds.forEach((id) => {
+          const el = document.getElementById(id);
+          if (el) visObserver.observe(el);
+        });
+      } else {
+        trackedIds.forEach((id) => state.visibleSections.add(id));
+      }
+
+      // 2. GPU-Composited Scroll Reveals (.k-in)
+      const kIns = document.querySelectorAll('.k-in');
+      if (!reduced && 'IntersectionObserver' in window) {
+        const revealObserver = new IntersectionObserver((entries) => {
+          entries.forEach((e) => {
+            if (e.isIntersecting) {
+              e.target.classList.add('visible');
+              revealObserver.unobserve(e.target);
+            }
+          });
+        }, { threshold: 0.10 });
+        kIns.forEach((el) => revealObserver.observe(el));
+      } else {
+        kIns.forEach((el) => el.classList.add('visible'));
+      }
+
+      // 3. Podium (#rankings — deterministic 3.6s loop, no setTimeout)
+      const podiumCols = [
+        document.getElementById('pod-2'),
+        document.getElementById('pod-1'),
+        document.getElementById('pod-3')
+      ];
+      const POD_MODES = {
+        daily: [
+          { lbl: '#1 CHAMPION', name: 'HARISH', val: '73 PTS' },
+          { lbl: '#2 DAILY', name: 'AKSHAI', val: '69 PTS' },
+          { lbl: '#3 DAILY', name: 'AKASH', val: '69 PTS' }
+        ],
+        weekly: [
+          { lbl: '#1 WEEKLY', name: 'SAJITH', val: '312 PTS' },
+          { lbl: '#2 WEEKLY', name: 'DEEN', val: '298 PTS' },
+          { lbl: '#3 WEEKLY', name: 'HARISH', val: '284 PTS' }
+        ]
+      };
+      function writePodiumContent(mode) {
+        const cfg = POD_MODES[mode] || POD_MODES.daily;
+        state.podMode = mode;
+        document.querySelectorAll('[data-pod-mode]').forEach((b) => b.classList.toggle('active', b.dataset.podMode === mode));
+        document.getElementById('pod-1-lbl').textContent = cfg[0].lbl;
+        document.getElementById('pod-1-name').textContent = cfg[0].name;
+        document.getElementById('pod-1-val').textContent = cfg[0].val;
+        document.getElementById('pod-2-lbl').textContent = cfg[1].lbl;
+        document.getElementById('pod-2-name').textContent = cfg[1].name;
+        document.getElementById('pod-2-val').textContent = cfg[1].val;
+        document.getElementById('pod-3-lbl').textContent = cfg[2].lbl;
+        document.getElementById('pod-3-name').textContent = cfg[2].name;
+        document.getElementById('pod-3-val').textContent = cfg[2].val;
+      }
+      function stepRankingsAt(tSec) {
+        const t = ((tSec % 3.6) + 3.6) % 3.6;
+        // Daily (steady 0..0.9), switch -> Weekly (0.9..1.12), hold (1.12..2.7), switch -> Daily (2.7..2.92), hold (2.92..3.6)
+        let mode = 'daily';
+        let localAnim = -1;
+        if (t >= 0.9 && t < 2.7) {
+          mode = t < 1.01 ? 'daily' : 'weekly';
+          if (t < 1.12) localAnim = (t - 0.9) / 0.22;
+        } else if (t >= 2.7 && t < 2.92) {
+          mode = t < 2.81 ? 'weekly' : 'daily';
+          localAnim = (t - 2.7) / 0.22;
+        }
+        if (state.podMode !== mode) writePodiumContent(mode);
+        let yOff = 0, sc = 1;
+        if (localAnim >= 0 && localAnim <= 1) {
+          if (localAnim < 0.5) {
+            const k = easeInOutCubic(localAnim * 2);
+            yOff = 8 * k;
+            sc = 1 - 0.04 * k;
+          } else {
+            const k = easeOutBack((localAnim - 0.5) * 2);
+            yOff = 8 * (1 - clamp01(k));
+            sc = 0.96 + 0.04 * k;
+          }
+        }
+        podiumCols.forEach((c) => {
+          if (c) c.style.transform = `translate3d(0, ${yOff.toFixed(2)}px, 0) scale(${sc.toFixed(4)})`;
+        });
+      }
+      function setPodiumMode(mode) {
+        writePodiumContent(mode);
+        podiumCols.forEach((c) => { if (c) c.style.transform = 'translate3d(0, 0, 0) scale(1)'; });
+      }
+      document.querySelectorAll('[data-pod-mode]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.podHold = 7.0;
+          setPodiumMode(btn.dataset.podMode);
+        });
+      });
+      function triggerPodium(instant) {
+        if (state.podiumEntered && !instant) return;
+        state.podiumEntered = true;
+        podiumCols.forEach((col, i) => {
+          if (!col) return;
+          if (instant || reduced || state.sliceMode) {
+            col.classList.add('entered');
+          } else {
+            setTimeout(() => col.classList.add('entered'), i * 120);
+          }
+        });
+      }
+      if (reduced) triggerPodium(true);
+
+      // 4. Achievements (#achievements — deterministic 4.8s loop)
+      const ACH_SLIDES = [
+        { tier: 'BADGE EARNED · TIER I', title: 'DOWN SWINGING I', desc: 'Average losing margin under 5.0 points across 25+ defeats', rarity: 4.2, bar: 94, xp: '+250 XP', count: 115 },
+        { tier: 'RARE MILESTONE · TIER III', title: 'THE IRONMAN III', desc: 'Played 400+ matches across more than 80 active sessions', rarity: 1.8, bar: 98, xp: '+500 XP', count: 116 },
+        { tier: 'CLUTCH SERIES · TIER II', title: 'DEUCE SURVIVOR II', desc: 'Won 15+ extra-point thrillers decided at 22-20 or higher', rarity: 6.5, bar: 86, xp: '+350 XP', count: 117 }
+      ];
+      const achFill = document.getElementById('rarity-fill');
+      const achRarity = document.getElementById('rarity-counter');
+      const achBadge = document.getElementById('badge-count-anim');
+      function renderAchievements(p, barOverride, rarOverride, cntOverride) {
+        const item = ACH_SLIDES[state.achSlideIdx];
+        const clamped = clamp01(p);
+        const eased = easeOutCubic(clamped);
+        const barW = typeof barOverride === 'number' ? barOverride : item.bar * eased;
+        const rarV = typeof rarOverride === 'number' ? rarOverride : item.rarity * eased;
+        const cntV = typeof cntOverride === 'number' ? cntOverride : item.count * eased;
+        if (achFill) achFill.style.width = `${barW.toFixed(2)}%`;
+        if (achRarity) achRarity.textContent = `${rarV.toFixed(1)}% BATCH OWNERSHIP`;
+        if (achBadge) achBadge.textContent = `${Math.round(cntV)} / 199 EARNED`;
+      }
+      function stepAchievementsAt(tSec) {
+        const t = ((tSec % 4.8) + 4.8) % 4.8;
+        // Offset 0.4s so t=0 and t=4.8 both sit cleanly steady in Slide 0
+        let idx = 0, prevIdx = 2, trans = 1;
+        if (t >= 0.4 && t < 2.0) {
+          idx = 1; prevIdx = 0; trans = easeOutCubic((t - 0.4) / 0.26);
+        } else if (t >= 2.0 && t < 3.6) {
+          idx = 2; prevIdx = 1; trans = easeOutCubic((t - 2.0) / 0.26);
+        } else if (t >= 3.6) {
+          idx = 0; prevIdx = 2; trans = easeOutCubic((t - 3.6) / 0.26);
+        }
+        state.achSlideIdx = idx;
+        const cur = ACH_SLIDES[idx];
+        const prev = ACH_SLIDES[prevIdx];
+        document.getElementById('ach-tier-lbl').textContent = cur.tier;
+        document.getElementById('ach-title').textContent = cur.title;
+        document.getElementById('ach-desc').textContent = cur.desc;
+        document.getElementById('ach-xp').textContent = cur.xp;
+        const barW = prev.bar + (cur.bar - prev.bar) * trans;
+        const rarV = prev.rarity + (cur.rarity - prev.rarity) * trans;
+        const cntV = prev.count + (cur.count - prev.count) * trans;
+        state.achFillCurrent = barW;
+        state.achFillTarget = cur.bar;
+        renderAchievements(1, barW, rarV, cntV);
+      }
+      renderAchievements(reduced ? 1 : 0);
+
+      // 5. Subtle 3D Device Tilt
+      if (!reduced) {
+        document.querySelectorAll('[data-tilt]').forEach((wrap) => {
+          const phone = wrap.querySelector('.phone-ad');
+          if (!phone) return;
+          wrap.addEventListener('pointermove', (e) => {
+            if (state.isPaused || state.exportLocked) return;
+            const r = wrap.getBoundingClientRect();
+            const rx = ((e.clientY - r.top) / r.height - 0.5) * -7;
+            const ry = ((e.clientX - r.left) / r.width - 0.5) * 9;
+            phone.style.transform = `perspective(1100px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) translate3d(0, -4px, 0)`;
+          });
+          wrap.addEventListener('pointerleave', () => {
+            phone.style.transform = 'perspective(1100px) rotateX(0deg) rotateY(0deg) translate3d(0, 0, 0)';
+          });
+        });
+      }
+
+      // 6. Hero Net Canvas (Capped DPR <= 1.5, ensureCanvasSize)
+      const canvas = document.getElementById('hero-net-canvas');
+      const ctx = canvas ? canvas.getContext('2d') : null;
+      let lastCssW = 0;
+      let lastCssH = 0;
+      let lastDpr = 0;
+      function ensureCanvasSize() {
+        if (!canvas || !ctx) return false;
+        const rect = canvas.getBoundingClientRect();
+        const cssW = Math.round(rect.width);
+        const cssH = Math.round(rect.height);
+        const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+        if (cssW <= 0 || cssH <= 0) return false;
+        if (cssW !== lastCssW || cssH !== lastCssH || dpr !== lastDpr) {
+          lastCssW = cssW;
+          lastCssH = cssH;
+          lastDpr = dpr;
+          canvas.width = Math.round(cssW * dpr);
+          canvas.height = Math.round(cssH * dpr);
+        }
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        return true;
+      }
+      function paintNet(phase) {
+        if (!ensureCanvasSize()) return;
+        const w = lastCssW;
+        const h = lastCssH;
+        ctx.clearRect(0, 0, w, h);
+        ctx.strokeStyle = 'rgba(39, 64, 8, 0.055)';
+        ctx.lineWidth = 1;
+        const cols = 16;
+        const rows = 10;
+        for (let i = 0; i <= cols; i++) {
+          ctx.beginPath();
+          for (let j = 0; j <= rows; j++) {
+            const x = (i / cols) * w + Math.sin(phase + j * 0.55 + i * 0.15) * 3.5;
+            const y = (j / rows) * h + Math.cos(phase + i * 0.4) * 2.5;
+            if (j === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+          }
+          ctx.stroke();
+        }
+        for (let j = 0; j <= rows; j++) {
+          ctx.beginPath();
+          for (let i = 0; i <= cols; i++) {
+            const x = (i / cols) * w + Math.sin(phase + j * 0.55 + i * 0.15) * 3.5;
+            const y = (j / rows) * h + Math.cos(phase + i * 0.4 + j * 0.2) * 2.5;
+            if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+          }
+          ctx.stroke();
+        }
+      }
+      paintNet(0);
+
+      // 7. Match Snapshot Expand/Collapse + Deterministic 3.6s Receipt Cycle
+      const SNAP_ITEMS = [
+        { tag: 'DOUBLES · YESTERDAY', title: 'DEEN & AKASH 21 - 19 NAREN & SAJITH', elo: '+25 ELO', odds: '54% WIN', h2h: '15W - 14L' },
+        { tag: 'DOUBLES · TUESDAY', title: 'HARISH & PRABHU 22 - 20 AKSHAI & AVINASH', elo: '+29 ELO', odds: '48% WIN', h2h: '9W - 8L' }
+      ];
+      const snapBtn = document.getElementById('snap-toggle-btn');
+      const snapDrawer = document.getElementById('snap-drawer');
+      const snapStatsGrid = document.getElementById('snap-stats-grid');
+      function setSnapshotOpen(isOpen) {
+        snapDrawer.classList.toggle('open', isOpen);
+        snapBtn.textContent = isOpen ? 'Hide Receipt' : 'View Receipt';
+        snapBtn.classList.toggle('active', isOpen);
+      }
+      snapBtn.addEventListener('click', () => setSnapshotOpen(!snapDrawer.classList.contains('open')));
+      function writeSnapshotContent(idx) {
+        const item = SNAP_ITEMS[idx % SNAP_ITEMS.length];
+        state.snapIdx = idx % SNAP_ITEMS.length;
+        document.getElementById('snap-tag').textContent = item.tag;
+        document.getElementById('snap-title').textContent = item.title;
+        document.getElementById('snap-elo').textContent = item.elo;
+        document.getElementById('snap-odds').textContent = item.odds;
+        document.getElementById('snap-h2h').textContent = item.h2h;
+      }
+      function stepSnapshotsAt(tSec) {
+        const t = ((tSec % 3.6) + 3.6) % 3.6;
+        // Switch at 0.5..0.7 (0->1) and 2.3..2.5 (1->0)
+        let idx = 0, trans = -1;
+        if (t >= 0.5 && t < 2.3) {
+          idx = t < 0.6 ? 0 : 1;
+          if (t < 0.7) trans = (t - 0.5) / 0.2;
+        } else if (t >= 2.3 && t < 2.5) {
+          idx = t < 2.4 ? 1 : 0;
+          trans = (t - 2.3) / 0.2;
+        }
+        if (state.snapIdx !== idx) writeSnapshotContent(idx);
+        if (snapStatsGrid) {
+          let op = 1, dy = 0;
+          if (trans >= 0 && trans <= 1) {
+            if (trans < 0.5) {
+              const k = trans * 2;
+              op = 1 - k;
+              dy = -5 * k;
+            } else {
+              const k = (trans - 0.5) * 2;
+              op = k;
+              dy = 5 * (1 - k);
+            }
+          }
+          snapStatsGrid.style.opacity = op.toFixed(2);
+          snapStatsGrid.style.transform = `translate3d(0, ${dy.toFixed(2)}px, 0)`;
+        }
+      }
+
+      // 8. Score Presets + Wheel Drum + Deterministic 4.2s Loop
+      const waCurr = document.getElementById('wa-curr');
+      const wbCurr = document.getElementById('wb-curr');
+      const probFill = document.getElementById('prob-fill');
+      const probALbl = document.getElementById('prob-a-lbl');
+      const probBLbl = document.getElementById('prob-b-lbl');
+      const LOG_PRESETS = [
+        { a: 21, b: 19, p: 68 },
+        { a: 21, b: 18, p: 62 },
+        { a: 22, b: 20, p: 54 }
+      ];
+      function renderProbBar(pVal) {
+        const pct = Math.round(pVal);
+        probFill.style.width = `${pVal.toFixed(2)}%`;
+        probALbl.textContent = `WIN PROB · ${pct}%`;
+        probBLbl.textContent = `${100 - pct}%`;
+      }
+      function writeWheelNums(a, b) {
+        document.getElementById('wa-prev').textContent = a - 1;
+        waCurr.textContent = a;
+        document.getElementById('wa-next').textContent = a + 1;
+        document.getElementById('wb-prev').textContent = b - 1;
+        wbCurr.textContent = b;
+        document.getElementById('wb-next').textContent = b + 1;
+      }
+      const scorePresetBtns = Array.from(document.querySelectorAll('[data-score]'));
+      function stepLoggingAt(tSec) {
+        const t = ((tSec % 4.2) + 4.2) % 4.2;
+        // Boundaries at 0.3, 1.7, 3.1 (each 1.4s apart)
+        let idx = 0, prevIdx = 2, localT = -1;
+        if (t >= 0.3 && t < 1.7) { idx = 1; prevIdx = 0; localT = t - 0.3; }
+        else if (t >= 1.7 && t < 3.1) { idx = 2; prevIdx = 1; localT = t - 1.7; }
+        else if (t >= 3.1) { idx = 0; prevIdx = 2; localT = t - 3.1; }
+
+        const cur = LOG_PRESETS[idx];
+        const prev = LOG_PRESETS[prevIdx];
+        const displayIdx = localT >= 0 && localT < 0.09 ? prevIdx : idx;
+        state.logPresetIdx = displayIdx;
+        scorePresetBtns.forEach((b, i) => b.classList.toggle('active', i === idx));
+        const shown = LOG_PRESETS[displayIdx];
+        writeWheelNums(shown.a, shown.b);
+
+        let wheelDy = 0, wheelOp = 1, wheelSc = 1;
+        if (localT >= 0 && localT < 0.18) {
+          const k = localT / 0.18;
+          if (k < 0.5) {
+            const d = k * 2;
+            wheelDy = -8 * d;
+            wheelOp = 1 - 0.55 * d;
+            wheelSc = 1 - 0.06 * d;
+          } else {
+            const u = easeOutBack((k - 0.5) * 2);
+            wheelDy = 8 * (1 - clamp01(u));
+            wheelOp = 0.45 + 0.55 * clamp01(u);
+            wheelSc = 0.94 + 0.06 * u;
+          }
+        }
+        const tf = `translate3d(0, ${wheelDy.toFixed(2)}px, 0) scale(${wheelSc.toFixed(4)})`;
+        waCurr.style.transform = tf; waCurr.style.opacity = wheelOp.toFixed(2);
+        wbCurr.style.transform = tf; wbCurr.style.opacity = wheelOp.toFixed(2);
+
+        const barEase = localT >= 0 ? easeOutCubic(localT / 0.34) : 1;
+        const pNow = prev.p + (cur.p - prev.p) * barEase;
+        state.probCurrent = pNow;
+        state.probTarget = cur.p;
+        renderProbBar(pNow);
+      }
+      function setLoggingScores(a, b, p) {
+        state.scoreA = a; state.scoreB = b;
+        state.probTarget = p; state.probCurrent = p;
+        writeWheelNums(a, b);
+        waCurr.style.transform = 'none'; waCurr.style.opacity = '1';
+        wbCurr.style.transform = 'none'; wbCurr.style.opacity = '1';
+        renderProbBar(p);
+      }
+      scorePresetBtns.forEach((btn, idx) => {
+        btn.addEventListener('click', () => {
+          state.logHold = 7.0;
+          scorePresetBtns.forEach((b) => b.classList.toggle('active', b === btn));
+          const [a, b, p] = btn.dataset.score.split(',').map(Number);
+          state.logPresetIdx = idx;
+          setLoggingScores(a, b, p);
+        });
+      });
+
+      // 9. Voice Recording — Deterministic 3.2s Tight Cycle
+      const VOICE_SAMPLES = [
+        { text: '"Akash and Deen beat Naren and Sajith 21 19"', tokens: ['GREEN: Akash', 'GREEN: Deen', 'RED: Naren', 'RED: Sajith', 'SCORE: 21-19'] },
+        { text: '"Akshai and Avinash lost to Harish and Prabhu 18 21"', tokens: ['GREEN: Harish', 'GREEN: Prabhu', 'RED: Akshai', 'RED: Avinash', 'SCORE: 21-18'] }
+      ];
+      const voiceStatus = document.getElementById('voice-status');
+      const voicePhrase = document.getElementById('voice-phrase');
+      const voiceTokens = Array.from(document.querySelectorAll('#voice-tokens .voice-token'));
+
+      function stepVoiceAt(tSec, sampleIdx = 0) {
+        const t = ((tSec % 3.2) + 3.2) % 3.2;
+        const sample = VOICE_SAMPLES[sampleIdx % VOICE_SAMPLES.length];
+        voicePhrase.textContent = sample.text;
+        voiceTokens.forEach((el, i) => { el.textContent = sample.tokens[i]; });
+
+        if (t < 0.55) {
+          voiceStatus.textContent = 'LISTENING...';
+          voicePhrase.style.opacity = t < 0.25 ? '0.2' : easeOutCubic((t - 0.25) / 0.3).toFixed(2);
+          voicePhrase.style.transform = 'translate3d(0, 0, 0)';
+          voiceTokens.forEach((el) => {
+            el.classList.remove('popped');
+            el.style.opacity = '0.22';
+            el.style.transform = 'translate3d(0, 6px, 0) scale(0.92)';
+          });
+        } else if (t < 0.95) {
+          const p = easeOutCubic((t - 0.55) / 0.3);
+          voiceStatus.textContent = 'PARSED · 4/4 PLAYERS MATCHED';
+          voicePhrase.style.opacity = p.toFixed(2);
+          voicePhrase.style.transform = `translate3d(0, ${(5 * (1 - p)).toFixed(2)}px, 0)`;
+          voiceTokens.forEach((el) => {
+            el.classList.remove('popped');
+            el.style.opacity = '0.22';
+            el.style.transform = 'translate3d(0, 6px, 0) scale(0.92)';
+          });
+        } else if (t < 2.90) {
+          voiceStatus.textContent = 'PARSED · 4/4 PLAYERS MATCHED';
+          voicePhrase.style.opacity = '1';
+          voicePhrase.style.transform = 'translate3d(0, 0, 0)';
+          voiceTokens.forEach((el, i) => {
+            const start = 0.95 + i * 0.06;
+            const localP = clamp01((t - start) / 0.22);
+            if (localP > 0) el.classList.add('popped');
+            else el.classList.remove('popped');
+            const s = localP > 0 ? 0.92 + 0.08 * easeOutBack(localP) : 0.92;
+            el.style.opacity = (0.22 + 0.78 * localP).toFixed(2);
+            el.style.transform = `translate3d(0, ${(6 * (1 - localP)).toFixed(2)}px, 0) scale(${s.toFixed(3)})`;
+          });
+        } else {
+          const fadeOut = 1 - easeInOutCubic((t - 2.90) / 0.30);
+          voiceStatus.textContent = 'PARSED · 4/4 PLAYERS MATCHED';
+          voicePhrase.style.opacity = (0.2 + 0.8 * fadeOut).toFixed(2);
+          voiceTokens.forEach((el) => {
+            if (fadeOut > 0.3) el.classList.add('popped');
+            else el.classList.remove('popped');
+            el.style.opacity = (0.22 + 0.78 * fadeOut).toFixed(2);
+            el.style.transform = `translate3d(0, ${(6 * (1 - fadeOut)).toFixed(2)}px, 0) scale(${(0.92 + 0.08 * fadeOut).toFixed(3)})`;
+          });
+        }
+      }
+      function applyVoicePhase(sampleIdx, phase, tokenTime) {
+        if (phase === 0) stepVoiceAt(0.2, sampleIdx);
+        else if (phase === 1) stepVoiceAt(0.75, sampleIdx);
+        else stepVoiceAt(Math.min(2.6, 0.95 + tokenTime), sampleIdx);
+      }
+
+      // 10. Live Momentum (3.6s deterministic loop + moving cursor dot)
+      const momPath = document.getElementById('mom-path');
+      const momDot = document.getElementById('mom-dot');
+      const momDotAura = document.getElementById('mom-dot-aura');
+      const liveScoreTick = document.getElementById('live-score-tick');
+      const momPathTotalLen = momPath && momPath.getTotalLength ? momPath.getTotalLength() : 0;
+      function renderMomentum(p, fadeOp = 1) {
+        if (!momPath || !liveScoreTick) return;
+        const clamped = clamp01(p);
+        momPath.style.strokeDashoffset = (1 - clamped).toFixed(4);
+        momPath.style.opacity = fadeOp.toFixed(2);
+        if (momDot && momPathTotalLen > 0) {
+          const pt = momPath.getPointAtLength(clamped * momPathTotalLen);
+          momDot.setAttribute('cx', pt.x.toFixed(1));
+          momDot.setAttribute('cy', pt.y.toFixed(1));
+          momDot.setAttribute('opacity', fadeOp.toFixed(2));
+          if (momDotAura) {
+            momDotAura.setAttribute('cx', pt.x.toFixed(1));
+            momDotAura.setAttribute('cy', pt.y.toFixed(1));
+            momDotAura.setAttribute('opacity', fadeOp.toFixed(2));
+          }
+        }
+        if (clamped < 0.28) liveScoreTick.textContent = 'GREEN 14 - 16 RED';
+        else if (clamped < 0.56) liveScoreTick.textContent = 'GREEN 17 - 17 TIED';
+        else if (clamped < 0.85) liveScoreTick.textContent = 'GREEN 19 - 17 RED';
+        else liveScoreTick.textContent = 'GREEN 21 - 19 FINAL';
+      }
+      function stepMomentumAt(tSec) {
+        const t = ((tSec % 3.6) + 3.6) % 3.6;
+        if (t <= 2.4) {
+          const p = easeOutCubic(t / 2.4);
+          const fadeIn = clamp01(t / 0.14);
+          renderMomentum(p, fadeIn);
+        } else if (t <= 3.2) {
+          renderMomentum(1, 1);
+        } else {
+          const fadeOut = 1 - clamp01((t - 3.2) / 0.38);
+          renderMomentum(1, fadeOut);
+        }
+      }
+      renderMomentum(1);
+
+      // 11. Summaries Deck (4.5s deterministic loop) & Crossfade Helper
+      const DECK_ITEMS = [
+        { tag: 'SESSION SUMMARY · AFTER PLAY', title: '5 MATCHES · +5.5 WIN MARGIN', meta: 'Match of the Day: 21-19 W vs Naren & Sajith (+25 Elo)' },
+        { tag: 'WEEKLY RECAP · WEEKEND 10:00 AM', title: '29 MATCHES · #2 IMPROVED', meta: 'Win rate rose +6% over baseline across 5 active sessions' },
+        { tag: 'WRAPPED 2026 · 11-SLIDE STORY', title: 'THE IRONMAN · 453 MATCHES', meta: '#1 in club across 83 sessions · 125 badges earned' }
+      ];
+      const deckCard = document.getElementById('deck-card');
+      function writeDeckContent(idx) {
+        const safeIdx = ((idx % DECK_ITEMS.length) + DECK_ITEMS.length) % DECK_ITEMS.length;
+        state.deckIdx = safeIdx;
+        document.querySelectorAll('[data-deck]').forEach((b) => b.classList.toggle('active', Number(b.dataset.deck) === safeIdx));
+        const d = DECK_ITEMS[safeIdx];
+        document.getElementById('deck-tag').textContent = d.tag;
+        document.getElementById('deck-title').textContent = d.title;
+        document.getElementById('deck-meta').textContent = d.meta;
+      }
+      function stepSummariesAt(tSec) {
+        const t = ((tSec % 4.5) + 4.5) % 4.5;
+        let idx = 0, trans = -1;
+        if (t >= 0.3 && t < 1.8) { idx = t < 0.39 ? 0 : 1; if (t < 0.48) trans = (t - 0.3) / 0.18; }
+        else if (t >= 1.8 && t < 3.3) { idx = t < 1.89 ? 1 : 2; if (t < 1.98) trans = (t - 1.8) / 0.18; }
+        else if (t >= 3.3 && t < 3.48) { idx = t < 3.39 ? 2 : 0; trans = (t - 3.3) / 0.18; }
+        if (state.deckIdx !== idx) writeDeckContent(idx);
+        if (deckCard) {
+          let op = 1, dy = 0;
+          if (trans >= 0 && trans <= 1) {
+            if (trans < 0.5) { op = 1 - trans * 2; dy = -5 * (trans * 2); }
+            else { const u = (trans - 0.5) * 2; op = u; dy = 5 * (1 - u); }
+          }
+          deckCard.style.opacity = op.toFixed(2);
+          deckCard.style.transform = `translate3d(0, ${dy.toFixed(2)}px, 0)`;
+        }
+      }
+      function setDeck(idx, instant, fromUser) {
+        writeDeckContent(idx);
+        if (deckCard) { deckCard.style.opacity = '1'; deckCard.style.transform = 'translate3d(0, 0, 0)'; }
+        if (fromUser) state.deckManualHold = 6.0;
+      }
+      document.querySelectorAll('[data-deck]').forEach((b) => b.addEventListener('click', () => setDeck(Number(b.dataset.deck), false, true)));
+
+      // 12. Chemistry Web (4.0s Exact Harmonic Integer-Cycle Loop)
+      const chemPartners = [
+        { rA: 64, rB: 64, angle: -70, strokeA: 3.5, strokeB: 3.5, pctA: '63%', pctB: '63%', colA: '#0E7490', colB: '#0E7490', trips: 1 },
+        { rA: 80, rB: 80, angle: -18, strokeA: 5.0, strokeB: 5.0, pctA: '59%', pctB: '59%', colA: '#0E7490', colB: '#0E7490', trips: 1 },
+        { rA: 96, rB: 96, angle: 32, strokeA: 4.5, strokeB: 4.5, pctA: '51%', pctB: '51%', colA: '#92400E', colB: '#92400E', trips: 1 },
+        { rA: 112, rB: 112, angle: 95, strokeA: 4.0, strokeB: 4.0, pctA: '28%', pctB: '28%', colA: '#B91C1C', colB: '#B91C1C', trips: 1 },
+        { rA: 118, rB: 68, angle: 145, strokeA: 6.5, strokeB: 9.5, pctA: '27%', pctB: '68%', colA: '#B91C1C', colB: '#059669', trips: 2 },
+        { rA: 122, rB: 122, angle: -135, strokeA: 2.0, strokeB: 2.0, pctA: '1%', pctB: '1%', colA: '#B91C1C', colB: '#B91C1C', trips: 1 }
+      ];
+      const chemGroup = document.getElementById('chem-edges');
+      const chemPulseGroup = document.getElementById('chem-pulses');
+      const chemRingInner = document.getElementById('chem-ring-inner');
+      const chemRingMid = document.getElementById('chem-ring-mid');
+      const chemRingOuter = document.getElementById('chem-ring-outer');
+      const chemHalo = document.getElementById('chem-halo');
+      const chemNodes = chemPartners.map(() => {
+        const line = document.createElementNS(SVG_NS, 'line');
+        line.setAttribute('x1', '180');
+        line.setAttribute('y1', '135');
+        line.setAttribute('stroke-opacity', '0.84');
+
+        const pulse = document.createElementNS(SVG_NS, 'circle');
+        pulse.setAttribute('r', '3.5');
+        pulse.setAttribute('fill', '#059669');
+        pulse.setAttribute('opacity', '0.85');
+        if (chemPulseGroup) chemPulseGroup.appendChild(pulse);
+
+        const circle = document.createElementNS(SVG_NS, 'circle');
+        circle.setAttribute('r', '16');
+        circle.setAttribute('fill', '#FFFFFF');
+        circle.setAttribute('stroke-width', '2');
+
+        const text = document.createElementNS(SVG_NS, 'text');
+        text.setAttribute('text-anchor', 'middle');
+        text.setAttribute('font-size', '9.5');
+        text.setAttribute('font-weight', '800');
+        text.setAttribute('fill', '#101820');
+        text.style.fontVariantNumeric = 'tabular-nums';
+
+        chemGroup.appendChild(line);
+        chemGroup.appendChild(circle);
+        chemGroup.appendChild(text);
+        return { line, pulse, circle, text, x: 180, y: 135, col: '#0E7490' };
+      });
+
+      function renderChemistry(t) {
+        const eased = easeInOutCubic(t);
+        chemPartners.forEach((p, i) => {
+          const node = chemNodes[i];
+          const r = p.rA + (p.rB - p.rA) * eased;
+          const sw = p.strokeA + (p.strokeB - p.strokeA) * eased;
+          const useB = eased > 0.45;
+          const col = useB ? p.colB : p.colA;
+          const rad = (p.angle * Math.PI) / 180;
+          const x = 180 + Math.cos(rad) * r;
+          const y = 135 + Math.sin(rad) * r;
+          node.x = x;
+          node.y = y;
+          node.col = col;
+
+          node.line.setAttribute('x2', x.toFixed(1));
+          node.line.setAttribute('y2', y.toFixed(1));
+          node.line.setAttribute('stroke-width', sw.toFixed(2));
+          node.line.setAttribute('stroke', col);
+
+          node.circle.setAttribute('cx', x.toFixed(1));
+          node.circle.setAttribute('cy', y.toFixed(1));
+          node.circle.setAttribute('stroke', col);
+
+          node.text.setAttribute('x', x.toFixed(1));
+          node.text.setAttribute('y', (y + 3.5).toFixed(1));
+          node.text.textContent = useB ? p.pctB : p.pctA;
+        });
+      }
+      function animateChemistryMotion(tSec) {
+        const p = (((tSec % 4.0) + 4.0) % 4.0) / 4.0;
+        if (chemRingInner) chemRingInner.style.strokeDashoffset = (24 * p).toFixed(2);
+        if (chemRingMid) chemRingMid.style.strokeDashoffset = (-20 * p).toFixed(2);
+        if (chemRingOuter) chemRingOuter.style.strokeDashoffset = (10 * p).toFixed(2);
+        if (chemHalo) chemHalo.setAttribute('r', (27 + Math.sin(2 * Math.PI * (tSec / 2.0)) * 3.5).toFixed(2));
+        chemNodes.forEach((node, i) => {
+          const prog = (p * chemPartners[i].trips + i * 0.17) % 1;
+          const px = 180 + (node.x - 180) * prog;
+          const py = 135 + (node.y - 135) * prog;
+          node.pulse.setAttribute('cx', px.toFixed(1));
+          node.pulse.setAttribute('cy', py.toFixed(1));
+          node.pulse.setAttribute('fill', node.col);
+          node.pulse.setAttribute('opacity', Math.sin(prog * Math.PI).toFixed(2));
+        });
+      }
+      function stepChemistryAt(tSec) {
+        const t = ((tSec % 4.0) + 4.0) % 4.0;
+        let shiftT = 0;
+        if (t >= 0.4 && t < 1.0) shiftT = (t - 0.4) / 0.6;
+        else if (t >= 1.0 && t < 2.4) shiftT = 1;
+        else if (t >= 2.4 && t < 3.0) shiftT = 1 - (t - 2.4) / 0.6;
+        state.chemTarget = shiftT;
+        state.chemCurrent = shiftT;
+        renderChemistry(shiftT);
+        animateChemistryMotion(t);
+      }
+      renderChemistry(0);
+      animateChemistryMotion(0.6);
+
+      document.getElementById('chem-pulse-btn').addEventListener('click', () => {
+        state.chemHold = 8.0;
+        state.chemShifted = !state.chemShifted;
+        state.chemTarget = state.chemShifted ? 1 : 0;
+        if (reduced || state.isPaused) {
+          state.chemCurrent = state.chemTarget;
+          renderChemistry(state.chemCurrent);
+        }
+      });
+
+      // 13. Rivalry Clock Ring (4.8s Exact Harmonic Loop)
+      const arcsGroup = document.getElementById('ring-arcs');
+      const sparkGroup = document.getElementById('ring-sparks');
+      const nodesGroup = document.getElementById('ring-nodes');
+      const readout = document.getElementById('ring-readout');
+      const ringOuterSpiral = document.getElementById('ring-outer-spiral');
+      const ringInnerSpiral = document.getElementById('ring-inner-spiral');
+      const ringRadarHand = document.getElementById('ring-radar-hand');
+      const ringActiveHalo = document.getElementById('ring-active-halo');
+
+      const ringPt = (rank) => {
+        const a = ((-90 + (rank - 1) * 30) * Math.PI) / 180;
+        return [180 + Math.cos(a) * 102, 140 + Math.sin(a) * 102];
+      };
+      const arcConfigs = [
+        { stroke: '#D97706', width: '3.5', dash: '' },
+        { stroke: '#0E7490', width: '2.5', dash: '5 4' },
+        { stroke: '#059669', width: '2.5', dash: '' }
+      ];
+      const arcPaths = arcConfigs.map((cfg) => {
+        const path = document.createElementNS(SVG_NS, 'path');
+        path.setAttribute('class', 'ring-arc');
+        path.setAttribute('pathLength', '1');
+        path.setAttribute('stroke', cfg.stroke);
+        path.setAttribute('stroke-width', cfg.width);
+        if (cfg.dash) path.setAttribute('stroke-dasharray', cfg.dash);
+        arcsGroup.appendChild(path);
+        return path;
+      });
+      const ringSparks = arcConfigs.map((cfg) => {
+        const sp = document.createElementNS(SVG_NS, 'circle');
+        sp.setAttribute('r', '4');
+        sp.setAttribute('fill', cfg.stroke);
+        if (sparkGroup) sparkGroup.appendChild(sp);
+        return sp;
+      });
+      const nodeCircles = [];
+      for (let i = 1; i <= 12; i++) {
+        const [x, y] = ringPt(i);
+        const g = document.createElementNS(SVG_NS, 'g');
+        g.setAttribute('class', 'ring-node');
+        g.setAttribute('data-rank', String(i));
+        g.setAttribute('tabindex', '0');
+        g.setAttribute('role', 'button');
+        g.setAttribute('aria-label', `Select Rank #${i}`);
+
+        const c = document.createElementNS(SVG_NS, 'circle');
+        c.setAttribute('cx', x.toFixed(1));
+        c.setAttribute('cy', y.toFixed(1));
+        c.setAttribute('r', '14');
+
+        const txt = document.createElementNS(SVG_NS, 'text');
+        txt.setAttribute('x', x.toFixed(1));
+        txt.setAttribute('y', (y + 3.5).toFixed(1));
+        txt.setAttribute('text-anchor', 'middle');
+        txt.setAttribute('font-size', '9.5');
+        txt.setAttribute('font-weight', '800');
+        txt.setAttribute('fill', '#101820');
+        txt.style.fontVariantNumeric = 'tabular-nums';
+        txt.textContent = `#${i}`;
+
+        g.appendChild(c);
+        g.appendChild(txt);
+        g.addEventListener('click', () => {
+          state.ringHold = 8.0;
+          updateRingSelection(i, true);
+        });
+        g.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            state.ringHold = 8.0;
+            updateRingSelection(i, true);
+          }
+        });
+        nodesGroup.appendChild(g);
+        nodeCircles.push(c);
+      }
+
+      const CONTEXT_NOTES = {
+        8: "ACTIVE: PAIR #8 · UPSET VS #1 · TIED 7-7 VS #10",
+        1: "ACTIVE: PAIR #1 · DEFENDING 12 O'CLOCK · 3 CLOSE SERIES",
+        10: "ACTIVE: PAIR #10 · TIED 7-7 VS #8 · 1 UPSET WIN"
+      };
+      const RIVALRY_TOUR = [8, 1, 10];
+      function applyRingGeometry(rank, arcElapsedSec) {
+        state.activeRank = rank;
+        nodeCircles.forEach((c, idx) => {
+          const isActive = (idx + 1) === state.activeRank;
+          c.setAttribute('fill', isActive ? '#B8F000' : '#FFFFFF');
+          c.setAttribute('stroke', isActive ? '#274008' : '#64748B');
+          c.setAttribute('stroke-width', isActive ? '2.5' : '1.5');
+        });
+
+        const opp1 = ((rank + 4) % 12) + 1;
+        const opp2 = ((rank + 1) % 12) + 1;
+        const opp3 = ((rank + 2) % 12) + 1;
+        const targets = rank === 8 ? [1, 10, 11] : [opp1, opp2, opp3];
+        const [ax, ay] = ringPt(rank);
+        if (ringActiveHalo) {
+          ringActiveHalo.setAttribute('cx', ax.toFixed(1));
+          ringActiveHalo.setAttribute('cy', ay.toFixed(1));
+        }
+
+        targets.forEach((tr, idx) => {
+          const [tx, ty] = ringPt(tr);
+          const path = arcPaths[idx];
+          path.setAttribute('d', `M ${ax.toFixed(1)} ${ay.toFixed(1)} Q 180 140 ${tx.toFixed(1)} ${ty.toFixed(1)}`);
+          path.style.transition = 'none';
+          if (typeof arcElapsedSec === 'number') {
+            const p = easeOutCubic((arcElapsedSec - idx * 0.055) / 0.28);
+            path.style.strokeDasharray = idx === 1 ? '0.04 0.03' : '1';
+            path.style.strokeDashoffset = (1 - p).toFixed(4);
+          } else {
+            path.style.strokeDasharray = idx === 1 ? '5 4' : '';
+            path.style.strokeDashoffset = '0';
+          }
+        });
+        readout.textContent = CONTEXT_NOTES[rank] || `ACTIVE: PAIR #${rank} · UPSET VS #${targets[0]} · TIED VS #${targets[1]}`;
+      }
+      function updateRingSelection(rank, animateDraw) {
+        if (animateDraw && !reduced && !state.exportLocked && !state.sliceMode) {
+          state.ringArcStartTime = state.masterTime;
+          applyRingGeometry(rank, 0);
+        } else {
+          state.ringArcStartTime = -1;
+          applyRingGeometry(rank, null);
+        }
+      }
+      function animateRivalryMotion(tSec) {
+        const p = (((tSec % 4.8) + 4.8) % 4.8) / 4.8;
+        if (ringOuterSpiral) ringOuterSpiral.style.strokeDashoffset = (32 * p).toFixed(2);
+        if (ringInnerSpiral) ringInnerSpiral.style.strokeDashoffset = (-24 * p).toFixed(2);
+        if (ringActiveHalo) ringActiveHalo.setAttribute('r', (19 + Math.sin(2 * Math.PI * (tSec / 1.6)) * 3.5).toFixed(2));
+        if (ringRadarHand) {
+          const ang = 2 * Math.PI * p - Math.PI / 2;
+          ringRadarHand.setAttribute('x2', (180 + Math.cos(ang) * 102).toFixed(1));
+          ringRadarHand.setAttribute('y2', (140 + Math.sin(ang) * 102).toFixed(1));
+        }
+        arcPaths.forEach((path, idx) => {
+          if (!path.getTotalLength) return;
+          const total = path.getTotalLength();
+          if (total <= 0) return;
+          const trips = idx === 0 ? 2 : 1;
+          const prog = (p * trips + idx * 0.33) % 1;
+          const pt = path.getPointAtLength(prog * total);
+          ringSparks[idx].setAttribute('cx', pt.x.toFixed(1));
+          ringSparks[idx].setAttribute('cy', pt.y.toFixed(1));
+          ringSparks[idx].setAttribute('opacity', Math.sin(prog * Math.PI).toFixed(2));
+        });
+      }
+      function stepRivalryAt(tSec) {
+        const t = ((tSec % 4.8) + 4.8) % 4.8;
+        let rank = 8, arcElapsed = null;
+        if (t >= 0.3 && t < 1.9) { rank = 1; arcElapsed = t - 0.3; }
+        else if (t >= 1.9 && t < 3.5) { rank = 10; arcElapsed = t - 1.9; }
+        else if (t >= 3.5) { rank = 8; arcElapsed = t - 3.5; }
+        applyRingGeometry(rank, arcElapsed);
+        animateRivalryMotion(t);
+      }
+      updateRingSelection(8, false);
+      animateRivalryMotion(0.6);
+
+      // 14. Directory Switcher (3.6s deterministic loop)
+      const DIR_MODES = {
+        player: { name: 'HARISH · #1 SEED', stat: '62% WIN', fill: 62, sub: '28W - 17L RECORD · 3W STREAK · RIGHT-HANDED ATTACKER' },
+        team: { name: 'SAJITH & HARISH · #1 DUO', stat: '71% SYN', fill: 75, sub: '27W - 9L TOGETHER · 75% PAIR WIN RATE · TOP SYNERGY' }
+      };
+      const dirCard = document.getElementById('dir-card');
+      const dirFill = document.getElementById('dir-fill');
+      function writeDirContent(mode) {
+        const m = DIR_MODES[mode];
+        if (!m) return;
+        state.dirMode = mode;
+        document.querySelectorAll('[data-dir]').forEach((b) => b.classList.toggle('active', b.dataset.dir === mode));
+        document.getElementById('dir-name').textContent = m.name;
+        document.getElementById('dir-stat').textContent = m.stat;
+        document.getElementById('dir-sub').textContent = m.sub;
+      }
+      function stepDirectoryAt(tSec) {
+        const t = ((tSec % 3.6) + 3.6) % 3.6;
+        let mode = 'player', prevMode = 'team', trans = -1;
+        if (t >= 0.4 && t < 2.2) { mode = t < 0.49 ? 'player' : 'team'; prevMode = 'player'; if (t < 0.66) trans = (t - 0.4) / 0.26; }
+        else if (t >= 2.2) { mode = t < 2.29 ? 'team' : 'player'; prevMode = 'team'; if (t < 2.46) trans = (t - 2.2) / 0.26; }
+        if (state.dirMode !== mode) writeDirContent(mode);
+        if (dirCard) {
+          let op = 1, dy = 0;
+          if (trans >= 0 && trans <= 1 && trans < 0.69) {
+            const ct = trans / 0.69;
+            if (ct < 0.5) { op = 1 - ct * 2; dy = -4 * ct * 2; }
+            else { op = (ct - 0.5) * 2; dy = 4 * (1 - op); }
+          }
+          dirCard.style.opacity = op.toFixed(2);
+          dirCard.style.transform = `translate3d(0, ${dy.toFixed(2)}px, 0)`;
+        }
+        if (dirFill) {
+          const targetMode = t >= 0.4 && t < 2.2 ? 'team' : 'player';
+          const barEase = trans >= 0 ? easeOutCubic(trans) : 1;
+          const w = DIR_MODES[prevMode].fill + (DIR_MODES[targetMode].fill - DIR_MODES[prevMode].fill) * barEase;
+          dirFill.style.width = `${w.toFixed(2)}%`;
+        }
+      }
+      function setDirectoryMode(mode, instant) {
+        writeDirContent(mode);
+        if (dirFill && DIR_MODES[mode]) dirFill.style.width = `${DIR_MODES[mode].fill}%`;
+        if (dirCard) { dirCard.style.opacity = '1'; dirCard.style.transform = 'translate3d(0, 0, 0)'; }
+      }
+      document.querySelectorAll('[data-dir]').forEach((btn) => btn.addEventListener('click', () => {
+        state.dirHold = 7.0;
+        setDirectoryMode(btn.dataset.dir, false);
+      }));
+
+      // 14B. Apple-Style Mobile Screen Gallery Reel (White Frames, Zero Notch, Zero Captions)
+      const REEL_SCREENS = [
+        { src: '../captures/raw/01-home-mobile-light.png', alt: 'Double Stats Home Dashboard Light', theme: 'light' },
+        { src: '../captures/raw/device/Screenshot_20261223_162953_Chrome.jpg', alt: 'Double Stats Live Home Device', theme: 'light' },
+        { src: '../captures/raw/mobile-390-home-light.png', alt: 'Standings Mobile Light', theme: 'light' },
+        { src: '../captures/raw/device/Screenshot_20261223_163136_Chrome.jpg', alt: 'Daily Podium Rankings', theme: 'light' },
+        { src: '../captures/raw/device/Screenshot_20261223_163607_Chrome.jpg', alt: 'Achievements Progression', theme: 'light' },
+        { src: '../captures/raw/device/Screenshot_20261223_163058_Chrome.jpg', alt: 'Match Snapshot Receipt', theme: 'light' },
+        { src: '../captures/raw/device/Screenshot_20261223_163040_Chrome.jpg', alt: 'My Matches List', theme: 'light' },
+        { src: '../captures/raw/02-match-logger-mobile-light.png', alt: 'Match Logger Mobile Light', theme: 'light' },
+        { src: '../captures/raw/mobile-390-match-winprob-light.png', alt: 'Match Win Probability Light', theme: 'light' },
+        { src: '../captures/raw/mobile-390-team-generator-light.png', alt: 'Balanced Team Generator Light', theme: 'light' },
+        { src: '../captures/raw/live-scoreboard-mobile-light.png', alt: 'Live Scoreboard Light', theme: 'light' },
+        { src: '../captures/raw/device/Screenshot_20261223_163002_Chrome.jpg', alt: 'Wrapped 2026 Story Deck', theme: 'light' },
+        { src: '../captures/raw/03-insights-mobile-light.png', alt: 'Insights Hub Light', theme: 'light' },
+        { src: '../captures/raw/device/Screenshot_20261223_163122_Chrome.jpg', alt: 'Player Progress Insights', theme: 'light' },
+        { src: '../captures/raw/device/Screenshot_20261223_163338_Chrome.jpg', alt: 'Most Active Leaderboard', theme: 'light' },
+        { src: '../captures/raw/device/Screenshot_20261223_163346_Chrome.jpg', alt: 'Point Margins Leaderboard', theme: 'light' },
+        { src: '../captures/raw/device/Screenshot_20261223_163349_Chrome.jpg', alt: 'Most Improved Leaderboard', theme: 'light' },
+        { src: '../captures/raw/device/Screenshot_20261223_163504_Chrome.jpg', alt: 'Team Synergy Leaderboard', theme: 'light' },
+        { src: '../captures/raw/device/Screenshot_20261223_163510_Chrome.jpg', alt: 'Elo Standings Leaderboard', theme: 'light' },
+        { src: '../captures/raw/device/Screenshot_20261223_163536_Chrome.jpg', alt: 'Elo Progression Curve', theme: 'light' },
+        { src: '../captures/raw/device/Screenshot_20261223_163559_Chrome.jpg', alt: '28-Day Attendance Grid', theme: 'light' },
+        { src: '../captures/raw/device/Screenshot_20261223_163629_Chrome.jpg', alt: 'Chemistry Web Graph', theme: 'light' },
+        { src: '../captures/raw/device/Screenshot_20261223_163706_Chrome.jpg', alt: 'Rivalry Clock Ring Device', theme: 'light' },
+        { src: '../captures/raw/11-rivalry-mobile-light.png', alt: 'Rivalry Clock Ring Light', theme: 'light' },
+        { src: '../captures/raw/mobile-390-insights-light.png', alt: 'Insights Matrix Light', theme: 'light' },
+        { src: '../captures/raw/00-loading-screen-mobile-light.png', alt: 'Initial Loading Screen Light', theme: 'light' },
+        { src: '../captures/raw/12-cvd-protanopia-mobile-light.png', alt: 'CVD Protanopia Safe Mode', theme: 'light' },
+        { src: '../captures/raw/13-offline-screen-mobile-light.png', alt: 'Offline PWA Notice', theme: 'light' },
+        { src: '../captures/raw/04-home-mobile-dark.png', alt: 'Home Dashboard Dark Theme', theme: 'dark' },
+        { src: '../captures/raw/05-match-logger-mobile-dark.png', alt: 'Match Logger Dark Theme', theme: 'dark' },
+        { src: '../captures/raw/06-live-scoreboard-mobile-dark.png', alt: 'Live Scoreboard Dark Theme', theme: 'dark' },
+        { src: '../captures/raw/06b-live-scoreboard-active-dark.png', alt: 'Live Scoreboard Point Flow Dark', theme: 'dark' },
+        { src: '../captures/raw/mobile-390-insights-dark.png', alt: 'Insights Dark Theme', theme: 'dark' }
+      ];
+      const CURATED_REEL_SRCS = new Set([
+        '../captures/raw/01-home-mobile-light.png',
+        '../captures/raw/device/Screenshot_20261223_163136_Chrome.jpg',
+        '../captures/raw/device/Screenshot_20261223_163607_Chrome.jpg',
+        '../captures/raw/02-match-logger-mobile-light.png',
+        '../captures/raw/mobile-390-match-winprob-light.png',
+        '../captures/raw/live-scoreboard-mobile-light.png',
+        '../captures/raw/device/Screenshot_20261223_163629_Chrome.jpg',
+        '../captures/raw/11-rivalry-mobile-light.png'
+      ]);
+
+      const reelStagePanel = document.getElementById('reel-stage-panel');
+      const reelViewport = document.getElementById('reel-viewport');
+      const reelTrack = document.getElementById('reel-track');
+      const reelStatusNote = document.getElementById('reel-status-note');
+      const reelLightbox = document.getElementById('reel-lightbox');
+      const reelLbImg = document.getElementById('reel-lb-img');
+      const reelLbTitle = document.getElementById('reel-lb-title');
+      const reelLbClose = document.getElementById('reel-lb-close');
+
+      function openReelLightbox(item) {
+        if (!reelLightbox || !reelLbImg || !reelLbTitle) return;
+        reelLbImg.src = item.src;
+        reelLbImg.alt = item.alt;
+        reelLbTitle.textContent = item.alt;
+        reelLightbox.classList.add('open');
+      }
+      if (reelLbClose && reelLightbox) {
+        reelLbClose.addEventListener('click', () => reelLightbox.classList.remove('open'));
+        reelLightbox.addEventListener('click', () => reelLightbox.classList.remove('open'));
+      }
+
+      function renderReel(filterKey, curatedOnly) {
+        if (!reelTrack) return;
+        state.reelFilter = filterKey;
+        state.reelOffset = 0;
+        if (reelStagePanel) reelStagePanel.classList.toggle('reel-dark-stage', filterKey === 'dark');
+        let items = REEL_SCREENS.filter((s) => s.theme === filterKey);
+        if (curatedOnly) items = items.filter((s) => CURATED_REEL_SRCS.has(s.src));
+        const repeatCount = items.length < 10 ? (curatedOnly ? 2 : 4) : 2;
+        state.reelRepeat = repeatCount;
+        let combined = [];
+        for (let r = 0; r < repeatCount; r++) combined = combined.concat(items);
+        reelTrack.innerHTML = '';
+        combined.forEach((item) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'apple-device-card';
+          btn.setAttribute('aria-label', item.alt);
+          btn.innerHTML = `<div class="apple-hardware"><img src="${item.src}" alt="${item.alt}" decoding="async" /></div>`;
+          btn.addEventListener('click', () => openReelLightbox(item));
+          reelTrack.appendChild(btn);
+        });
+        reelTrack.style.transform = 'translate3d(0, 0, 0)';
+      }
+      function stepReelAt(tSec) {
+        if (!reelTrack) return;
+        const cycleW = reelTrack.scrollWidth / Math.max(1, state.reelRepeat);
+        if (cycleW > 0) {
+          state.reelOffset = (((tSec % 4.8) + 4.8) % 4.8 / 4.8) * cycleW;
+          reelTrack.style.transform = `translate3d(${-state.reelOffset.toFixed(2)}px, 0, 0)`;
+        }
+      }
+
+      document.querySelectorAll('[data-reel-filter]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('[data-reel-filter]').forEach((b) => b.classList.toggle('active', b === btn));
+          renderReel(btn.dataset.reelFilter);
+        });
+      });
+
+      if (reelViewport) {
+        reelViewport.addEventListener('pointerenter', () => {
+          state.reelHoverPaused = true;
+          if (reelStatusNote) reelStatusNote.textContent = 'Reel paused for inspection. Tap any phone frame to enlarge.';
+        });
+        reelViewport.addEventListener('pointerleave', () => {
+          state.reelHoverPaused = false;
+          if (reelStatusNote) reelStatusNote.textContent = 'Hover to pause glide. Tap any phone frame to enlarge.';
+        });
+      }
+      renderReel('light');
+
+      // 15. Single Master requestAnimationFrame Loop
+      function tick(ts) {
+        if (!state.lastTs) state.lastTs = ts;
+        let dt = Math.min((ts - state.lastTs) / 1000, 0.08);
+        state.lastTs = ts;
+
+        if (document.hidden || state.isPaused || state.exportLocked) {
+          dt = 0;
+        }
+        state.masterTime += dt;
+
+        if (dt > 0) {
+          if (reelTrack && state.visibleSections.has('screen-reel') && !state.reelHoverPaused) {
+            const cycleW = reelTrack.scrollWidth / Math.max(1, state.reelRepeat);
+            if (cycleW > 0) {
+              state.reelOffset = (state.reelOffset + dt * 62) % cycleW;
+              reelTrack.style.transform = `translate3d(${-state.reelOffset.toFixed(2)}px, 0, 0)`;
+            }
+          }
+          if (state.visibleSections.has('hero')) {
+            paintNet(2 * Math.PI * ((state.masterTime % 3.2) / 3.2));
+          }
+          if (state.visibleSections.has('rankings')) {
+            if (state.podHold > 0) state.podHold = Math.max(0, state.podHold - dt);
+            else { state.podClock = (state.podClock + dt) % 3.6; stepRankingsAt(state.podClock); }
+          }
+          if (state.achStarted && state.visibleSections.has('achievements')) {
+            if (state.achProgress < 1) {
+              state.achProgress = Math.min(1, state.achProgress + dt / 0.72);
+              renderAchievements(state.achProgress);
+            } else {
+              state.achCycleClock = (state.achCycleClock + dt) % 4.8;
+              stepAchievementsAt(state.achCycleClock);
+            }
+          }
+          if (state.visibleSections.has('snapshots') && snapDrawer && snapDrawer.classList.contains('open')) {
+            state.snapClock = (state.snapClock + dt) % 3.6;
+            stepSnapshotsAt(state.snapClock);
+          }
+          if (state.visibleSections.has('logging')) {
+            if (state.logHold > 0) state.logHold = Math.max(0, state.logHold - dt);
+            else { state.logClock = (state.logClock + dt) % 4.2; stepLoggingAt(state.logClock); }
+          }
+          if (state.visibleSections.has('voice') && state.voiceManualPhase === null) {
+            state.voiceClock = (state.voiceClock + dt) % 3.2;
+            stepVoiceAt(state.voiceClock, 0);
+          }
+          if (state.visibleSections.has('momentum') && state.momProgressOverride === null) {
+            state.momClock = (state.momClock + dt) % 3.6;
+            stepMomentumAt(state.momClock);
+          }
+          if (state.visibleSections.has('chemistry')) {
+            if (state.chemHold > 0) {
+              state.chemHold = Math.max(0, state.chemHold - dt);
+              if (Math.abs(state.chemTarget - state.chemCurrent) > 0.002) {
+                const dir = state.chemTarget > state.chemCurrent ? 1 : -1;
+                state.chemCurrent = clamp01(state.chemCurrent + dir * dt * 2.4);
+                renderChemistry(state.chemCurrent);
+              }
+              animateChemistryMotion(state.masterTime);
+            } else {
+              state.chemClock = (state.chemClock + dt) % 4.0;
+              stepChemistryAt(state.chemClock);
+            }
+          }
+          if (state.visibleSections.has('rivalry')) {
+            if (state.ringHold > 0) {
+              state.ringHold = Math.max(0, state.ringHold - dt);
+              if (state.ringArcStartTime >= 0) {
+                const elapsed = state.masterTime - state.ringArcStartTime;
+                if (elapsed >= 0.40) { state.ringArcStartTime = -1; applyRingGeometry(state.activeRank, null); }
+                else applyRingGeometry(state.activeRank, elapsed);
+              }
+              animateRivalryMotion(state.masterTime);
+            } else {
+              state.ringClock = (state.ringClock + dt) % 4.8;
+              stepRivalryAt(state.ringClock);
+            }
+          }
+          if (state.visibleSections.has('summaries')) {
+            if (state.deckManualHold > 0) state.deckManualHold = Math.max(0, state.deckManualHold - dt);
+            else { state.deckClock = (state.deckClock + dt) % 4.5; stepSummariesAt(state.deckClock); }
+          }
+          if (state.visibleSections.has('directory')) {
+            if (state.dirHold > 0) state.dirHold = Math.max(0, state.dirHold - dt);
+            else { state.dirClock = (state.dirClock + dt) % 3.6; stepDirectoryAt(state.dirClock); }
+          }
+        }
+
+        requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+
+      window.addEventListener('resize', () => {
+        if (state.visibleSections.has('hero') && (state.isPaused || state.exportLocked)) {
+          paintNet(state.masterTime * 0.9);
+        }
+      });
+
+      // 16. Behance Export & Deterministic Slice Engine
+      const BAND_SPECS = [
+        { id: 'hero', selector: '#hero .hero-panel', name: 'hero', duration: 3.2, fps: 16, padT: 0, padB: 0 },
+        { id: 'screen-reel', selector: '#reel-viewport', name: 'screen-reel', duration: 4.8, fps: 20, padT: 4, padB: 8 },
+        { id: 'rankings', selector: '#rankings .split-right-anim', name: 'rankings', duration: 3.6, fps: 20, padT: 10, padB: 16 },
+        { id: 'achievements', selector: '#achievements .split-left-anim', name: 'achievements', duration: 4.8, fps: 18, padT: 10, padB: 16 },
+        { id: 'snapshots', selector: '#snapshots .split-right-anim', name: 'snapshots', duration: 3.6, fps: 18, padT: 10, padB: 16 },
+        { id: 'logging', selector: '#logging .split-left-anim', name: 'logging', duration: 4.2, fps: 20, padT: 10, padB: 16 },
+        { id: 'voice', selector: '#voice .split-right-anim', name: 'voice', duration: 3.2, fps: 20, padT: 10, padB: 16 },
+        { id: 'momentum', selector: '#momentum .split-left-anim', name: 'momentum', duration: 3.6, fps: 20, padT: 10, padB: 16 },
+        { id: 'summaries', selector: '#summaries .split-right-anim', name: 'summaries', duration: 4.5, fps: 18, padT: 10, padB: 16 },
+        { id: 'chemistry', selector: '#chemistry .split-left-anim', name: 'chemistry', duration: 4.0, fps: 20, padT: 10, padB: 16 },
+        { id: 'rivalry', selector: '#rivalry .split-right-anim', name: 'rivalry', duration: 4.8, fps: 20, padT: 10, padB: 16 },
+        { id: 'directory', selector: '#directory .split-left-anim', name: 'directory', duration: 3.6, fps: 18, padT: 10, padB: 16 }
+      ];
+
+      function swapBehanceText() {
+        document.querySelectorAll('[data-behance-text]').forEach((el) => {
+          el.textContent = el.getAttribute('data-behance-text');
+        });
+      }
+
+      const exportApi = {
+        prepareBehanceCapture() {
+          state.exportLocked = true;
+          state.isPaused = true;
+          applyMotionClass();
+          document.body.classList.add('behance-export-mode');
+
+          document.querySelectorAll('.k-in').forEach((el) => el.classList.add('visible'));
+          triggerPodium(true);
+
+          state.achStarted = true;
+          state.achProgress = 1;
+          state.achFillCurrent = state.achFillTarget;
+          renderAchievements(1);
+
+          state.probCurrent = state.probTarget;
+          renderProbBar(state.probCurrent);
+
+          state.voiceManualPhase = 2;
+          state.voiceLastKey = '';
+          applyVoicePhase(state.voiceSampleIdx, 2, 10);
+
+          state.momProgressOverride = 1;
+          renderMomentum(1);
+
+          state.chemCurrent = state.chemTarget;
+          renderChemistry(state.chemCurrent);
+          animateChemistryMotion(0.6);
+
+          updateRingSelection(state.activeRank, false);
+          animateRivalryMotion(0.6);
+          paintNet(0);
+          if (reelTrack) {
+            state.reelOffset = 0;
+            reelTrack.style.transform = 'translate3d(0, 0, 0)';
+          }
+          return true;
+        },
+
+        prepareSliceMode() {
+          state.sliceMode = true;
+          state.exportLocked = true;
+          state.isPaused = true;
+          applyMotionClass();
+          document.documentElement.classList.add('behance-slice-root');
+          document.body.classList.add('behance-slice-mode');
+          document.querySelectorAll('.k-in').forEach((el) => el.classList.add('visible'));
+          swapBehanceText();
+          renderReel('light', true);
+          triggerPodium(true);
+          state.achStarted = true;
+          state.achProgress = 1;
+
+          // Pause CSS animations globally and reset to time 0 so stepSectionAt drives them
+          if (document.getAnimations) {
+            document.getAnimations().forEach((anim) => {
+              try { anim.pause(); anim.currentTime = 0; } catch (_) {}
+            });
+          }
+          BAND_SPECS.forEach((s) => this.stepSectionAt(s.id, 0));
+          return true;
+        },
+
+        prepareCoverMode(enable) {
+          document.body.classList.toggle('behance-cover-mode', Boolean(enable));
+          this.stepSectionAt('hero', 0);
+          return true;
+        },
+
+        getSliceManifest() {
+          const scrollY = window.scrollY || 0;
+          const totalH = Math.ceil(document.body.scrollHeight);
+          const manifest = [];
+          let cursorY = 0;
+
+          BAND_SPECS.forEach((spec) => {
+            const el = document.querySelector(spec.selector);
+            const panel = el ? el.closest('.stage-panel') : null;
+            if (!el) return;
+            const r = el.getBoundingClientRect();
+            const pr = panel ? panel.getBoundingClientRect() : r;
+            const rawTop = Math.floor(r.top + scrollY) - spec.padT;
+            const rawBot = Math.ceil(r.bottom + scrollY) + spec.padB;
+            const gifY = Math.max(cursorY, rawTop);
+            const maxPanelBot = Math.ceil(pr.bottom + scrollY) - 6;
+            const gifBot = spec.id === 'hero' ? Math.ceil(r.bottom + scrollY) : Math.min(maxPanelBot, rawBot);
+
+            if (gifY > cursorY) {
+              manifest.push({
+                type: 'png',
+                id: `header-${spec.id}`,
+                name: `${spec.name}-header`,
+                y: cursorY,
+                height: gifY - cursorY
+              });
+            }
+            manifest.push({
+              type: 'gif',
+              id: spec.id,
+              name: spec.name,
+              y: gifY,
+              height: gifBot - gifY,
+              duration: spec.duration,
+              fps: spec.fps
+            });
+            cursorY = gifBot;
+          });
+
+          if (cursorY < totalH) {
+            manifest.push({
+              type: 'png',
+              id: 'finale',
+              name: 'finale',
+              y: cursorY,
+              height: totalH - cursorY
+            });
+          }
+          return manifest;
+        },
+
+        stepSectionAt(sectionId, tSec) {
+          const secEl = document.getElementById(sectionId);
+          if (secEl && secEl.getAnimations) {
+            secEl.getAnimations({ subtree: true }).forEach((anim) => {
+              try { anim.pause(); anim.currentTime = tSec * 1000; } catch (_) {}
+            });
+          }
+          switch (sectionId) {
+            case 'hero': paintNet(2 * Math.PI * ((tSec % 3.2) / 3.2)); break;
+            case 'screen-reel': stepReelAt(tSec); break;
+            case 'rankings': stepRankingsAt(tSec); break;
+            case 'achievements': stepAchievementsAt(tSec); break;
+            case 'snapshots': stepSnapshotsAt(tSec); break;
+            case 'logging': stepLoggingAt(tSec); break;
+            case 'voice': stepVoiceAt(tSec, 0); break;
+            case 'momentum': stepMomentumAt(tSec); break;
+            case 'summaries': stepSummariesAt(tSec); break;
+            case 'chemistry': stepChemistryAt(tSec); break;
+            case 'rivalry': stepRivalryAt(tSec); break;
+            case 'directory': stepDirectoryAt(tSec); break;
+          }
+          return true;
+        },
+
+        setSectionState(section, cfg = {}) {
+          switch (section) {
+            case 'voice': {
+              const idx = typeof cfg.sampleIndex === 'number' ? cfg.sampleIndex : state.voiceSampleIdx;
+              let phase = 2;
+              if (cfg.phase === 'listening' || cfg.phase === 0) phase = 0;
+              else if (cfg.phase === 'transcript' || cfg.phase === 1) phase = 1;
+              state.voiceSampleIdx = idx;
+              state.voiceManualPhase = phase;
+              applyVoicePhase(idx, phase, typeof cfg.tokenTime === 'number' ? cfg.tokenTime : 10);
+              break;
+            }
+            case 'momentum': {
+              const p = typeof cfg.progress === 'number' ? cfg.progress : 1;
+              state.momProgressOverride = p;
+              renderMomentum(p);
+              break;
+            }
+            case 'chemistry': {
+              const shifted = Boolean(cfg.shifted);
+              state.chemShifted = shifted;
+              state.chemTarget = shifted ? 1 : 0;
+              state.chemCurrent = state.chemTarget;
+              renderChemistry(state.chemCurrent);
+              animateChemistryMotion(0.6);
+              break;
+            }
+            case 'rivalry': {
+              const rank = typeof cfg.rank === 'number' ? Math.max(1, Math.min(12, cfg.rank)) : 8;
+              updateRingSelection(rank, false);
+              animateRivalryMotion(0.6);
+              break;
+            }
+            case 'summaries': {
+              const slide = typeof cfg.slide === 'number' ? cfg.slide : 0;
+              setDeck(slide, true, true);
+              break;
+            }
+            case 'directory': {
+              if (cfg.mode) setDirectoryMode(cfg.mode, true);
+              break;
+            }
+            case 'logging': {
+              if (typeof cfg.presetIndex === 'number') {
+                const target = scorePresetBtns[cfg.presetIndex];
+                if (target) {
+                  scorePresetBtns.forEach((b) => b.classList.remove('active'));
+                  target.classList.add('active');
+                  const [a, b, p] = target.dataset.score.split(',').map(Number);
+                  setLoggingScores(a, b, p);
+                }
+              } else if (typeof cfg.scoreA === 'number' && typeof cfg.scoreB === 'number') {
+                setLoggingScores(cfg.scoreA, cfg.scoreB, typeof cfg.prob === 'number' ? cfg.prob : state.probTarget);
+              }
+              break;
+            }
+            case 'snapshots': setSnapshotOpen(cfg.open !== false); break;
+            case 'achievements': {
+              state.achStarted = true;
+              state.achProgress = typeof cfg.progress === 'number' ? cfg.progress : 1;
+              state.achFillCurrent = state.achFillTarget * easeOutCubic(state.achProgress);
+              renderAchievements(state.achProgress);
+              break;
+            }
+            case 'rankings': {
+              if (cfg.entered !== false) triggerPodium(true);
+              break;
+            }
+          }
+          return true;
+        }
+      };
+
+      window.__doubleStatsExport = exportApi;
+      window.__FORCE_SHOWCASE_COMPLETE = () => exportApi.prepareBehanceCapture();
+    })();
+  </script>
+</body>
+</html>

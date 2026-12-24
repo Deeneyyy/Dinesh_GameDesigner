@@ -64,17 +64,17 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 style={{ textWrap: 'balance' }}
                 className={`mt-4 font-sans text-[34px] sm:text-5xl lg:text-[56px] font-extrabold leading-[1.04] tracking-[-0.03em] ${t.textPrimary}`}
               >
-                Building worlds.
+                Game systems and level greyboxes.
                 <br />
-                <span className={t.accentText}>Designing experiences.</span>
+                <span className={t.accentText}>24 case studies in 3D or 2D.</span>
               </h1>
 
               <p
                 className={`mt-4 sm:mt-5 font-sans text-[15px] sm:text-[17px] leading-[1.62] max-w-[58ch] ${t.textSecondary}`}
               >
-                Game designer, level architect, and visual artist crafting
-                tactical gameplay systems, player-first onboarding, and
-                expressive visual worlds from concept sketch to playable build.
+                Inspect Unity prototypes, 4-3-3 tactical AI, Dust 2 sightline
+                studies, and the Double Stats UI system inside the 3D desk
+                studio or full work index.
               </p>
 
               {/* Action Row (Thumb-friendly >=44px targets) */}
@@ -85,7 +85,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                   onClick={() => onNavigate({ page: 'work' })}
                   className={`inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2.5 rounded-lg border font-sans text-[13px] font-bold tracking-[0.02em] transition-colors cursor-pointer ${t.primaryBtn} ${t.focusRing}`}
                 >
-                  <span>Explore Game Design</span>
+                  <span>Explore game design</span>
                   <ArrowRight className="w-4 h-4" strokeWidth={2} />
                 </button>
 
@@ -95,7 +95,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                   onClick={() => onNavigate({ page: 'visual-design' })}
                   className={`inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2.5 rounded-lg border font-sans text-[13px] font-semibold transition-colors cursor-pointer ${t.secondaryBtn} ${t.focusRing}`}
                 >
-                  <span>Visual Design &amp; Arts</span>
+                  <span>Visual design and arts</span>
                 </button>
 
                 {onEnterStudioMode && (
@@ -106,7 +106,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                     className={`hidden md:inline-flex items-center justify-center gap-2 min-h-[44px] px-4 py-2.5 rounded-lg border font-sans text-[13px] font-semibold transition-colors cursor-pointer ${t.secondaryBtn} ${t.focusRing}`}
                   >
                     <Box className={`w-4 h-4 ${t.accentText}`} strokeWidth={1.85} />
-                    <span>Enter 3D Studio</span>
+                    <span>Enter 3D studio</span>
                   </button>
                 )}
 
@@ -128,31 +128,31 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 <div
                   className={`font-mono text-[11px] uppercase tracking-[0.08em] mb-3 ${t.textMuted}`}
                 >
-                  Portfolio Index
+                  Portfolio index
                 </div>
                 <div className={`divide-y ${t.border} border-y ${t.border}`}>
                   {[
                     {
                       num: '01',
-                      label: 'Game Design Archive',
+                      label: 'Game design archive',
                       meta: `${gameDesignProjects.length} Projects`,
                       route: { page: 'work' } as PortfolioRoute,
                     },
                     {
                       num: '02',
-                      label: 'Visual Design & Behance',
+                      label: 'Visual design and Behance',
                       meta: `${visualDesignProjects.length + BEHANCE_SHOWCASE_PROJECTS.length} Works`,
                       route: { page: 'visual-design' } as PortfolioRoute,
                     },
                     {
                       num: '03',
-                      label: 'Curriculum Vitae',
+                      label: 'Curriculum vitae',
                       meta: 'Experience · Tools',
                       route: { page: 'resume' } as PortfolioRoute,
                     },
                     {
                       num: '04',
-                      label: 'Studio Contact',
+                      label: 'Studio contact',
                       meta: 'Direct Mail & Socials',
                       route: { page: 'contact' } as PortfolioRoute,
                     },
@@ -210,7 +210,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               <h2
                 className={`mt-1.5 font-sans text-2xl sm:text-3xl font-bold tracking-[-0.02em] ${t.textPrimary}`}
               >
-                Featured Case Studies
+                Featured case studies
               </h2>
             </div>
 
@@ -299,12 +299,12 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               <h2
                 className={`mt-1.5 font-sans text-2xl sm:text-[28px] font-bold tracking-[-0.02em] ${t.textPrimary}`}
               >
-                Systems, Space &amp; Craft
+                From GCFA painting to M.Des game systems
               </h2>
               <p className={`mt-3 font-sans text-sm leading-relaxed ${t.textSecondary}`}>
-                Combining fine-art foundations from GCFA Chennai with Master of
-                Design training in Game Design to ship readable mechanics,
-                responsive player onboarding, and cohesive visual direction.
+                Traditional colour and figure work from GCFA Chennai meets M.Des
+                game systems training across Unity prototypes, level flows, and
+                UI case studies.
               </p>
               <button
                 type="button"

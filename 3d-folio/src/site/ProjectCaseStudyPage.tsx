@@ -226,7 +226,11 @@ export const ProjectCaseStudyPage: React.FC<ProjectCaseStudyPageProps> = ({
                           ? 'Sketchfab'
                           : media.kind === 'vimeo'
                             ? 'Vimeo'
-                            : 'YouTube'}
+                            : media.kind === 'youtube'
+                              ? 'YouTube'
+                              : media.embedUrl
+                                ? 'Open Fullscreen'
+                                : media.label}
                     </span>
                     <ArrowUpRight className="w-3.5 h-3.5" />
                   </a>
@@ -305,7 +309,7 @@ export const ProjectCaseStudyPage: React.FC<ProjectCaseStudyPageProps> = ({
               01 · Overview
             </p>
             <h2 className={`mt-1.5 font-sans text-2xl font-bold tracking-[-0.02em] ${t.textPrimary}`}>
-              Context &amp; Scope
+              Context and scope
             </h2>
             <p className={`mt-3 font-sans text-[15px] leading-[1.68] ${t.textSecondary}`}>
               {project.overview}
@@ -317,7 +321,7 @@ export const ProjectCaseStudyPage: React.FC<ProjectCaseStudyPageProps> = ({
               02 · Contribution
             </p>
             <h2 className={`mt-1.5 font-sans text-2xl font-bold tracking-[-0.02em] ${t.textPrimary}`}>
-              What I Owned &amp; Built
+              What I built
             </h2>
             <ul className={`mt-3 divide-y ${t.border} border-y ${t.border}`}>
               {project.contribution.map((item, idx) => (
@@ -341,7 +345,7 @@ export const ProjectCaseStudyPage: React.FC<ProjectCaseStudyPageProps> = ({
               Core Architecture
             </p>
             <h2 className={`mt-1.5 font-sans text-2xl font-bold tracking-[-0.02em] ${t.textPrimary}`}>
-              Connected System Loop
+              Connected system loop
             </h2>
             <div className="mt-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
               {project.systemLoop.map((step) => (
@@ -436,7 +440,7 @@ export const ProjectCaseStudyPage: React.FC<ProjectCaseStudyPageProps> = ({
                   06 · Process &amp; Plates
                 </p>
                 <h2 className={`mt-1 font-sans text-2xl font-bold tracking-[-0.02em] ${t.textPrimary}`}>
-                  Click-to-Zoom Media Gallery
+                  Click-to-zoom media gallery
                 </h2>
               </div>
               <span className={`font-mono text-xs tabular-nums ${t.textMuted}`}>

@@ -182,7 +182,7 @@ export const BehanceShowcasePanel: React.FC<BehanceShowcasePanelProps> = ({
                     isNightMode ? 'text-[#F8FAFC]' : 'text-[#142024]'
                   }`}
                 >
-                  {selectedProject ? selectedProject.title : 'All Behance Works'}
+                  {selectedProject ? selectedProject.title : 'All Behance works'}
                 </h2>
                 <p
                   className={`mt-1 text-xs sm:text-[13px] leading-relaxed ${

@@ -91,7 +91,7 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({
                 }
               }}
               className={`md:hidden inline-flex items-center gap-1.5 min-h-[44px] px-3 rounded-lg border font-mono text-[11px] uppercase tracking-wider font-medium transition-colors cursor-pointer whitespace-nowrap ${t.secondaryBtn} ${t.focusRing}`}
-              title="Return to 2D Accessible View"
+              title="Return to 2D studio view"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
               <span>Workspace</span>
@@ -167,7 +167,7 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({
               <button
                 type="button"
                 onClick={() => onSelectWorkspaceMode('3d')}
-                title="3D Spatial Room"
+                title="3D studio room"
                 className={`inline-flex items-center justify-center h-7 px-3 rounded-full font-sans text-xs font-extrabold uppercase tracking-[0.04em] cursor-pointer transition-colors ${
                   viewMode === '3d' ? t.primaryBtn : `${t.textSecondary} hover:${t.textPrimary}`
                 } ${t.focusRing}`}
@@ -177,7 +177,7 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({
               <button
                 type="button"
                 onClick={() => onSelectWorkspaceMode('2d')}
-                title="Switch to 2D Accessible View"
+                title="Switch to 2D studio view"
                 className={`inline-flex items-center justify-center h-7 px-3 rounded-full font-sans text-xs font-extrabold uppercase tracking-[0.04em] cursor-pointer transition-colors ${
                   viewMode === '2d' ? t.primaryBtn : `${t.textSecondary} hover:${t.textPrimary}`
                 } ${t.focusRing}`}
@@ -207,8 +207,8 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({
             target="_blank"
             rel="noopener noreferrer"
             data-testid="external-deendesigns-link"
-            aria-label="Open legacy deendesigns.in page in new tab"
-            title="Open legacy deendesigns.in page in new tab"
+            aria-label="Open archived static page on deendesigns.in"
+            title="Open archived static page on deendesigns.in"
             className={`inline-flex items-center justify-center min-w-[44px] min-h-[44px] md:min-w-[40px] md:min-h-[40px] md:w-10 md:h-10 rounded-lg border transition-colors ${t.secondaryBtn} ${t.focusRing}`}
           >
             <ArrowUpRight className="w-4 h-4" strokeWidth={1.85} />
