@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 540">
+  <title>DGD Main Pattern — Play &amp; Control Matrix</title>
+<rect width="1200" height="540" fill="#3680FF"/>
+<circle cx="85" cy="48" r="11" fill="#C6FF00"/><circle cx="85" cy="100" r="11" fill="#FFFFFF"/><circle cx="59" cy="74" r="11" fill="#FFFFFF"/><circle cx="111" cy="74" r="11" fill="#0B1530"/>
+<path d="M225 48 h16 v18 h18 v16 h-18 v18 h-16 v-18 h-18 v-16 h18 z" fill="#172E83"/>
+<circle cx="381" cy="48" r="11" fill="#C6FF00"/><circle cx="381" cy="100" r="11" fill="#FFFFFF"/><circle cx="355" cy="74" r="11" fill="#FFFFFF"/><circle cx="407" cy="74" r="11" fill="#0B1530"/>
+<path d="M521 48 h16 v18 h18 v16 h-18 v18 h-16 v-18 h-18 v-16 h18 z" fill="#172E83"/>
+<circle cx="677" cy="48" r="11" fill="#C6FF00"/><circle cx="677" cy="100" r="11" fill="#FFFFFF"/><circle cx="651" cy="74" r="11" fill="#FFFFFF"/><circle cx="703" cy="74" r="11" fill="#0B1530"/>
+<path d="M817 48 h16 v18 h18 v16 h-18 v18 h-16 v-18 h-18 v-16 h18 z" fill="#172E83"/>
+<circle cx="973" cy="48" r="11" fill="#C6FF00"/><circle cx="973" cy="100" r="11" fill="#FFFFFF"/><circle cx="947" cy="74" r="11" fill="#FFFFFF"/><circle cx="999" cy="74" r="11" fill="#0B1530"/>
+<path d="M1113 48 h16 v18 h18 v16 h-18 v18 h-16 v-18 h-18 v-16 h18 z" fill="#172E83"/>
+<path d="M77 178 h16 v18 h18 v16 h-18 v18 h-16 v-18 h-18 v-16 h18 z" fill="#172E83"/>
+<circle cx="233" cy="178" r="11" fill="#C6FF00"/><circle cx="233" cy="230" r="11" fill="#FFFFFF"/><circle cx="207" cy="204" r="11" fill="#FFFFFF"/><circle cx="259" cy="204" r="11" fill="#0B1530"/>
+<path d="M373 178 h16 v18 h18 v16 h-18 v18 h-16 v-18 h-18 v-16 h18 z" fill="#172E83"/>
+<circle cx="529" cy="178" r="11" fill="#C6FF00"/><circle cx="529" cy="230" r="11" fill="#FFFFFF"/><circle cx="503" cy="204" r="11" fill="#FFFFFF"/><circle cx="555" cy="204" r="11" fill="#0B1530"/>
+<path d="M669 178 h16 v18 h18 v16 h-18 v18 h-16 v-18 h-18 v-16 h18 z" fill="#172E83"/>
+<circle cx="825" cy="178" r="11" fill="#C6FF00"/><circle cx="825" cy="230" r="11" fill="#FFFFFF"/><circle cx="799" cy="204" r="11" fill="#FFFFFF"/><circle cx="851" cy="204" r="11" fill="#0B1530"/>
+<path d="M965 178 h16 v18 h18 v16 h-18 v18 h-16 v-18 h-18 v-16 h18 z" fill="#172E83"/>
+<circle cx="1121" cy="178" r="11" fill="#C6FF00"/><circle cx="1121" cy="230" r="11" fill="#FFFFFF"/><circle cx="1095" cy="204" r="11" fill="#FFFFFF"/><circle cx="1147" cy="204" r="11" fill="#0B1530"/>
+<circle cx="85" cy="308" r="11" fill="#C6FF00"/><circle cx="85" cy="360" r="11" fill="#FFFFFF"/><circle cx="59" cy="334" r="11" fill="#FFFFFF"/><circle cx="111" cy="334" r="11" fill="#0B1530"/>
+<path d="M225 308 h16 v18 h18 v16 h-18 v18 h-16 v-18 h-18 v-16 h18 z" fill="#172E83"/>
+<circle cx="381" cy="308" r="11" fill="#C6FF00"/><circle cx="381" cy="360" r="11" fill="#FFFFFF"/><circle cx="355" cy="334" r="11" fill="#FFFFFF"/><circle cx="407" cy="334" r="11" fill="#0B1530"/>
+<path d="M521 308 h16 v18 h18 v16 h-18 v18 h-16 v-18 h-18 v-16 h18 z" fill="#172E83"/>
+<circle cx="677" cy="308" r="11" fill="#C6FF00"/><circle cx="677" cy="360" r="11" fill="#FFFFFF"/><circle cx="651" cy="334" r="11" fill="#FFFFFF"/><circle cx="703" cy="334" r="11" fill="#0B1530"/>
+<path d="M817 308 h16 v18 h18 v16 h-18 v18 h-16 v-18 h-18 v-16 h18 z" fill="#172E83"/>
+<circle cx="973" cy="308" r="11" fill="#C6FF00"/><circle cx="973" cy="360" r="11" fill="#FFFFFF"/><circle cx="947" cy="334" r="11" fill="#FFFFFF"/><circle cx="999" cy="334" r="11" fill="#0B1530"/>
+<path d="M1113 308 h16 v18 h18 v16 h-18 v18 h-16 v-18 h-18 v-16 h18 z" fill="#172E83"/>
+<path d="M77 438 h16 v18 h18 v16 h-18 v18 h-16 v-18 h-18 v-16 h18 z" fill="#172E83"/>
+<circle cx="233" cy="438" r="11" fill="#C6FF00"/><circle cx="233" cy="490" r="11" fill="#FFFFFF"/><circle cx="207" cy="464" r="11" fill="#FFFFFF"/><circle cx="259" cy="464" r="11" fill="#0B1530"/>
+<path d="M373 438 h16 v18 h18 v16 h-18 v18 h-16 v-18 h-18 v-16 h18 z" fill="#172E83"/>
+<circle cx="529" cy="438" r="11" fill="#C6FF00"/><circle cx="529" cy="490" r="11" fill="#FFFFFF"/><circle cx="503" cy="464" r="11" fill="#FFFFFF"/><circle cx="555" cy="464" r="11" fill="#0B1530"/>
+<path d="M669 438 h16 v18 h18 v16 h-18 v18 h-16 v-18 h-18 v-16 h18 z" fill="#172E83"/>
+<circle cx="825" cy="438" r="11" fill="#C6FF00"/><circle cx="825" cy="490" r="11" fill="#FFFFFF"/><circle cx="799" cy="464" r="11" fill="#FFFFFF"/><circle cx="851" cy="464" r="11" fill="#0B1530"/>
+<path d="M965 438 h16 v18 h18 v16 h-18 v18 h-16 v-18 h-18 v-16 h18 z" fill="#172E83"/>
+<circle cx="1121" cy="438" r="11" fill="#C6FF00"/><circle cx="1121" cy="490" r="11" fill="#FFFFFF"/><circle cx="1095" cy="464" r="11" fill="#FFFFFF"/><circle cx="1147" cy="464" r="11" fill="#0B1530"/>
+<circle cx="973" cy="204" r="11" fill="#C6FF00"/>
+</svg>

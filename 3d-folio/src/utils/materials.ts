@@ -368,6 +368,7 @@ export type InteractiveMonitorDisplay = {
     projects: PortfolioProject[],
     persona?: 'default' | 'visuals',
   ) => void;
+  readyPromise?: Promise<void>;
 };
 
 /**
@@ -398,20 +399,47 @@ export function createInteractiveMonitorDisplay(
     aspect: 16 / 9,
   };
 
-  const preloadProjectImages = (projects: PortfolioProject[]) => {
-    if (typeof Image === 'undefined') return;
-    projects.slice(0, 4).forEach((proj, idx) => {
-      loadedImages[idx] = null;
-      const img = new Image();
-      img.crossOrigin = 'anonymous';
-      img.onload = () => {
-        if (activeCuratedProjects[idx]?.id === proj.id) {
-          loadedImages[idx] = img;
-          redraw(lastState);
-        }
-      };
-      img.src = proj.thumbnail;
-    });
+  const preloadProjectImages = (projects: PortfolioProject[]): Promise<void> => {
+    if (typeof Image === 'undefined') return Promise.resolve();
+    const loads = projects.slice(0, 4).map(
+      (proj, idx) =>
+        new Promise<void>((resolve) => {
+          loadedImages[idx] = null;
+          const img = new Image();
+          let settled = false;
+          const done = () => {
+            if (settled) return;
+            settled = true;
+            resolve();
+          };
+          img.crossOrigin = 'anonymous';
+          img.decoding = 'async';
+          img.onload = () => {
+            const commit = () => {
+              if (activeCuratedProjects[idx]?.id === proj.id) {
+                loadedImages[idx] = img;
+                redraw(lastState);
+              }
+              done();
+            };
+            if (typeof img.decode === 'function') {
+              void img.decode().catch(() => undefined).then(commit);
+            } else {
+              commit();
+            }
+          };
+          img.onerror = done;
+          img.src = proj.thumbnail;
+          if (img.complete && img.naturalWidth > 0) {
+            if (activeCuratedProjects[idx]?.id === proj.id) {
+              loadedImages[idx] = img;
+              redraw(lastState);
+            }
+            done();
+          }
+        }),
+    );
+    return Promise.all(loads).then(() => undefined);
   };
 
   const drawRoundedRect = (
@@ -769,7 +797,9 @@ export function createInteractiveMonitorDisplay(
   };
 
   // Preload the 4 verified project thumbnails asynchronously and re-render canvas texture
-  preloadProjectImages(activeCuratedProjects);
+  let currentReadyPromise: Promise<void> = preloadProjectImages(
+    activeCuratedProjects,
+  );
 
   redraw(lastState);
 
@@ -785,11 +815,18 @@ export function createInteractiveMonitorDisplay(
     if (sameOrder) return;
     activeCuratedProjects = nextList;
     activePersona = persona;
-    preloadProjectImages(activeCuratedProjects);
+    currentReadyPromise = preloadProjectImages(activeCuratedProjects);
     redraw(lastState);
   };
 
-  return { texture, redraw, setCuratedProjects };
+  return {
+    texture,
+    redraw,
+    setCuratedProjects,
+    get readyPromise() {
+      return currentReadyPromise;
+    },
+  };
 }
 
 /**
@@ -1090,13 +1127,36 @@ export function createBrandPlaqueTexture(
 
   renderPlaque(null);
 
-  if (cert.logoUrl && typeof Image !== 'undefined') {
-    const img = new Image();
-    img.crossOrigin = 'anonymous';
-    img.onload = () => {
-      renderPlaque(img);
-    };
-    img.src = cert.logoUrl;
+  const plaqueLogoUrl = cert.logoUrl;
+  if (plaqueLogoUrl && typeof Image !== 'undefined') {
+    tex.userData.readyPromise = new Promise<void>((resolve) => {
+      const img = new Image();
+      let settled = false;
+      const done = () => {
+        if (settled) return;
+        settled = true;
+        resolve();
+      };
+      img.crossOrigin = 'anonymous';
+      img.decoding = 'async';
+      img.onload = () => {
+        const paint = () => {
+          renderPlaque(img);
+          done();
+        };
+        if (typeof img.decode === 'function') {
+          void img.decode().catch(() => undefined).then(paint);
+        } else {
+          paint();
+        }
+      };
+      img.onerror = done;
+      img.src = plaqueLogoUrl;
+      if (img.complete && img.naturalWidth > 0) {
+        renderPlaque(img);
+        done();
+      }
+    });
   }
 
   return tex;
@@ -1848,21 +1908,42 @@ export function createDeenLogoTexture(
   tex.needsUpdate = true;
 
   if (typeof Image !== 'undefined') {
-    const img = new Image();
-    img.crossOrigin = 'anonymous';
-    img.onload = () => {
-      ctx.clearRect(0, 0, 512, 512);
-      ctx.save();
-      ctx.shadowColor = 'rgba(7, 32, 38, 0.16)';
-      ctx.shadowBlur = 12;
-      ctx.shadowOffsetX = -5;
-      ctx.shadowOffsetY = 6;
-      const pad = 16;
-      ctx.drawImage(img, pad, pad, 512 - pad * 2, 512 - pad * 2);
-      ctx.restore();
-      tex.needsUpdate = true;
-    };
-    img.src = '/assets/aistudio/Deenlogo_b036336c.svg';
+    tex.userData.readyPromise = new Promise<void>((resolve) => {
+      const img = new Image();
+      let settled = false;
+      const done = () => {
+        if (settled) return;
+        settled = true;
+        resolve();
+      };
+      const drawLogo = () => {
+        ctx.clearRect(0, 0, 512, 512);
+        ctx.save();
+        ctx.shadowColor = 'rgba(7, 32, 38, 0.16)';
+        ctx.shadowBlur = 12;
+        ctx.shadowOffsetX = -5;
+        ctx.shadowOffsetY = 6;
+        const pad = 16;
+        ctx.drawImage(img, pad, pad, 512 - pad * 2, 512 - pad * 2);
+        ctx.restore();
+        tex.needsUpdate = true;
+        done();
+      };
+      img.crossOrigin = 'anonymous';
+      img.decoding = 'async';
+      img.onload = () => {
+        if (typeof img.decode === 'function') {
+          void img.decode().catch(() => undefined).then(drawLogo);
+        } else {
+          drawLogo();
+        }
+      };
+      img.onerror = done;
+      img.src = '/assets/aistudio/Deenlogo_b036336c.svg';
+      if (img.complete && img.naturalWidth > 0) {
+        drawLogo();
+      }
+    });
   }
 
   return tex;

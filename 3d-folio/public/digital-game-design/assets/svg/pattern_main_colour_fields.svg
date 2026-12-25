@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 540">
+  <title>DGD Main Pattern — Overlapping Colour Fields</title>
+<rect width="1200" height="540" fill="#3680FF"/>
+<polygon points="0,0 740,0 560,540 0,540" fill="#172E83"/>
+<polygon points="480,0 1020,0 840,540 300,540" fill="#C6FF00"/>
+<circle cx="960" cy="140" r="90" fill="#0B1530"/>
+<circle cx="960" cy="140" r="38" fill="#FFFFFF"/>
+<path d="M180 180 h48 v54 h54 v48 h-54 v54 h-48 v-54 h-54 v-48 h54 z" fill="#C6FF00"/>
+<path d="M620 310 h48 v54 h54 v48 h-54 v54 h-48 v-54 h-54 v-48 h54 z" fill="#0B1530"/>
+</svg>

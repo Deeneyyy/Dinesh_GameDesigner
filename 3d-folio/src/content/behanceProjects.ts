@@ -51,6 +51,18 @@ export const BEHANCE_SHOWCASE_PROJECTS: BehanceShowcaseProject[] = [
     accentHex: '#22C55E',
   },
   {
+    id: 'behance-184620287',
+    behanceId: 184620287,
+    title: 'Digital Game Design, Identity & Motion',
+    category: 'Brand Identity & Motion System',
+    year: '2026',
+    appreciations: 1,
+    views: 32,
+    imagePath: '/assets/behance/digital-game-design-logo.png',
+    behanceUrl: '/digital-game-design/index.html',
+    accentHex: '#3680FF',
+  },
+  {
     id: 'behance-195796309',
     behanceId: 195796309,
     title: 'Enhance Google Pay Experience',
@@ -110,19 +122,6 @@ export const BEHANCE_SHOWCASE_PROJECTS: BehanceShowcaseProject[] = [
     imagePath: '/assets/behance/edge-runner-20.png',
     behanceUrl: 'https://www.behance.net/gallery/182235817/Edge-Runner-20',
     accentHex: '#F59E0B',
-  },
-  {
-    id: 'behance-184620287',
-    behanceId: 184620287,
-    title: 'Digital Game Design Logo',
-    category: 'Brand & Logo Identity',
-    year: '2023',
-    appreciations: 1,
-    views: 32,
-    imagePath: '/assets/behance/digital-game-design-logo.png',
-    behanceUrl:
-      'https://www.behance.net/gallery/184620287/Digital-Game-Design-Logo',
-    accentHex: '#10B981',
   },
   {
     id: 'behance-184692233',
@@ -441,6 +440,7 @@ export function resolveBehanceScreenUV(
 
 export const BEHANCE_TO_NATIVE_PROJECT_SLUG: Record<string, string> = {
   'behance-double-stats': 'double-stats',
+  'behance-184620287': 'digital-game-design',
   'behance-182340095': 'octophase',
   'behance-184691717': 'octapuss',
   'behance-182136195': 'edge-runner',

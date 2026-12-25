@@ -26,6 +26,9 @@ export type LoadingScreenProps = {
   phase?: AssemblyPhaseId;
   beatState?: AssemblyBeatState;
   beatStateRef?: React.MutableRefObject<AssemblyBeatState>;
+  progressRef?: React.MutableRefObject<number>;
+  phaseRef?: React.MutableRefObject<AssemblyPhaseId>;
+  stageTagRef?: React.MutableRefObject<string | null>;
   isReady: boolean;
   errorMessage?: string | null;
   onRetry?: () => void;
@@ -189,6 +192,9 @@ export const LoadingScreen: React.FC<LoadingScreenProps> = ({
   phase = 'foundation',
   beatState,
   beatStateRef,
+  progressRef,
+  phaseRef,
+  stageTagRef,
   isReady,
   errorMessage,
   onRetry,
@@ -304,6 +310,9 @@ export const LoadingScreen: React.FC<LoadingScreenProps> = ({
     phase,
     beatState: beatState ?? { beatIndex: 0, beatFraction: 0, pulse: 1 },
     beatStateRef,
+    progressRef,
+    phaseRef,
+    stageTagRef,
     isReady,
     errorMessage,
     onPeelComplete,
@@ -313,6 +322,9 @@ export const LoadingScreen: React.FC<LoadingScreenProps> = ({
     phase,
     beatState: beatState ?? { beatIndex: 0, beatFraction: 0, pulse: 1 },
     beatStateRef,
+    progressRef,
+    phaseRef,
+    stageTagRef,
     isReady,
     errorMessage,
     onPeelComplete,
@@ -394,9 +406,8 @@ export const LoadingScreen: React.FC<LoadingScreenProps> = ({
     let cachedPctTextWidth = 110;
     let cachedStageTextWidth = 154;
     let lastRenderedPct = -1;
-    let lastRenderedPhase: AssemblyPhaseId | '' = '';
-    let lastMeasuredPct = -1;
-    let lastMeasuredPhase: AssemblyPhaseId | '' = '';
+    let lastRenderedStageTag = '';
+    let lastMeasuredStageTag = '';
     let lastMeasuredWidth = -1;
     let fontsDirty = true;
 
@@ -423,13 +434,20 @@ export const LoadingScreen: React.FC<LoadingScreenProps> = ({
       const timeSec = nowMs * 0.001;
 
       const {
-        progress: rawProg,
-        phase: curPhase,
+        progress: propProg,
+        phase: propPhase,
         beatState: propBeat,
         beatStateRef: liveBeatRef,
+        progressRef: liveProgressRef,
+        phaseRef: livePhaseRef,
+        stageTagRef: liveStageTagRef,
         isReady: readyNow,
         errorMessage: errMsg,
       } = latestPropsRef.current;
+      const rawProg = liveProgressRef ? liveProgressRef.current : propProg;
+      const curPhase = livePhaseRef ? livePhaseRef.current : propPhase;
+      const curStageTag =
+        liveStageTagRef?.current ?? PHASE_SHORT_NAMES[curPhase] ?? 'LOADING';
       const curBeat = liveBeatRef ? liveBeatRef.current : propBeat;
 
       if (readyNow && !errMsg && !dropTriggered) {
@@ -487,37 +505,34 @@ export const LoadingScreen: React.FC<LoadingScreenProps> = ({
       );
       bottomSpineRef.current?.setAttribute('d', buildClothSpinePath(bottomSim));
 
-      // Update textContent ONLY when pct or phase actually changes
-      if (pct !== lastRenderedPct || curPhase !== lastRenderedPhase) {
+      // Update textContent ONLY when pct or stage tag actually changes
+      if (pct !== lastRenderedPct || curStageTag !== lastRenderedStageTag) {
         lastRenderedPct = pct;
-        lastRenderedPhase = curPhase;
+        lastRenderedStageTag = curStageTag;
         if (pctTextPathRef.current) {
           pctTextPathRef.current.textContent = `${pct}% LOADING`;
         }
         if (stageTextPathRef.current) {
-          const shortPhase = PHASE_SHORT_NAMES[curPhase] ?? 'LOADING';
-          stageTextPathRef.current.textContent = `${shortPhase}... ${pct}%`;
+          stageTextPathRef.current.textContent = `${curStageTag}... ${pct}%`;
         }
       }
 
-      // Measure SVG text lengths ONLY when text, viewport width, or font-ready state changed
+      // Measure SVG text lengths ONLY when stage label, viewport width, or font-ready state changes (zero per-% forced reflows)
       if (
         fontsDirty ||
-        pct !== lastMeasuredPct ||
-        curPhase !== lastMeasuredPhase ||
+        curStageTag !== lastMeasuredStageTag ||
         curW !== lastMeasuredWidth
       ) {
         fontsDirty = false;
-        lastMeasuredPct = pct;
-        lastMeasuredPhase = curPhase;
+        lastMeasuredStageTag = curStageTag;
         lastMeasuredWidth = curW;
         try {
           const cLen = constructionTextElRef.current?.getComputedTextLength();
           if (cLen && cLen > 40) cachedConstructionTextWidth = cLen;
           const pLen = pctTextElRef.current?.getComputedTextLength();
-          if (pLen && pLen > 20) cachedPctTextWidth = Math.max(96, pLen);
+          if (pLen && pLen > 20) cachedPctTextWidth = Math.max(114, pLen);
           const sLen = stageTextElRef.current?.getComputedTextLength();
-          if (sLen && sLen > 20) cachedStageTextWidth = Math.max(128, sLen);
+          if (sLen && sLen > 20) cachedStageTextWidth = Math.max(138, sLen);
         } catch {
           // Ignore SVG layout measurement errors in headless environments
         }
@@ -658,7 +673,12 @@ export const LoadingScreen: React.FC<LoadingScreenProps> = ({
     return null;
   }
 
-  const clampedPercent = Math.max(0, Math.min(100, Math.round(progress)));
+  const clampedPercent = Math.max(
+    0,
+    Math.min(100, Math.round(progressRef ? progressRef.current : progress)),
+  );
+  const initialStageLabel =
+    stageTagRef?.current ?? PHASE_SHORT_NAMES[phase] ?? 'LOADING';
 
   return (
     <div
@@ -882,7 +902,7 @@ export const LoadingScreen: React.FC<LoadingScreenProps> = ({
               startOffset={`${(STAGE_END_U * 100).toFixed(1)}%`}
               textAnchor="end"
             >
-              {PHASE_SHORT_NAMES[phase]}... {clampedPercent}%
+              {initialStageLabel}... {clampedPercent}%
             </textPath>
           </text>
         </g>

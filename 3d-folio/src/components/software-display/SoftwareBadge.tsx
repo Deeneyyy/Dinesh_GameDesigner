@@ -368,37 +368,44 @@ function getOrLoadSvgBadgeTexture(
         const img = new Image();
         img.decoding = 'async';
         img.onload = () => {
-          drawBackdrop();
-          const aspect = vbW / vbH;
-          const logoFillRatio =
-            aspect > 2.2
-              ? 0.84
-              : tool.badgeShape === 'rounded-square'
-                ? 0.72
-                : 0.64;
-          const maxLogoBox = size * logoFillRatio;
-          let drawW = maxLogoBox;
-          let drawH = maxLogoBox;
-          if (aspect > 1) {
-            drawH = maxLogoBox / aspect;
-          } else if (aspect < 1) {
-            drawW = maxLogoBox * aspect;
+          const drawLogoOnCanvas = () => {
+            drawBackdrop();
+            const aspect = vbW / vbH;
+            const logoFillRatio =
+              aspect > 2.2
+                ? 0.84
+                : tool.badgeShape === 'rounded-square'
+                  ? 0.72
+                  : 0.64;
+            const maxLogoBox = size * logoFillRatio;
+            let drawW = maxLogoBox;
+            let drawH = maxLogoBox;
+            if (aspect > 1) {
+              drawH = maxLogoBox / aspect;
+            } else if (aspect < 1) {
+              drawW = maxLogoBox * aspect;
+            }
+            const dx = (size - drawW) * 0.5;
+            const dy = (size - drawH) * 0.5;
+
+            ctx.save();
+            ctx.shadowColor = effectiveIsDarkFace
+              ? 'rgba(0, 0, 0, 0.48)'
+              : 'rgba(18, 20, 24, 0.16)';
+            ctx.shadowBlur = aspect > 2.2 ? 4 : 10;
+            ctx.shadowOffsetY = aspect > 2.2 ? 2 : 3;
+            ctx.drawImage(img, dx, dy, drawW, drawH);
+            ctx.restore();
+
+            texture.needsUpdate = true;
+            URL.revokeObjectURL(blobUrl);
+            resolve();
+          };
+          if (typeof img.decode === 'function') {
+            void img.decode().catch(() => undefined).then(drawLogoOnCanvas);
+          } else {
+            drawLogoOnCanvas();
           }
-          const dx = (size - drawW) * 0.5;
-          const dy = (size - drawH) * 0.5;
-
-          ctx.save();
-          ctx.shadowColor = effectiveIsDarkFace
-            ? 'rgba(0, 0, 0, 0.48)'
-            : 'rgba(18, 20, 24, 0.16)';
-          ctx.shadowBlur = aspect > 2.2 ? 4 : 10;
-          ctx.shadowOffsetY = aspect > 2.2 ? 2 : 3;
-          ctx.drawImage(img, dx, dy, drawW, drawH);
-          ctx.restore();
-
-          texture.needsUpdate = true;
-          URL.revokeObjectURL(blobUrl);
-          resolve();
         };
         img.onerror = () => {
           URL.revokeObjectURL(blobUrl);

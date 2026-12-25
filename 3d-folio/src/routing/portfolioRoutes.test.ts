@@ -30,11 +30,11 @@ import {
   serializeWorkspaceLocation,
 } from './portfolioRoutes';
 
-test('single source of truth consolidates all 24 deendesigns.in projects with verified local assets', () => {
+test('single source of truth consolidates all 25 deendesigns.in projects with verified local assets', () => {
   assert.equal(featuredProjects.length, 4);
   assert.equal(gameDesignProjects.length, 14);
-  assert.equal(visualDesignProjects.length, 10);
-  assert.equal(allPortfolioProjects.length, 24);
+  assert.equal(visualDesignProjects.length, 11);
+  assert.equal(allPortfolioProjects.length, 25);
 
   const publicRoot = path.join(process.cwd(), 'public');
   for (const project of allPortfolioProjects) {
@@ -220,9 +220,9 @@ test('visualsFeaturedProjects provides 4 curated Visual & Behance projects with 
     visualsFeaturedProjects.map((p) => p.title),
     [
       'Double Stats',
+      'Digital Game Design',
       'Enhance Google Pay Experience',
       'OctoPhase',
-      'Octapuss',
     ],
   );
   const publicRoot = path.join(process.cwd(), 'public');
@@ -237,10 +237,14 @@ test('visualsFeaturedProjects provides 4 curated Visual & Behance projects with 
     'double-stats/showcase/design-doc.html',
     'double-stats/01-tokens/tokens.css',
     'double-stats/02-assets/icon.svg',
+    'digital-game-design/index.html',
+    'digital-game-design/assets/svg/DGD_avatar_favicon.svg',
+    'digital-game-design/assets/video/DGDShowcaseFinal.mp4',
+    'digital-game-design/assets/video/DGDLogoReveal.mp4',
   ]) {
     assert.ok(
       fs.existsSync(path.join(publicRoot, reqFile)),
-      `Staged Double Stats asset missing: ${reqFile}`,
+      `Staged showcase asset missing: ${reqFile}`,
     );
   }
 
@@ -262,6 +266,16 @@ test('visualsFeaturedProjects provides 4 curated Visual & Behance projects with 
         project: visualsFeaturedProjects[1],
       },
     }),
+    { page: 'project', slug: 'digital-game-design' },
+  );
+  assert.deepEqual(
+    resolveRouteForStudioTarget({
+      monitorUvHit: {
+        type: 'project',
+        index: 2,
+        project: visualsFeaturedProjects[2],
+      },
+    }),
     {
       page: 'visual-design',
       tab: 'behance',
@@ -272,8 +286,8 @@ test('visualsFeaturedProjects provides 4 curated Visual & Behance projects with 
     resolveRouteForStudioTarget({
       monitorUvHit: {
         type: 'project',
-        index: 2,
-        project: visualsFeaturedProjects[2],
+        index: 3,
+        project: visualsFeaturedProjects[3],
       },
     }),
     { page: 'project', slug: 'octophase' },
@@ -291,7 +305,8 @@ test('all 22 Visual & Behance showcase projects have valid local thumbnails, URL
     assert.ok(proj.year.length > 0);
     assert.ok(
       proj.behanceUrl.startsWith('https://www.behance.net/') ||
-        proj.behanceUrl.startsWith('/double-stats/'),
+        proj.behanceUrl.startsWith('/double-stats/') ||
+        proj.behanceUrl.startsWith('/digital-game-design/'),
       `Showcase URL for ${proj.id} must be valid`,
     );
 

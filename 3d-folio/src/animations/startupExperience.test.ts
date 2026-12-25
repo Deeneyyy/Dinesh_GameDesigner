@@ -9,6 +9,10 @@ import {
   resolveAssemblyPhaseAtTime,
 } from './roomAssembly';
 import {
+  awaitStartupAssets,
+  collectSceneTextureAssetPromises,
+} from './assetPreloader';
+import {
   buildClothBandPolygonPath,
   buildClothSpinePath,
   createClothSimulation,
@@ -227,4 +231,58 @@ test('Verlet cloth physics stays taut during swaying and performs progressive ad
   }
   assert.equal(hasClothFallenOffScreen(topSim, 900), true);
   assert.equal(topSim.state, 'settled');
+});
+
+test('awaitStartupAssets tracks monotonic readiness, tolerates failed tasks, respects timeoutMs, and collects texture readyPromises', async () => {
+  const progressSteps: number[] = [];
+  let resolveSlow!: () => void;
+  const slowTask = new Promise<void>((r) => {
+    resolveSlow = r;
+  });
+  const failingTask = Promise.reject(new Error('network blip'));
+
+  setTimeout(() => resolveSlow(), 15);
+  const summary = await awaitStartupAssets(
+    [Promise.resolve(), failingTask, slowTask],
+    {
+      includeFonts: false,
+      timeoutMs: 1000,
+      onProgress: (frac) => progressSteps.push(frac),
+    },
+  );
+  assert.equal(summary.totalTasks, 3);
+  assert.equal(summary.settledTasks, 3);
+  assert.equal(summary.timedOut, false);
+  assert.equal(progressSteps[0], 0);
+  assert.equal(progressSteps[progressSteps.length - 1], 1);
+  for (let i = 1; i < progressSteps.length; i++) {
+    assert.ok(progressSteps[i] >= progressSteps[i - 1]);
+  }
+
+  // Timeout cap prevents a stalled network asset from deadlocking scene entry
+  const neverResolves = new Promise<void>(() => {});
+  const capped = await awaitStartupAssets([neverResolves], {
+    includeFonts: false,
+    timeoutMs: 260,
+  });
+  assert.equal(capped.timedOut, true);
+  assert.ok(capped.elapsedMs >= 200);
+
+  // collectSceneTextureAssetPromises discovers texture userData.readyPromise across scene meshes
+  const texScene = new THREE.Scene();
+  const readyA = Promise.resolve();
+  const readyB = Promise.resolve();
+  const texA = new THREE.Texture();
+  texA.userData.readyPromise = readyA;
+  const texB = new THREE.Texture();
+  texB.userData.readyPromise = readyB;
+  texScene.add(
+    new THREE.Mesh(
+      new THREE.PlaneGeometry(1, 1),
+      new THREE.MeshStandardMaterial({ map: texA, emissiveMap: texB }),
+    ),
+  );
+  const collected = collectSceneTextureAssetPromises(texScene);
+  assert.equal(collected.length, 2);
+  assert.ok(collected.includes(readyA) && collected.includes(readyB));
 });

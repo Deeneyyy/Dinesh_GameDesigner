@@ -66,6 +66,10 @@ import {
   resolveAssemblyBeatState,
 } from './animations/roomAssembly';
 import {
+  awaitStartupAssets,
+  collectSceneTextureAssetPromises,
+} from './animations/assetPreloader';
+import {
   InteractiveMonitorDisplay,
   MonitorScreenHit,
   resolveMonitorUvHit,
@@ -580,6 +584,15 @@ export default function App() {
   );
   const assemblyBeatStateRef = useRef<AssemblyBeatState>(
     resolveAssemblyBeatState(0),
+  );
+  const loadingProgressRef = useRef<number>(
+    shouldBypassStartupAnimation() ? 100 : 0,
+  );
+  const assemblyPhaseRef = useRef<AssemblyPhaseId>(
+    shouldBypassStartupAnimation() ? 'lighting' : 'foundation',
+  );
+  const loadingStageTagRef = useRef<string | null>(
+    shouldBypassStartupAnimation() ? null : 'VERIFYING ASSETS',
   );
   const [isDesktopViewport, setIsDesktopViewport] = useState<boolean>(() =>
     typeof window === 'undefined' ? true : window.innerWidth >= 768,
@@ -1486,8 +1499,9 @@ export default function App() {
     THREE.DefaultLoadingManager.onProgress = (_url, loaded, total) => {
       if (total > 0) {
         const ratio = Math.min(1, loaded / total);
-        setLoadingProgress((prev) =>
-          Math.max(prev, Math.round(25 + ratio * 65)),
+        loadingProgressRef.current = Math.max(
+          loadingProgressRef.current,
+          Math.round(5 + ratio * 15),
         );
       }
     };
@@ -1540,8 +1554,7 @@ export default function App() {
       return;
     }
 
-    setLoadingProgress(28);
-    setLoadingStage('Configuring studio lighting & reflections...');
+    loadingProgressRef.current = Math.max(loadingProgressRef.current, 12);
 
     const width = window.innerWidth;
     const height = window.innerHeight;
@@ -1749,8 +1762,7 @@ export default function App() {
     // 6. Build Room, Continuous L-Desk Furniture (with Interactive Drawers, iPad, Apple Pencil, Rolled Canvas, GPU),
     //    Wall Hobby Rack (with Books, Manga/Anime, 3 Academic Certificates & 4 Plaques),
     //    and all 8 Interactive Stations (Monitor + 7 Hobbies)
-    setLoadingProgress(54);
-    setLoadingStage('Constructing L-desk, interactive drawers & studio props...');
+    loadingProgressRef.current = Math.max(loadingProgressRef.current, 16);
 
     const maxAnisotropy = renderer.capabilities.getMaxAnisotropy();
 
@@ -1784,8 +1796,7 @@ export default function App() {
     const rackGroup = buildHobbyRackGroup(maxAnisotropy);
     scene.add(rackGroup);
 
-    setLoadingProgress(76);
-    setLoadingStage('Assembling hobby stations & ESP32 electronics...');
+    loadingProgressRef.current = Math.max(loadingProgressRef.current, 20);
 
     const stationHandles: StationRuntimeHandle[] = HOBBY_STATIONS.map((st) => {
       const handle = createHobbyStationGroup(st, maxAnisotropy);
@@ -1886,8 +1897,7 @@ export default function App() {
     const scratchSoftwareAccent = new THREE.Color();
     let nightBlend = isNightModeRef.current ? 1 : 0;
 
-    setLoadingProgress(92);
-    setLoadingStage('Compiling studio shaders...');
+    loadingProgressRef.current = Math.max(loadingProgressRef.current, 22);
 
     if (!isSoftwareGl) {
       try {
@@ -2958,7 +2968,8 @@ export default function App() {
 
     let loadingCompleteTimer = 0;
     const bypassStartup = shouldBypassStartupAnimation();
-    let lastUiPct = -1;
+    const shouldGateWithStartupPreload =
+      !bypassStartup && viewModeRef.current === '3d';
     let lastUiPhase: AssemblyPhaseId = 'foundation';
 
     const roomAssembly = createRoomAssemblyController({
@@ -2966,12 +2977,9 @@ export default function App() {
       onProgress: (progress, activePhase, beatState) => {
         if (isDisposed) return;
         assemblyBeatStateRef.current = beatState;
-        const pct = Math.max(0, Math.min(100, Math.round(progress * 100)));
-        if (pct !== lastUiPct) {
-          lastUiPct = pct;
-          setLoadingProgress(pct);
-          setLoadingStage(`${PHASE_SHORT_NAMES[activePhase]}... ${pct}%`);
-        }
+        const pct = Math.max(50, Math.min(100, Math.round(50 + progress * 50)));
+        loadingProgressRef.current = pct;
+        assemblyPhaseRef.current = activePhase;
         if (activePhase !== lastUiPhase) {
           lastUiPhase = activePhase;
           setAssemblyPhase(activePhase);
@@ -2989,33 +2997,31 @@ export default function App() {
         loadingCompleteTimer = window.setTimeout(() => {
           if (isDisposed) return;
           lastFrameTime = performance.now();
+          loadingProgressRef.current = 100;
+          loadingStageTagRef.current = null;
           setLoadingProgress(100);
           setLoadingStage('Creative workspace ready.');
           setIsSceneReady(true);
-        }, 220);
+        }, 160);
       },
     });
     roomAssemblyRef.current = roomAssembly;
 
-    if (bypassStartup || viewModeRef.current === '2d') {
+    if (!shouldGateWithStartupPreload) {
       roomAssembly.skipToAssembled();
       interiorLightRevealRef.current = 1;
+      loadingProgressRef.current = 100;
+      loadingStageTagRef.current = null;
       setLoadingProgress(100);
       setAssemblyPhase('lighting');
       setLoadingStage('Creative workspace ready.');
       setIsSceneReady(true);
       setIsTapeSettled(true);
     } else {
-      // Prepare offset transforms + hidden visibility BEFORE frame 0 so there is zero 1-frame flash
-      roomAssembly.prepareInitialState();
-      cameraController.setAssemblyCameraOffset(
-        {
-          pos: [0.54, 0.3, 0.62],
-          target: [0, -0.05, 0],
-          fovDelta: 3.2,
-        },
-        true,
-      );
+      // Keep canvas hidden while textures download/decode and GPU warmup compiles shaders cleanly
+      renderer.domElement.style.visibility = 'hidden';
+      loadingStageTagRef.current = 'VERIFYING ASSETS';
+      loadingProgressRef.current = 24;
     }
 
     function tick() {
@@ -3375,10 +3381,10 @@ export default function App() {
         softwareDisplay.rootGroup.visible =
           !isIsolatedHobby || activeStationId === 'software';
 
-        // Animate the left-wall Behance Showcase reel (skip while hidden in early assembly or isolated views)
+        // Animate the left-wall Behance Showcase reel (skip during assembly or isolated views to avoid mid-tween texture uploads)
         const showBehanceReel =
           roomGroup.visible &&
-          (!isAssemblingNow || roomAssembly.getProgress() >= 0.5) &&
+          !isAssemblingNow &&
           (focusedIndex !== 1 || freeActive);
         behanceController?.update(dt, showBehanceReel);
 
@@ -3661,7 +3667,7 @@ export default function App() {
         );
         if (
           monitorDisplayRef.current &&
-          (!isAssemblingNow || roomAssembly.getProgress() >= 0.5) &&
+          !isAssemblingNow &&
           (isMonitorGalleryActive !== lastMonitorGalleryState ||
             currentProjHover !== lastMonitorHoverIdx ||
             monitorFocusBlend > 0.01 ||
@@ -3850,7 +3856,110 @@ export default function App() {
       }
     }
 
-    tick();
+    const waitAnimationFrame = (): Promise<void> =>
+      new Promise((resolve) => {
+        frameId = requestAnimationFrame(() => resolve());
+      });
+
+    if (!shouldGateWithStartupPreload) {
+      tick();
+    } else {
+      void (async () => {
+        const assetTasks: Promise<unknown>[] = [
+          softwareDisplay.readyPromise,
+          ...collectSceneTextureAssetPromises(scene),
+        ];
+        if (behanceController?.readyPromise) {
+          assetTasks.push(behanceController.readyPromise);
+        }
+        if (monitorDisplayRef.current?.readyPromise) {
+          assetTasks.push(monitorDisplayRef.current.readyPromise);
+        }
+
+        await awaitStartupAssets(assetTasks, {
+          timeoutMs: 5500,
+          includeFonts: true,
+          onProgress: (fraction) => {
+            if (isDisposed) return;
+            loadingProgressRef.current = Math.max(
+              loadingProgressRef.current,
+              Math.round(24 + fraction * 22),
+            );
+          },
+        });
+        if (isDisposed) return;
+
+        loadingStageTagRef.current = 'PREPARING STUDIO';
+        loadingProgressRef.current = Math.max(loadingProgressRef.current, 47);
+
+        // Ensure all dynamic 2D canvas atlases reflect decoded images before GPU upload
+        behanceController?.flushPaint();
+        monitorDisplayRef.current?.redraw({
+          isGalleryActive: false,
+          hoveredProjectIndex: null,
+          pulsePhase: 0,
+          aspect: camera.aspect,
+        });
+
+        // Pre-compile shaders & execute one hidden full-scene warmup render while everything is visible
+        // so all textures, mipmaps, shadow maps, and SSAO buffers reside in VRAM before animation starts.
+        if (!isSoftwareGl) {
+          try {
+            renderer.compile(scene, camera);
+          } catch (err) {
+            console.warn('Warmup shader compile warning:', err);
+          }
+        }
+        if (ssaoPipeline) {
+          ssaoPipeline.setIntensity(computeDynamicSSAOIntensity(0, false));
+          ssaoPipeline.render();
+        } else {
+          renderer.render(scene, camera);
+        }
+        loadingProgressRef.current = 49;
+
+        // Yield one frame so driver texture uploads & compilation settle cleanly before tween frame 0
+        await waitAnimationFrame();
+        if (isDisposed) return;
+
+        if (activeRouteRef.current.page !== 'home') {
+          roomAssembly.skipToAssembled();
+          interiorLightRevealRef.current = 1;
+          loadingProgressRef.current = 100;
+          loadingStageTagRef.current = null;
+          setLoadingProgress(100);
+          setAssemblyPhase('lighting');
+          setLoadingStage('Creative workspace ready.');
+          setIsSceneReady(true);
+          setIsTapeSettled(true);
+          renderer.domElement.style.visibility = 'visible';
+          tick();
+          return;
+        }
+
+        // Now move objects to their offscreen initial choreography positions without exposing any assembled flash
+        roomAssembly.prepareInitialState();
+        cameraController.setAssemblyCameraOffset(
+          {
+            pos: [0.54, 0.3, 0.62],
+            target: [0, -0.05, 0],
+            fovDelta: 3.2,
+          },
+          true,
+        );
+        loadingStageTagRef.current = null;
+        loadingProgressRef.current = 50;
+        renderer.domElement.style.visibility = 'visible';
+
+        await waitAnimationFrame();
+        if (isDisposed) return;
+
+        lastFrameTime = performance.now();
+        hasMarkedFirstRender = true;
+        roomAssembly.playAssembly();
+        tick();
+      })();
+    }
 
     return () => {
       isDisposed = true;
@@ -4020,6 +4129,9 @@ export default function App() {
           stageLabel={loadingStage}
           phase={assemblyPhase}
           beatStateRef={assemblyBeatStateRef}
+          progressRef={loadingProgressRef}
+          phaseRef={assemblyPhaseRef}
+          stageTagRef={loadingStageTagRef}
           isReady={isSceneReady}
           errorMessage={loadingError}
           onRetry={() => {

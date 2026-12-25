@@ -70,58 +70,58 @@ export const featuredProjects: PortfolioProject[] = [
     category: 'Systems & Tactical AI · 2025',
     year: '2025',
     description:
-      'Connected mobile football match design built around 4-3-3 role logic, off-ball AI, motion-matching animation review, and reactive crowd audio.',
+      'Mobile football match design linking touch controls, 4-3-3 teammate movement, motion-matched animations, and reactive stadium crowd audio.',
     overview:
-      'During my Game Designer internship at Terrabyte Technologies, I designed Pro Football as a single system linking player input, tactical roles, motion-matching animations, and match audio.',
-    role: 'Game Designer, Match Systems, Tactical AI, UX / FTUE and Dynamic Audio',
+      'During my Game Designer internship at Terrabyte Technologies, I designed Pro Football so player touch inputs, teammate AI positioning, animations, and stadium crowd audio all respond together during a match.',
+    role: 'Game Designer, Match Systems, Tactical AI, UX / FTUE and Match Audio',
     contribution: [
-      'Documented action intent, assisted controls, input timing, pass/shot variants, defensive actions, and match conditions.',
-      'Designed 4-3-3 and 3-4-3 role positioning matrices and off-ball support triangles across defensive, midfield, and attacking phases.',
-      'Directed context-aware dynamic sound logic linking crowd swell, commentary cues, pitch zones, and shot danger to live match states.',
-      'Conducted motion-matching animation coverage analysis and coordinated feedback across movement and ball-action transitions.',
-      'Designed player journeys, tournament flows, and guided FTUE tutorials for shooting, passing, switching, and tackling.',
+      'Mapped out player touch actions, assisted aiming, input timing, pass and shot types, defending moves, and match rules.',
+      'Set up 4-3-3 and 3-4-3 player positioning zones and off-ball support runs across attack, midfield, and defense.',
+      'Designed match audio rules linking crowd cheers, commentary cues, and shot danger directly to what happens on the pitch.',
+      'Reviewed motion-matching animation clips and worked with animators to smooth out movement and ball touches.',
+      'Built player menus, tournament brackets, and first-match tutorials covering shooting, passing, switching, and tackling.',
     ],
     designObjectives: [
-      'Express rich football intent through compact mobile touch gestures without cluttering the viewport.',
-      'Give solo players intelligent off-ball AI teammates who actively open passing lanes and respect formation shape.',
-      'Ensure FTUE teaches objective, input cue, execution, and resolution inside the first match.',
+      'Keep football passing, shooting, and defending intuitive with compact mobile touch controls.',
+      'Give solo players smart AI teammates who run into open passing lanes and hold their formation shape.',
+      'Teach the first-time player the controls and match goals smoothly during their opening game.',
     ],
     gameplaySystems: [
-      '4-3-3 & 3-4-3 Zonal and Role-Based Pitch Positioning Grid',
-      'Gesture-Driven Ground, Lofted & Through-Ball Assist Heuristics',
-      'Adaptive AI Pressing, Switching & Off-Ball Support State Machine',
-      'Event-Driven Dynamic Stadium Crowd & Pitch Audio Architecture',
+      '4-3-3 & 3-4-3 Pitch Positioning & Role Zones',
+      'Touch-Assisted Ground, Lofted & Through-Ball Passing',
+      'AI Pressing, Player Switching & Off-Ball Support Runs',
+      'Match-Driven Crowd & Pitch Audio Cues',
     ],
     designDecisions: [
-      'Balanced input assistance against player agency by coupling directional swipe magnitude with receiver intent heuristics.',
-      'Replaced rigid lane-locked AI positioning with role-tendency zones so midfielders naturally cover overlapping fullbacks.',
-      'Tied dynamic audio stems to ball progression zones and penalty-box tension rather than isolated button triggers.',
+      'Balanced swipe direction and hold time with gentle aiming assistance so passes go where the player expects.',
+      'Replaced rigid lane AI with flexible positioning zones so midfielders drop in to cover overlapping fullbacks.',
+      'Tied crowd swells and audio stems to dangerous attacks and pitch zones instead of simple button clicks.',
     ],
     systemLoop: [
       {
         code: '01',
         title: 'Player Input',
-        detail: 'Direction, hold duration, swipe/flick intent, and assist weight.',
+        detail: 'Touch direction, hold time, swipe speed, and pass assist.',
       },
       {
         code: '02',
         title: 'Game State',
-        detail: 'Possession, open space, defensive pressure, pitch zone, and match phase.',
+        detail: 'Ball possession, open space, defender pressure, and pitch zone.',
       },
       {
         code: '03',
         title: 'AI Response',
-        detail: 'Support runs, pressing triggers, marking switches, and keeper states.',
+        detail: 'Teammate support runs, pressing triggers, marking, and keeper saves.',
       },
       {
         code: '04',
         title: 'Action Response',
-        detail: 'Ball trajectory, player locomotion, and motion-matching clip selection.',
+        detail: 'Ball curve, player movement, and smooth motion-matched animations.',
       },
       {
         code: '05',
         title: 'Match Feedback',
-        detail: 'Animation punch, dynamic crowd swell, commentary, and HUD confirmation.',
+        detail: 'Hit feel, rising crowd noise, commentary calls, and HUD updates.',
       },
     ],
     tools: [
@@ -134,8 +134,7 @@ export const featuredProjects: PortfolioProject[] = [
     screenshots: [
       {
         src: '/assets/portfolio/pro-football.png',
-        caption:
-          'Pro Football, 4-3-3 tactical AI and match gameplay systems',
+        caption: 'Pro Football · 4-3-3 match AI and gameplay loop',
         metricLabel: 'CASE STUDY COVER',
       },
     ],
@@ -162,57 +161,57 @@ export const featuredProjects: PortfolioProject[] = [
     category: 'Combat Racing & Balancing · 2025',
     year: '2025',
     description:
-      'Combat racing prototype with adaptive AI opponent pressure, weapon pickup balancing, track pacing, and combat hit feedback.',
+      'Arcade combat racer with 6 adaptive AI difficulty levels, weapon pickup balance, track pacing, and 19 custom audio cues.',
     overview:
-      'Built at Terrabyte Technologies for a multi-game mobile platform, Death Race pairs fast driving with rockets, nitro, shields, and health pickups. I owned the lock-and-go entry flow, track battle zones, adaptive AI curves, conditional AI repositioning, sound design, and VFX supervision.',
+      'Built at Terrabyte Technologies for a multi-game mobile platform, Death Race mixes fast arcade racing with rockets, nitro boosts, shields, and repair pickups. I owned the quick entry flow, track battle zones, 6 AI difficulty levels, off-camera opponent catch-up rules, 19 sound cues, and VFX review.',
     role: 'Game Designer, Entry Flow, Track Layout, AI Balancing, Audio and VFX Supervision',
     contribution: [
-      'Designed the lock-and-go entry path from platform hub to live race and staged the tutorial directly inside the first race.',
-      'Planned track zones balancing combat & pressure, resource collection, recovery segments, hazards, and racing lines across Map A, Map B, and the FTUE route.',
-      'Built an adaptive AI classification and datasheet tuning system across Existing, Noob, Easy, New Easy, Medium, and Hard profiles.',
-      'Designed conditional AI repositioning around player-camera visibility when opponents drifted behind due to engine physics constraints.',
-      'Created 19 sound design cues across vehicle, collisions, power-ups, music, and race start, and supervised 22 VFX implementations.',
+      'Cut extra menu steps so players jump straight from the main hub into their first race with an in-race tutorial.',
+      'Mapped out combat sections, recovery stretches, pickup lanes, hazards, and fast racing lines across Map A, Map B, and the tutorial track.',
+      'Tuned 6 AI difficulty levels (Existing, Noob, Easy, New Easy, Medium, and Hard) using performance data sheets.',
+      'Set up rules to quietly reposition trailing AI cars only when out of the player camera view so races stay close.',
+      'Created 19 sound cues for engines, crashes, pickups, music, and countdowns, and supervised 22 VFX effects.',
     ],
     designObjectives: [
-      'Get players from the platform hub into active driving in seconds, not screens.',
-      'Serve both racing veterans and newcomers without relying on one static AI difficulty.',
-      'Keep opponents feeling present and competitive without breaking fairness or popping visibly into view.',
+      'Get players from the main hub onto the track driving in seconds.',
+      'Keep races fun for both new players and fast drivers instead of locking into one flat AI speed.',
+      'Keep AI rivals competitive without cheap pop-ins right in front of the player.',
     ],
     gameplaySystems: [
-      'Lock-and-Go Entry Flow & In-Race Staged FTUE',
-      '5-Zone Combat Track Architecture (Combat, Recovery, Pickups, Hazards, Racing Line)',
-      'Player-Performance Classification & Adaptive AI Datasheet Tuning',
-      'Camera-Aware Conditional AI Repositioning System',
+      'Quick-Start Hub Flow & In-Race First Tutorial',
+      '5-Zone Track Layout (Combat, Recovery, Pickups, Hazards, Racing Line)',
+      '6 Adaptive AI Difficulty Levels & Tuning Sheets',
+      'Off-Camera AI Catch-Up Repositioning',
     ],
     designDecisions: [
-      'Replaced pre-race tutorial popups with sequential in-race prompts while the player is already moving.',
-      'Tuned MaxThrottle, TargetMinSpeed, ShootingProbability, and ShieldingProbability separately per skill bracket so newcomers get room to recover while veterans face aggressive pressure.',
-      'Gated AI catch-up repositioning strictly behind camera sightline and distance thresholds so opponents never pop in front of the player.',
+      'Replaced static popup tutorials with live prompts shown while the player is already steering down the opening stretch.',
+      'Tuned top speed, minimum pace, firing rate, and shield odds separately per difficulty level to reward good driving without punishing newcomers.',
+      'Restricted AI catch-up spawns to hidden spots behind the camera view so opponents feel like they earned their comeback.',
     ],
     systemLoop: [
       {
         code: '01',
-        title: 'Platform Hub -> Play',
-        detail: 'Single-tap entry straight from hero screen into active racing.',
+        title: 'Hub to Track',
+        detail: 'One tap takes the player straight from the home banner onto the starting grid.',
       },
       {
         code: '02',
-        title: 'Route & Pickups',
-        detail: 'Split lines force trade-offs between nitro pads, rockets, shields, and health.',
+        title: 'Lanes & Pickups',
+        detail: 'Split track routes force quick choices between nitro pads, rockets, shields, and health.',
       },
       {
         code: '03',
-        title: 'Adaptive AI Pressure',
-        detail: 'Score classification tunes MaxThrottle, TargetMinSpeed, and weapon odds.',
+        title: 'Adaptive AI Pace',
+        detail: 'Live skill tiers adjust AI speed, throttle, and weapon aggression.',
       },
       {
         code: '04',
-        title: 'Combat & Feedback',
-        detail: '19 audio cues + 22 VFX assets communicate speed, locks, shields, and hits.',
+        title: 'Hits & Feedback',
+        detail: '19 audio cues and 22 VFX effects sell speed boosts, missile locks, shields, and crashes.',
       },
     ],
     metricsNote:
-      '4 pickup types (rockets, nitros, shields, health) · 6 AI tuning profiles · 19 audio cues · 22 supervised VFX items.',
+      '4 pickup types (rockets, nitro, shields, health) · 6 AI difficulty levels · 19 audio cues · 22 supervised VFX effects.',
     tools: [
       'Unity',
       'AI Tuning Datasheets',
@@ -223,7 +222,7 @@ export const featuredProjects: PortfolioProject[] = [
     screenshots: [
       {
         src: '/assets/portfolio/death-race.png',
-        caption: 'Death Race, combat racing loop, FTUE and adaptive AI pressure',
+        caption: 'Death Race · combat racing loop and adaptive AI levels',
         metricLabel: 'CASE STUDY COVER',
       },
     ],
@@ -250,65 +249,65 @@ export const featuredProjects: PortfolioProject[] = [
     category: 'Arena Action & Level Design · 2024',
     year: '2024',
     description:
-      'Toy-scale multiplayer brawler arena with readable sightlines, jump-pad shortcuts, and environmental hazards.',
+      'Toy-scale multiplayer brawler arena designed around vertical jump pads, color-coded landmarks, clear sightlines, and knockback hazards.',
     overview:
-      'Toyland Tussle turns everyday playroom objects into a vertical multiplayer arena. I led spatial blockouts, sightline checks, jump-pad routes, and 3D-printed maquettes.',
-    role: 'Level and Systems Designer, Arena Layout and Encounter Pacing',
+      'Toyland Tussle turns a kid’s playroom into a vertical multiplayer brawler arena. I blocked out the three-tier layout, tested sightlines, placed jump-pad routes, and 3D-printed physical scale models.',
+    role: 'Level and Systems Designer, Arena Layout and Fight Pacing',
     contribution: [
-      'Blocked out multi-tier toyroom arena geometry in Maya and Unreal Engine with clear colour-coded landmarks.',
-      'Designed dynamic environmental hazards and bounce-pad traversal shortcuts connecting lower skirmish zones to high-ground power positions.',
-      'Fabricated physical 3D-printed maquettes to test miniature scale readability and cover proportions.',
+      'Blocked out the three-tier playroom arena in Maya and Unreal Engine using clear color-coded toy landmarks.',
+      'Added knockback hazards and bounce-pad routes linking lower brawl areas to raised vantage points.',
+      'Built 3D-printed physical scale models to check cover sizes and miniature proportions by hand.',
     ],
     designObjectives: [
-      'Make player orientation instantaneous from any spawn point using oversized toy landmarks.',
-      'Eliminate campable high ground by giving every vantage point at least two flanking approaches.',
-      'Blend slapstick physics knockbacks with predictable competitive arena footing.',
+      'Help players spot where they are from any spawn point using oversized toy landmarks.',
+      'Stop campers from holding high ground by giving every raised platform at least two flanking routes.',
+      'Pair bouncy physics knockbacks with predictable platform footing.',
     ],
     gameplaySystems: [
-      'Three-Tier Vertical Arena Flow & Jump-Pad Shortcuts',
-      'Knockback Ring-Out Zones & Environmental Toy Hazards',
-      'Landmark-Driven Sightline & Cover Architecture',
-      'Power-Up Spawn Timing & Central Contest Loop',
+      'Three-Level Arena Flow & Bounce-Pad Shortcuts',
+      'Ring-Out Drop Zones & Playroom Hazards',
+      'Landmark Sightlines & Angled Block Cover',
+      'Center Arena Power-Up Spawn Loop',
     ],
     designDecisions: [
-      'Angled oversized building-block cover at 30-degree offsets to break long sightlines while preserving mid-range brawler visibility.',
-      'Placed high-value power pickups along active traversal routes to force periodic movement across the central arena.',
+      'Turned large building-block cover 30 degrees to break sniper lines while keeping brawls readable.',
+      'Placed power pickups along busy jump routes so players constantly move through the middle of the arena.',
     ],
     tools: ['Unreal Engine', 'Maya', '3ds Max', '3D Printing', 'Greybox Playtesting'],
     screenshots: [
       {
         src: '/assets/portfolio/toyland-tussle.png',
-        caption: 'Toyland Tussle, arena overview and vertical playroom scale',
+        caption: 'Toyland Tussle · playroom arena layout and scale',
         metricLabel: 'COVER ART',
       },
       {
         src: '/assets/case-studies/toyland-tussle/slide-01.png',
-        caption: 'Spatial Concept, Scale Landmarks & Level Flow Breakdown',
+        caption: 'Toy landmarks and early level flow map',
         metricLabel: 'SLIDE 01',
       },
       {
         src: '/assets/case-studies/toyland-tussle/slide-02.png',
-        caption: 'Arena Sightline Mapping & Multi-Tier Traversal Routes',
+        caption: 'Sightline checks and multi-level jump routes',
         metricLabel: 'SLIDE 02',
       },
       {
         src: '/assets/case-studies/toyland-tussle/slide-03.png',
-        caption: 'Environmental Hazards, Jump Pads & Encounter Pacing',
+        caption: 'Hazards, bounce pads, and fight pacing',
         metricLabel: 'SLIDE 03',
       },
       {
         src: '/assets/case-studies/toyland-tussle/slide-04.png',
-        caption: '3D Blockout Geometry & Cover Proportions',
+        caption: '3D blockout shapes and cover sizes',
         metricLabel: 'SLIDE 04',
       },
       {
         src: '/assets/case-studies/toyland-tussle/slide-05.png',
-        caption: 'Playtest Iteration & Arena Contest Zones',
+        caption: 'Playtest notes and center contest zones',
         metricLabel: 'SLIDE 05',
       },
       {
         src: '/assets/case-studies/toyland-tussle/slide-06.png',
-        caption: 'Final Environment Polish & Lighting Readability',
+        caption: 'Final playroom lighting and readability',
         metricLabel: 'SLIDE 06',
       },
     ],
@@ -336,67 +335,67 @@ export const featuredProjects: PortfolioProject[] = [
     ],
     discipline: 'game-design',
     title: 'De Dust 2 Analysis & Custom Map',
-    category: 'Level Architecture & Deconstruction · 2023',
+    category: 'Level Layout & Deconstruction · 2023',
     year: '2023',
     description:
-      'Tactical choke-point, sightline, and timing deconstruction of Dust 2 paired with an original custom map layout.',
+      'Breakdown of Dust 2 choke points, rotation timings, and sniper sightlines paired with an original 5v5 custom map greybox.',
     overview:
-      'This study breaks down Counter-Strike’s four-square cloverleaf layout on De Dust 2 across rotation timings, choke angles, and sightline control, followed by an original 5v5 defusal map greybox.',
-    role: 'Level Designer, Tactical Map Analysis and Competitive Greyboxing',
+      'This study examines why Counter-Strike’s De Dust 2 plays so cleanly by measuring run timings, choke angles, and Mid control, then applies those lessons in an original 5v5 bomb defusal map.',
+    role: 'Level Designer, Map Analysis and 5v5 Greyboxing',
     contribution: [
-      'Mapped attacker vs. defender contact timings, sniper sightlines, and utility lineups across Long A, Mid, and B Tunnels.',
-      'Deconstructed the four-square rotation loop to quantify how Mid control compresses defender rotation times.',
-      'Designed and greyboxed an original 5v5 tactical map applying three-lane connectivity and balanced retake angles.',
+      'Timed first-contact runs, sniper angles, and grenade lineups across Long A, Mid, and B Tunnels.',
+      'Mapped the four-square cloverleaf paths to show how taking Mid speeds up or slows down rotations.',
+      'Designed and greyboxed an original 5v5 map with three main lanes and balanced bombsite retake routes.',
     ],
     designObjectives: [
-      'Understand why Dust 2’s sightline hierarchy remains readable across both casual and tournament play.',
-      'Translate analytical findings into a playable custom greybox with distinct engagement distances per lane.',
+      'Pinpoint why Dust 2 stays clear and readable for both casual matches and tournament play.',
+      'Turn timing measurements into a playable custom greybox with clear close, mid, and long fight zones.',
     ],
     gameplaySystems: [
-      'Four-Square Cloverleaf Connectivity & Rotation Timing Model',
-      'Choke-Point Sightline & Peek-Advantage Geometry',
-      'Bombsite After-Plant Cover & Retake Entry Vectors',
-      'Custom 5v5 Defusal Greybox & Callout Architecture',
+      'Four-Square Cloverleaf Paths & Rotation Timings',
+      'Choke-Point Angles & Sniper Lane Checks',
+      'Bombsite Cover & Retake Flank Routes',
+      'Original 5v5 Defusal Map Layout & Callouts',
     ],
     designDecisions: [
-      'Carved a recessed mid-connector underpass in the custom map to give rotating defenders a smoke-viable flank without exposing them to spawn snipers.',
-      'Calibrated site headshot angles against utility bounce geometry so attackers can clear entrenched defenders with coordinated flashes.',
+      'Added a sunken mid-connector tunnel in the custom map so rotating defenders can cross safely with a smoke instead of walking past spawn snipers.',
+      'Lined up bombsite cover with grenade bounce spots so attackers can clear defenders with team flashes.',
     ],
     tools: ['Level Greyboxing', 'Top-Down CAD Diagrams', 'Sightline Heatmaps', 'Figma'],
     screenshots: [
       {
         src: '/assets/portfolio/de-dust-2.png',
-        caption: 'De Dust 2, tactical deconstruction and custom map overview',
+        caption: 'De Dust 2 · map breakdown and custom 5v5 greybox',
         metricLabel: 'COVER ART',
       },
       {
         src: '/assets/case-studies/de-dust-2/slide-01.png',
-        caption: 'Four-Square Cloverleaf Flow & Lane Connectivity Diagram',
+        caption: 'Four-square lane map and path connections',
         metricLabel: 'SLIDE 01',
       },
       {
         src: '/assets/case-studies/de-dust-2/slide-02.png',
-        caption: 'Contact Timings & Mid Control Rotation Metrics',
+        caption: 'First-contact timings and Mid rotation speed',
         metricLabel: 'SLIDE 02',
       },
       {
         src: '/assets/case-studies/de-dust-2/slide-03.png',
-        caption: 'Choke-Point Sightlines & Sniper Lane Geometry',
+        caption: 'Choke points and long sniper sightlines',
         metricLabel: 'SLIDE 03',
       },
       {
         src: '/assets/case-studies/de-dust-2/slide-04.png',
-        caption: 'Bombsite Cover Angles & Retake Entry Vectors',
+        caption: 'Bombsite cover spots and retake entries',
         metricLabel: 'SLIDE 04',
       },
       {
         src: '/assets/case-studies/de-dust-2/slide-05.png',
-        caption: 'Original Custom 5v5 Map Top-Down Callout Layout',
+        caption: 'Custom 5v5 map top-down callout plan',
         metricLabel: 'SLIDE 05',
       },
       {
         src: '/assets/case-studies/de-dust-2/slide-06.png',
-        caption: 'Custom Map 3D Greybox Elevation & Sightline Validation',
+        caption: 'Custom map 3D greybox and sightline views',
         metricLabel: 'SLIDE 06',
       },
     ],
@@ -421,54 +420,54 @@ export const secondaryGameDesignProjects: PortfolioProject[] = [
     category: 'Arcade Action & Level Flow · 2023',
     year: '2023',
     description:
-      'Fast parkour and obstacle rhythm prototype built around momentum preservation and hazard telegraphing.',
+      'Fast side-scrolling parkour runner built in Unity around jump timing, speed ramps, and quick obstacle reads.',
     overview:
-      'Edge Runner tests obstacle cadence and reactive player movement loops built in Unity and playable on Itch.io.',
+      'Edge Runner is a Unity parkour prototype focused on jump timing, clear obstacle spacing, and fast restarts playable on Itch.io.',
     role: 'Game & Level Designer',
     contribution: [
-      'Designed obstacle rhythm templates and speed-scaling difficulty tiers.',
-      'Tuned jump arcs, coyote time, and recovery windows for responsive arcade feel.',
+      'Designed repeating obstacle patterns and speed-up difficulty stages.',
+      'Tuned jump arcs, ledge forgiveness, and landing feel for crisp arcade controls.',
     ],
     designObjectives: [
-      'Maintain high-speed flow state without unfair blind collisions.',
+      'Keep high-speed runs feeling fair with zero surprise blind hits.',
     ],
     gameplaySystems: [
-      'Momentum Traversal & Obstacle Rhythm',
-      'Progressive Speed & Hazard Scaling',
+      'Momentum Jumps & Obstacle Spacing',
+      'Gradual Speed & Hazard Ramp',
     ],
     designDecisions: [
-      'Colour-coded obstacle silhouettes by required player action for instant peripheral recognition.',
+      'Color-coded obstacle shapes by the move needed to clear them so players react out of the corner of their eye.',
     ],
-    tools: ['Unity', 'C#', 'Level Pacing', 'Playtest Telemetry'],
+    tools: ['Unity', 'C#', 'Level Pacing', 'Playtest Tuning'],
     screenshots: [
       {
         src: '/assets/portfolio/edge-runner.png',
-        caption: 'Edge Runner, traversal pacing and arcade flow',
+        caption: 'Edge Runner · parkour pacing and arcade run loop',
         metricLabel: 'COVER ART',
       },
       {
         src: '/assets/case-studies/edge-runner/slide-01.png',
-        caption: 'Core Movement Loop & Obstacle Cadence Study',
+        caption: 'Run movement loop and obstacle rhythm',
         metricLabel: 'SLIDE 01',
       },
       {
         src: '/assets/case-studies/edge-runner/slide-02.png',
-        caption: 'Jump Arc Tuning & Hazard Telegraphing',
+        caption: 'Jump height tuning and early obstacle warnings',
         metricLabel: 'SLIDE 02',
       },
       {
         src: '/assets/case-studies/edge-runner/slide-03.png',
-        caption: 'Level Section Pacing & Speed Scaling',
+        caption: 'Level section pacing and speed ramp',
         metricLabel: 'SLIDE 03',
       },
       {
         src: '/assets/case-studies/edge-runner/slide-04.png',
-        caption: 'UI Feedback & Run Restart Flow',
+        caption: 'HUD feedback and instant restart flow',
         metricLabel: 'SLIDE 04',
       },
       {
         src: '/assets/case-studies/edge-runner/slide-06.png',
-        caption: 'Playable Build Screens & Telemetry Notes',
+        caption: 'Playable Unity build and test run notes',
         metricLabel: 'SLIDE 05',
       },
     ],
@@ -502,55 +501,55 @@ export const secondaryGameDesignProjects: PortfolioProject[] = [
     category: 'Isometric Game Prototype · 2023',
     year: '2023',
     description:
-      'Isometric runner sequel with spatial lane shifting, shifted camera angles, and layered obstacle timing.',
+      'Isometric runner sequel adding lane dodging, angled 3D cameras, ground drop shadows, and modular track pieces.',
     overview:
-      'Building on the first Edge Runner prototype, Edge Runner 2.0 moves the run into an isometric 3D view with multi-lane platforming, clear drop shadows, and rhythmic hazard waves.',
+      'Building on the first Edge Runner game, Edge Runner 2.0 shifts into an angled 3D isometric camera with multi-lane dodging, crisp landing shadows, and escalating obstacle waves.',
     role: 'Game & Level Designer',
     contribution: [
-      'Translated side-scrolling runner mechanics into an isometric 3D coordinate space with crisp depth cues.',
-      'Authored modular track chunks and difficulty pacing curves tested across iterative builds.',
+      'Adapted side-scrolling runner movement into a three-lane 3D isometric view with clear depth cues.',
+      'Built modular track pieces and tuned speed waves across playtest builds.',
     ],
     designObjectives: [
-      'Ensure isometric depth perception remains unambiguous during high-speed platform jumps.',
+      'Make jump landings easy to read cleanly from an angled 3D camera.',
     ],
     gameplaySystems: [
-      'Isometric Multi-Lane Traversal Controller',
-      'Modular Procedural Track Chunk Assembly',
-      'Depth-Shadow Landing Guides',
+      'Three-Lane Isometric Runner Controls',
+      'Snap-Together Modular Track Chunks',
+      'Drop-Shadow Jump Landing Markers',
     ],
     designDecisions: [
-      'Added high-contrast ground drop shadows and directional rim lighting so players can judge jump landings accurately in isometric view.',
+      'Added dark ground drop shadows and bright rim light on platforms so players never misjudge where they will land.',
     ],
     tools: ['Unity', 'Blender', 'Isometric Level Design', 'Playtesting'],
     screenshots: [
       {
         src: '/assets/portfolio/edge-runner-20.png',
-        caption: 'Edge Runner 2.0, isometric prototype overview',
+        caption: 'Edge Runner 2.0 · angled 3D isometric runner',
         metricLabel: 'COVER ART',
       },
       {
         src: '/assets/case-studies/edge-runner-20/slide-01.png',
-        caption: 'Isometric Perspective & Depth Readability Study',
+        caption: 'Isometric depth cues and jump readability',
         metricLabel: 'SLIDE 01',
       },
       {
         src: '/assets/case-studies/edge-runner-20/slide-02.png',
-        caption: 'Modular Track Chunk Design & Lane Transitions',
+        caption: 'Modular track chunks and lane switches',
         metricLabel: 'SLIDE 02',
       },
       {
         src: '/assets/case-studies/edge-runner-20/slide-03.png',
-        caption: 'Obstacle Choreography & Rhythm Curves',
+        caption: 'Obstacle waves and pace curve',
         metricLabel: 'SLIDE 03',
       },
       {
         src: '/assets/case-studies/edge-runner-20/slide-04.png',
-        caption: 'Visual Style & Contrast Hierarchy',
+        caption: 'Visual contrast and color separation',
         metricLabel: 'SLIDE 04',
       },
       {
         src: '/assets/case-studies/edge-runner-20/slide-06.png',
-        caption: 'In-Engine Gameplay & HUD Integration',
+        caption: 'Live Unity gameplay and HUD layout',
         metricLabel: 'SLIDE 05',
       },
     ],
@@ -583,59 +582,59 @@ export const secondaryGameDesignProjects: PortfolioProject[] = [
     category: 'Experimental Systems · 2023',
     year: '2023',
     description:
-      'Rule-based state shifts, phase-switching mechanics, and tactile arcade puzzle-action experiments.',
+      'Puzzle-action prototype where a single toggle flips platform colors and hazards mid-jump.',
     overview:
-      'OctoPhase experiments with binary state-switching traversal and timing puzzles where players toggle environmental phases to navigate shifting hazards.',
+      'OctoPhase is a timing-based puzzle platformer where players flip between two world states mid-run to make platforms solid or phase safely past hazards.',
     role: 'Game Systems Designer',
     contribution: [
-      'Designed binary phase-shift mechanics and hazard state synchronization.',
-      'Iterated level difficulty progression through rapid prototype playtesting.',
+      'Built the two-state phase switch rules and synced moving hazards to the beat.',
+      'Reworked level difficulty step-by-step using quick playtest runs.',
     ],
     designObjectives: [
-      'Create deep mechanical mastery from a single phase-toggle input.',
+      'Get real mechanical depth from a single phase-flip button.',
     ],
     gameplaySystems: [
-      'Phase-State Toggle Mechanics',
-      'Rhythmic Hazard Synchronization',
+      'Two-State Phase Flip Controls',
+      'Synced Platform & Hazard Timing',
     ],
     designDecisions: [
-      'Paired phase state changes with distinct colour and audio cues so players anticipate platform transitions peripheral-first.',
+      'Tied each phase state to a bright color shift and sound cue so players anticipate upcoming flips right away.',
     ],
     tools: ['Unity', 'Rapid Prototyping', 'Level Pacing'],
     screenshots: [
       {
         src: '/assets/portfolio/octophase.png',
-        caption: 'OctoPhase, phase-switching state systems',
+        caption: 'OctoPhase · phase-flipping platformer systems',
         metricLabel: 'COVER ART',
       },
       {
         src: '/assets/case-studies/octophase/slide-01.png',
-        caption: 'Binary Phase-Shift Concept & Core Mechanics',
+        caption: 'Two-state phase flip concept and rules',
         metricLabel: 'SLIDE 01',
       },
       {
         src: '/assets/case-studies/octophase/slide-02.png',
-        caption: 'State Synchronization & Obstacle Timing',
+        caption: 'Hazard timing and platform sync',
         metricLabel: 'SLIDE 02',
       },
       {
         src: '/assets/case-studies/octophase/slide-03.png',
-        caption: 'Level Progression & Puzzle Escalation',
+        caption: 'Level order and challenge progression',
         metricLabel: 'SLIDE 03',
       },
       {
         src: '/assets/case-studies/octophase/slide-04.png',
-        caption: 'Visual State Feedback & Colour Coding',
+        caption: 'Color coding and visual state feedback',
         metricLabel: 'SLIDE 04',
       },
       {
         src: '/assets/case-studies/octophase/slide-05.png',
-        caption: 'Playtest Tuning & Recovery Windows',
+        caption: 'Playtest fixes and landing timing',
         metricLabel: 'SLIDE 05',
       },
       {
         src: '/assets/case-studies/octophase/slide-06.png',
-        caption: 'Playable Build & System Breakdown',
+        caption: 'Playable build and rules overview',
         metricLabel: 'SLIDE 06',
       },
     ],
@@ -669,29 +668,29 @@ export const secondaryGameDesignProjects: PortfolioProject[] = [
     category: 'Civic & Serious Game Design · 2024',
     year: '2024',
     description:
-      'Interactive systems prototype turning everyday urban commute friction into fast lane-avoidance choices.',
+      'Arcade road-dodge concept turning everyday city pothole dodging into split-second lane risk and speed choices.',
     overview:
-      'Pothole Project turns everyday road hazards into a focused UX and systems study. It balances reaction speed, lane-choice risk, and dry civic commentary.',
+      'Pothole Project turns everyday city commute hazards into a focused systems study balancing fast steering, lane risk, and wry civic commentary.',
     role: 'Game & Systems Designer',
     contribution: [
-      'Defined core hazard-avoidance rules, vehicle handling feel, and escalating urban road scenarios.',
-      'Designed clear visual hazard silhouettes and rapid feedback loops.',
+      'Set up hazard-dodge rules, vehicle steering feel, and tougher city street stages.',
+      'Designed bold pothole silhouettes and punchy hit feedback.',
     ],
     designObjectives: [
-      'Make split-second lane-choice decisions immediately readable and rewarding.',
+      'Make split-second lane dodges easy to read and satisfying to nail.',
     ],
     gameplaySystems: [
-      'Dynamic Road Hazard Spawning & Telegraphing',
-      'Risk-Reward Lane Speed Multiplier',
+      'Street Hazard Spawning & Early Warning Signs',
+      'Risk-Reward Lane Speed Bonus',
     ],
     designDecisions: [
-      'Used stark asphalt-vs-hazard contrast so players read upcoming road defects early enough to swerve or brake.',
+      'Used sharp dark-vs-bright road contrast so upcoming potholes pop early enough for players to swerve or brake.',
     ],
     tools: ['Unity', 'Figma', 'Systems Prototyping'],
     screenshots: [
       {
         src: '/assets/portfolio/pothole-project.png',
-        caption: 'Pothole Project, urban hazard navigation concept',
+        caption: 'Pothole Project · city road hazard dodging',
         metricLabel: 'COVER ART',
       },
     ],
@@ -710,59 +709,59 @@ export const secondaryGameDesignProjects: PortfolioProject[] = [
     category: 'Tactical Board & Tile Systems · 2023',
     year: '2023',
     description:
-      'Turn-based spatial control prototype built around jump-capture chains and territory dominance.',
+      'Turn-based board game prototype focused on leap-capture chains and holding center squares.',
     overview:
       'Skip & Conquer turns board adjacency rules and leap captures from paper prototypes into quick turn-based digital matches.',
     role: 'Game Systems Designer',
     contribution: [
-      'Formulated tile adjacency, leap-capture rulesets, and victory scoring matrices.',
-      'Balanced board topologies through iterative paper playtesting to prevent first-turn stalemates.',
+      'Wrote the neighbor-tile, jump-capture, and win-score rules.',
+      'Playtested board shapes on paper to stop opening turns from locking up.',
     ],
     designObjectives: [
-      'Generate emergent multi-jump combos from simple positional rules.',
+      'Spark multi-jump chain moves out of just a couple simple movement rules.',
     ],
     gameplaySystems: [
-      'Chain-Jump Capture Resolution',
-      'Territory Control Scoring Matrix',
+      'Chain-Jump Capture Rules',
+      'Board Square Control Scoring',
     ],
     designDecisions: [
-      'Introduced central high-value bonus tiles to incentivize aggressive mid-board engagements.',
+      'Added high-value bonus squares in the middle of the board to pull players into direct clashes early.',
     ],
     tools: ['Unity', 'Paper Prototyping', 'Systems Balancing'],
     screenshots: [
       {
         src: '/assets/portfolio/skip-conquer.png',
-        caption: 'Skip & Conquer, turn-based tile capture system',
+        caption: 'Skip & Conquer · turn-based tile capture game',
         metricLabel: 'COVER ART',
       },
       {
         src: '/assets/case-studies/skip-conquer/slide-01.png',
-        caption: 'Board Topology & Core Jump-Capture Rules',
+        caption: 'Board layout and core jump-capture rules',
         metricLabel: 'SLIDE 01',
       },
       {
         src: '/assets/case-studies/skip-conquer/slide-02.png',
-        caption: 'Paper Prototyping & Rule Balancing Iterations',
+        caption: 'Paper board playtests and rule tweaks',
         metricLabel: 'SLIDE 02',
       },
       {
         src: '/assets/case-studies/skip-conquer/slide-03.png',
-        caption: 'Multi-Jump Chain Scenarios & Territory Control',
+        caption: 'Chain-jump combos and board control',
         metricLabel: 'SLIDE 03',
       },
       {
         src: '/assets/case-studies/skip-conquer/slide-04.png',
-        caption: 'Tile State Visuals & UI Legibility',
+        caption: 'Tile color states and board readability',
         metricLabel: 'SLIDE 04',
       },
       {
         src: '/assets/case-studies/skip-conquer/slide-05.png',
-        caption: 'Playtest Telemetry & First-Turn Balance Fixes',
+        caption: 'Playtest notes and opening-turn balance fixes',
         metricLabel: 'SLIDE 05',
       },
       {
         src: '/assets/case-studies/skip-conquer/slide-06.png',
-        caption: 'Digital Prototype & Final Board Presentation',
+        caption: 'Digital Unity board and final build',
         metricLabel: 'SLIDE 06',
       },
     ],
@@ -781,59 +780,59 @@ export const secondaryGameDesignProjects: PortfolioProject[] = [
     category: 'Arcade Survival & Crowd Pacing · 2023',
     year: '2023',
     description:
-      'Timing-driven lane-crossing survival prototype pitting pathfinding reads against moving zombie traffic.',
+      'Arcade lane-crossing survival game where players thread through staggered waves of moving zombie crowds.',
     overview:
-      'Zombie Crossing pairs classic lane-crossing timing tension with zombie-horde pathing patterns, escalating wave speeds, and fast arcade restarts.',
+      'Zombie Crossing blends classic lane-crossing timing with zombie crowd waves, rising speeds, and quick one-tap restarts on Itch.io.',
     role: 'Game & Level Designer',
     contribution: [
-      'Designed enemy wave speed bands, safe-pocket timing windows, and multi-lane spawn rhythms.',
-      'Built playable Unity builds and published gameplay demos on Itch.io.',
+      'Tuned zombie lane speeds, safe stopping gaps, and spawn timing.',
+      'Built playable Unity builds and published web demos on Itch.io.',
     ],
     designObjectives: [
-      'Keep dense obstacle lanes readable at a glance so every failure feels earned.',
+      'Keep busy lanes clear at a glance so players always see why a crossing failed.',
     ],
     gameplaySystems: [
-      'Multi-Band Horde Spawn & Rhythm Controller',
-      'Grid-Snapped Arcade Dash & Safe-Zone Timing',
+      'Multi-Speed Zombie Lane Spawner',
+      'Grid-Snapped Dash & Safe-Gap Timing',
     ],
     designDecisions: [
-      'Staggered zombie movement speeds across alternating lanes to create rhythmic passing pockets.',
+      'Varied zombie walk speeds from lane to lane so safe gaps naturally open and close in rhythm.',
     ],
     tools: ['Unity', 'C#', 'Level Pacing', 'Itch.io'],
     screenshots: [
       {
         src: '/assets/portfolio/zombie-crossing.png',
-        caption: 'Zombie Crossing, arcade survival overview',
+        caption: 'Zombie Crossing · arcade lane survival game',
         metricLabel: 'COVER ART',
       },
       {
         src: '/assets/case-studies/zombie-crossing/slide-01.png',
-        caption: 'Core Crossing Loop & Lane Rhythm Concept',
+        caption: 'Crossing loop and lane gap timing',
         metricLabel: 'SLIDE 01',
       },
       {
         src: '/assets/case-studies/zombie-crossing/slide-02.png',
-        caption: 'Enemy Archetypes & Movement Cadence',
+        caption: 'Zombie types and walking speed bands',
         metricLabel: 'SLIDE 02',
       },
       {
         src: '/assets/case-studies/zombie-crossing/slide-03.png',
-        caption: 'Level Layouts & Safe-Pocket Spacing',
+        caption: 'Road layouts and safe rest pockets',
         metricLabel: 'SLIDE 03',
       },
       {
         src: '/assets/case-studies/zombie-crossing/slide-04.png',
-        caption: 'Visual Direction & Character Silhouettes',
+        caption: 'Character shapes and readable silhouettes',
         metricLabel: 'SLIDE 04',
       },
       {
         src: '/assets/case-studies/zombie-crossing/slide-05.png',
-        caption: 'Playtest Balancing & Escalation Curves',
+        caption: 'Playtest speed tweaks and wave balance',
         metricLabel: 'SLIDE 05',
       },
       {
         src: '/assets/case-studies/zombie-crossing/slide-06.png',
-        caption: 'Playable Build & HUD Feedback',
+        caption: 'Playable Unity build and score HUD',
         metricLabel: 'SLIDE 06',
       },
     ],
@@ -867,62 +866,62 @@ export const secondaryGameDesignProjects: PortfolioProject[] = [
     category: 'Systems & Economy Analysis · 2023',
     year: '2023',
     description:
-      'Systems deconstruction of Marvel Snap’s 6-turn energy curve, cube wagering tension, 3-location variance, and collection economy.',
+      'Game design deconstruction of Marvel Snap covering its 6-turn energy curve, cube doubling bets, 3 locations, and card progression.',
     overview:
-      'This breakdown examines how Marvel Snap compresses card battler strategy into 3-minute matches using simultaneous turns, location variance, and the Cube doubling system.',
+      'This breakdown studies how Marvel Snap packs full card-game tension into 3-minute matches using simultaneous turns, random location rules, and the poker-style Snap cube wager.',
     role: 'Game Systems Analyst',
     contribution: [
       'Broken down how Marvel Snap uses its 6-turn energy curve and 3 locations to pace matches.',
-      'Analyzed the psychological risk/reward loop of the 1-to-8 Cube doubling stakes system.',
-      'Mapped the Collection Level progression track and token acquisition pacing.',
+      'Studied the risk and reward loop behind raising stakes from 1 to 8 cubes.',
+      'Mapped the Collection Level track and how players earn new cards and tokens.',
     ],
     designObjectives: [
-      'Identify how location variance prevents solved meta decks from dominating every match.',
-      'Evaluate how simultaneous turn resolution eliminates waiting downtime on mobile.',
+      'Explain how random 3-location effects stop one top deck from solving every game.',
+      'Show how simultaneous turns keep mobile matches brisk with zero dead wait time.',
     ],
     gameplaySystems: [
-      '6-Turn Energy Escalation & Simultaneous Reveal System',
-      'Three-Location Spatial Rule Modifiers',
+      '6-Turn Energy Curve & Simultaneous Card Reveals',
+      'Three-Location Board Rule Modifiers',
       'Cube Doubling Stakes & Retreat Economy',
     ],
     designDecisions: [
-      'Showed how retreating for a 1-cube loss turns bluffing and hidden information into core ladder skills.',
+      'Showed how retreating for a 1-cube loss turns bluffing and hidden cards into core ladder skills.',
     ],
     tools: ['Systems Modelling', 'Probability Sheets', 'UX Flow Mapping'],
     screenshots: [
       {
         src: '/assets/portfolio/marvel-snap.png',
-        caption: 'Marvel Snap, systems and economy deconstruction',
+        caption: 'Marvel Snap · game systems and economy breakdown',
         metricLabel: 'COVER ART',
       },
       {
         src: '/assets/case-studies/marvel-snap-deconstruction/slide-01.png',
-        caption: 'Core 6-Turn Energy Curve & Match Compression',
+        caption: '6-turn energy curve and 3-minute match pacing',
         metricLabel: 'SLIDE 01',
       },
       {
         src: '/assets/case-studies/marvel-snap-deconstruction/slide-02.png',
-        caption: 'Three-location variance and card combo rules',
+        caption: 'Three-location rules and card combo effects',
         metricLabel: 'SLIDE 02',
       },
       {
         src: '/assets/case-studies/marvel-snap-deconstruction/slide-03.png',
-        caption: 'Cube Doubling Stakes & Bluffing Psychology',
+        caption: 'Cube doubling stakes and bluff timing',
         metricLabel: 'SLIDE 03',
       },
       {
         src: '/assets/case-studies/marvel-snap-deconstruction/slide-04.png',
-        caption: 'Collection Level Track & Economy Loops',
+        caption: 'Collection track and card unlock pacing',
         metricLabel: 'SLIDE 04',
       },
       {
         src: '/assets/case-studies/marvel-snap-deconstruction/slide-05.png',
-        caption: 'UX Flow & Simultaneous Turn Clarity',
+        caption: 'Mobile UX flow and simultaneous turn clarity',
         metricLabel: 'SLIDE 05',
       },
       {
         src: '/assets/case-studies/marvel-snap-deconstruction/slide-06.png',
-        caption: 'Key Takeaways for Fast-Session Strategy Design',
+        caption: 'Design lessons for fast mobile card games',
         metricLabel: 'SLIDE 06',
       },
     ],
@@ -941,60 +940,60 @@ export const secondaryGameDesignProjects: PortfolioProject[] = [
     category: 'Atmospheric Level & Narrative · 2024',
     year: '2024',
     description:
-      'Quiet traversal prototype built around environmental storytelling, light-guided navigation, and unhurried pacing.',
+      'Quiet exploration prototype guiding the player through giant spaces using light openings, shadow contrast, and piano music.',
     overview:
-      'Solace in Solitude is an exploration prototype focused on non-verbal spatial cues, architectural mood, and minimalist piano motifs.',
+      'Solace in Solitude is an atmospheric exploration prototype built around light-guided navigation, towering structural scale, and minimalist piano notes instead of HUD markers.',
     role: 'Game & Level Designer',
     contribution: [
-      'Designed light-and-shadow architectural framing to guide players without HUD waypoints.',
-      'Composed minimalist piano sketches synchronized with environmental camera reveals.',
+      'Used light shafts, open doorways, and shadow contrast to guide players naturally without UI arrows.',
+      'Recorded simple piano melodies timed to open vistas and camera reveals.',
     ],
     designObjectives: [
-      'Guide player curiosity purely through contrast, silhouette, and acoustic cues.',
+      'Lead players forward using light, silhouette, and sound rather than screen markers.',
     ],
     gameplaySystems: [
-      'Waypoint-Free Architectural Guidance',
-      'Dynamic Camera Framing Triggers',
-      'Ambient Motif Progression',
+      'Light-Guided Pathing Without Waypoints',
+      'Timed Camera Vista Triggers',
+      'Interactive Piano & Wind Audio',
     ],
     designDecisions: [
-      'Used warm horizon apertures at the end of narrow monolithic corridors to naturally draw the player forward.',
+      'Placed warm horizon openings at the ends of narrow stone corridors so curiosity pulls the player forward naturally.',
     ],
     tools: ['Unreal Engine', 'Lighting Design', 'MIDI Piano'],
     screenshots: [
       {
         src: '/assets/portfolio/solace-in-solitude.png',
-        caption: 'Solace in Solitude, atmospheric traversal prototype',
+        caption: 'Solace in Solitude · quiet exploration prototype',
         metricLabel: 'COVER ART',
       },
       {
         src: '/assets/case-studies/solace-in-solitude/slide-01.png',
-        caption: 'Waypoint-Free Light Guidance & Spatial Framing',
+        caption: 'Light-guided paths without HUD waypoints',
         metricLabel: 'SLIDE 01',
       },
       {
         src: '/assets/case-studies/solace-in-solitude/slide-02.png',
-        caption: 'Monolithic Architecture & Chiaroscuro Mood Keys',
+        caption: 'Giant stone structures and shadow mood',
         metricLabel: 'SLIDE 02',
       },
       {
         src: '/assets/case-studies/solace-in-solitude/slide-03.png',
-        caption: 'Traversal Beat Map & Camera Reveal Triggers',
+        caption: 'Walk pacing and camera reveal points',
         metricLabel: 'SLIDE 03',
       },
       {
         src: '/assets/case-studies/solace-in-solitude/slide-04.png',
-        caption: 'Environmental Storytelling & Pacing Study',
+        caption: 'Environmental storytelling and quiet pacing',
         metricLabel: 'SLIDE 04',
       },
       {
         src: '/assets/case-studies/solace-in-solitude/slide-05.png',
-        caption: 'Acoustic Motif Synchronization',
+        caption: 'Piano motif timing with room reveals',
         metricLabel: 'SLIDE 05',
       },
       {
         src: '/assets/case-studies/solace-in-solitude/slide-06.png',
-        caption: 'Final Real-Time Lighting & Atmosphere Captures',
+        caption: 'Real-time lighting captures in Unreal Engine',
         metricLabel: 'SLIDE 06',
       },
     ],
@@ -1013,49 +1012,49 @@ export const secondaryGameDesignProjects: PortfolioProject[] = [
     category: '3D Environment & Puzzle Design · 2023',
     year: '2023',
     description:
-      'Modular environmental props, relic silhouettes, and spatial puzzle geometry.',
+      'Modular ancient temple kit, relic props, and sightline puzzle rooms built for Unreal Engine exploration.',
     overview:
-      'An exploration of ancient architectural modular kits, spatial puzzle chambers, and environmental discovery cues.',
+      'Unearthed Secrets explores modular temple building pieces, spatial puzzle chambers, and environmental clues that teach room mechanics naturally.',
     role: '3D Level & Prop Designer',
     contribution: [
-      'Modeled modular temple kit pieces in Maya/3ds Max and assembled multi-room puzzle sequences.',
-      'Designed line-of-sight alignment puzzles and relic interaction feedback.',
+      'Modeled modular temple stone pieces in Maya and 3ds Max and assembled connected puzzle rooms.',
+      'Built line-of-sight alignment puzzles and clear relic interact prompts.',
     ],
     designObjectives: [
-      'Teach puzzle rules organically through room architecture before introducing multi-step combinations.',
+      'Teach puzzle logic directly through room layout before introducing multi-step combinations.',
     ],
     gameplaySystems: [
-      'Modular Environment Kit Architecture',
-      'Spatial Sightline & Relic Alignment Puzzles',
+      'Snap-Together Modular Temple Kit',
+      'Sightline Alignment & Relic Puzzles',
     ],
     designDecisions: [
-      'Positioned entry camera vistas to immediately reveal the locked sanctum goal before routing the player through side mechanism chambers.',
+      'Framed each room entrance so the player immediately spots the locked doorway before exploring side mechanism rooms.',
     ],
     tools: ['Unreal Engine', 'Maya', '3ds Max'],
     screenshots: [
       {
         src: '/assets/portfolio/unearthed-secrets.png',
-        caption: 'Unearthed Secrets, 3D environment and puzzle design',
+        caption: 'Unearthed Secrets · 3D temple kit and puzzle rooms',
         metricLabel: 'COVER ART',
       },
       {
         src: '/assets/case-studies/unearthed-secrets/slide-01.png',
-        caption: 'Modular Temple Kit & Environmental Blockout',
+        caption: 'Modular stone kit and early room blockout',
         metricLabel: 'SLIDE 01',
       },
       {
         src: '/assets/case-studies/unearthed-secrets/slide-02.png',
-        caption: 'Sanctum Sightline Framing & Puzzle Chambers',
+        caption: 'Sanctum doorway framing and side puzzle rooms',
         metricLabel: 'SLIDE 02',
       },
       {
         src: '/assets/case-studies/unearthed-secrets/slide-03.png',
-        caption: 'Relic Props & Spatial Interaction Cues',
+        caption: 'Relic props and interactive clue placement',
         metricLabel: 'SLIDE 03',
       },
       {
         src: '/assets/case-studies/unearthed-secrets/slide-04.png',
-        caption: 'Lighting Atmosphere & Final Chamber Polish',
+        caption: 'Torch lighting mood and final chamber look',
         metricLabel: 'SLIDE 04',
       },
     ],
@@ -1074,59 +1073,59 @@ export const secondaryGameDesignProjects: PortfolioProject[] = [
     category: 'Memory Puzzle & Adventure Prototype · 2023',
     year: '2023',
     description:
-      'Archaeological memory-matching and glyph sequencing game pairing puzzle mechanics with ruin exploration.',
+      'Archaeological symbol-matching puzzle game pairing escalating sequence memory rounds with carved ruin UI.',
     overview:
-      'Ancient Recall pairs pattern-recall puzzle mechanics with ancient glyph iconography and playable builds hosted on Itch.io.',
+      'Ancient Recall turns sequence memory puzzles into a brisk glyph-decoding game with carved stone UI and playable builds on Itch.io.',
     role: 'Game & Systems Designer',
     contribution: [
-      'Designed escalating symbol-recall rulesets, combo streaks, and atmospheric ruin UI.',
-      'Iterated difficulty curves and feedback audio/visual cues for playable web/desktop release.',
+      'Designed rising symbol-sequence rounds, streak multipliers, and stone-framed puzzle screens.',
+      'Balanced round timers and visual feedback cues for the web and desktop Itch.io release.',
     ],
     designObjectives: [
-      'Transform classic pattern memory into a tense archaeological decoding experience.',
+      'Give classic pattern matching the feel of cracking ancient temple locks against the clock.',
     ],
     gameplaySystems: [
-      'Progressive Glyph Sequence Recall',
-      'Time-Pressure & Streak Scoring Multipliers',
+      'Step-Up Glyph Sequence Memory',
+      'Countdown Timer & Streak Score Multipliers',
     ],
     designDecisions: [
-      'Paired distinct geometric silhouettes with warm/cool accent glows so symbol recognition stays sharp under time pressure.',
+      'Gave each glyph a sharp shape and distinct glow color so players tell symbols apart fast under time pressure.',
     ],
     tools: ['Unity', 'UI/UX Design', 'Itch.io'],
     screenshots: [
       {
         src: '/assets/portfolio/ancient-recall.png',
-        caption: 'Ancient Recall, archaeological puzzle prototype',
+        caption: 'Ancient Recall · glyph memory puzzle game',
         metricLabel: 'COVER ART',
       },
       {
         src: '/assets/case-studies/ancient-recall/slide-01.png',
-        caption: 'World Premise & Glyph Iconography System',
+        caption: 'Ruin theme and carved glyph icon set',
         metricLabel: 'SLIDE 01',
       },
       {
         src: '/assets/case-studies/ancient-recall/slide-02.png',
-        caption: 'Core Memory-Decoding Loop & Progression',
+        caption: 'Pattern recall loop and level ramp',
         metricLabel: 'SLIDE 02',
       },
       {
         src: '/assets/case-studies/ancient-recall/slide-03.png',
-        caption: 'Tile Board States & Feedback States',
+        caption: 'Tile press states and match feedback',
         metricLabel: 'SLIDE 03',
       },
       {
         src: '/assets/case-studies/ancient-recall/slide-04.png',
-        caption: 'HUD Layout & Diegetic Stone Framing',
+        caption: 'Carved stone HUD layout and framing',
         metricLabel: 'SLIDE 04',
       },
       {
         src: '/assets/case-studies/ancient-recall/slide-05.png',
-        caption: 'Difficulty Tiers & Streak Tuning',
+        caption: 'Timer tiers and streak multiplier tuning',
         metricLabel: 'SLIDE 05',
       },
       {
         src: '/assets/case-studies/ancient-recall/slide-06.png',
-        caption: 'Playable Build Screens & Release Summary',
+        caption: 'Playable Itch.io build screens',
         metricLabel: 'SLIDE 06',
       },
     ],
@@ -1160,35 +1159,35 @@ export const visualDesignProjects: PortfolioProject[] = [
     category: 'UI / UX Case Study & Design System · 2026',
     year: '2026',
     description:
-      'UI/UX product design and living design system for an offline-first doubles badminton analytics app with radial shot logging, voice capture, and partner chemistry networks.',
+      'UI/UX product design and design system for an offline-first doubles badminton tracker with radial shot logging, voice scoring, and partner chemistry webs.',
     overview:
-      'Double Stats turns casual and competitive doubles badminton sessions into scannable post-match reports. Built for one-handed courtside use, it pairs Court Daylight and Arena Night themes with a 32-token design system, 4 color-vision modes, and SVG charts for momentum, partner chemistry, and rivalries.',
+      'Double Stats turns casual and competitive doubles badminton sessions into scannable post-match recaps. Built to work one-handed right beside the court, it pairs sunny Court Daylight and Arena Night themes with 4 color-blind modes and animated charts for match momentum, partner chemistry, and rivalries.',
     role: 'Product Designer, UI/UX Systems & Visual Designer',
     contribution: [
-      'Architected a dual-theme semantic token system across Court Daylight and Arena Night palettes, plus Protanopia, Deuteranopia, Tritanopia, and High-Contrast overrides.',
-      'Designed the one-handed radial match logging wheel, live courtside voice logger, and zero-network offline-first sync workflow.',
-      'Built custom data visualizations including the Chemistry Web partner graph, 12-hour Rivalry Clock Ring, and 3-column podium rankings.',
-      'Authored a companion interactive showcase and living design-system specification comparing 390px mobile, 768px tablet, and desktop breakpoints.',
+      'Built a dual daylight and night color system with dedicated overrides for Protanopia, Deuteranopia, Tritanopia, and High-Contrast visibility.',
+      'Designed the one-handed radial match logging wheel, hands-free voice logger, and offline-first sync workflow.',
+      'Created custom data visuals including the Chemistry Web partner graph, 12-hour Rivalry Clock Ring, and 3-column podium rankings.',
+      'Put together a two-page interactive showcase and living design guide comparing 390px phone, 768px tablet, and laptop views.',
     ],
     designObjectives: [
-      'Keep live score and shot logging under 1.5 seconds per rally with one thumb while holding a racket.',
-      'Ensure every status indicator, chart series, and action remains distinguishable across 4 color-vision deficiency modes.',
-      'Translate multi-match win/loss telemetry into playful, shareable summaries without dashboard clutter.',
+      'Let players log scores and shots in under 1.5 seconds with one thumb while holding a racket.',
+      'Keep every status color, chart line, and match badge readable across all 4 color-blind viewing modes.',
+      'Turn multi-match win/loss history into shareable, playful recaps instead of dry spreadsheets.',
     ],
     gameplaySystems: [
       'Radial Shot & Point Logging Wheel',
       'Hands-Free Courtside Voice Match Logger',
       'Chemistry Web Partner Synergy Visualization',
-      'Rivalry Clock Ring & Podium Ranking Hierarchy',
+      'Rivalry Clock Ring & Podium Rankings',
     ],
     designDecisions: [
-      'Adopted Barlow Semi Condensed and Bebas Neue tabular numerals to lock high-velocity court score changes without horizontal jitter.',
-      'Replaced dense spreadsheet tables with high-contrast bento snapshots, sparklines, and a Volt Lime accent token anchored against slate ink.',
-      'Isolated surface elevation tokens from semantic win/loss tokens so switching themes or CVD palettes never breaks legibility.',
+      'Used Barlow Semi Condensed and Bebas Neue tabular numbers so rapid courtside score updates never jitter sideways.',
+      'Swapped dense tables for clean bento summary cards, sparklines, and bright Volt Lime highlights over dark slate.',
+      'Separated background surfaces from win/loss indicator colors so theme switches and color-blind modes never hurt contrast.',
     ],
     tools: [
       'Figma',
-      'Design Tokens CSS',
+      'CSS Color System',
       'HTML / SVG Motion',
       'Accessibility Audits',
       'Android Mobile UI',
@@ -1196,17 +1195,17 @@ export const visualDesignProjects: PortfolioProject[] = [
     screenshots: [
       {
         src: '/assets/case-studies/double-stats/cover.png',
-        caption: 'Double Stats, courtside doubles analytics and design system',
+        caption: 'Double Stats · courtside doubles tracker and design system',
         metricLabel: 'FEATURED COVER',
       },
       {
         src: '/assets/case-studies/double-stats/match-logging-wheel.png',
-        caption: 'One-Handed Radial Match Logging Wheel & Rally State Controls',
+        caption: 'One-handed radial match wheel and rally score controls',
         metricLabel: 'COURTSIDE UX',
       },
       {
         src: '/assets/case-studies/double-stats/voice-recording.png',
-        caption: 'Hands-Free Voice Score Capture & Audio Parsing Feedback',
+        caption: 'Hands-free voice score entry and word check feedback',
         metricLabel: 'VOICE LOGGER',
       },
       {
@@ -1216,12 +1215,12 @@ export const visualDesignProjects: PortfolioProject[] = [
       },
       {
         src: '/assets/case-studies/double-stats/rivalry-clock-ring.png',
-        caption: '12-Hour Rivalry Clock Ring & Head-to-Head Matchup Telemetry',
+        caption: '12-hour Rivalry Clock Ring and head-to-head match history',
         metricLabel: 'RIVALRY CLOCK',
       },
       {
         src: '/assets/case-studies/double-stats/summaries-wrapped.png',
-        caption: 'Shareable Season Wrapped & Post-Match Performance Cards',
+        caption: 'Shareable Season Wrapped and match summary cards',
         metricLabel: 'SUMMARIES',
       },
     ],
@@ -1254,7 +1253,7 @@ export const visualDesignProjects: PortfolioProject[] = [
         code: 'CAPTURE',
         title: 'One-Handed Radial & Voice Logging',
         detail:
-          'Log point winners, errors, and court events effortlessly between rallies offline or courtside.',
+          'Log point winners, errors, and court events between rallies offline right beside the court.',
       },
       {
         code: 'ANALYZE',
@@ -1264,13 +1263,144 @@ export const visualDesignProjects: PortfolioProject[] = [
       },
       {
         code: 'ADAPT',
-        title: 'Dual Theme + 4 CVD Palettes',
+        title: 'Daylight, Night & 4 Color-Blind Modes',
         detail:
-          '32 semantic CSS tokens swap Court Daylight, Arena Night, and color-vision accessible palettes live.',
+          'Shared CSS color variables switch Court Daylight, Arena Night, and 4 color-blind modes live.',
       },
     ],
     metricsNote:
-      'Dual-page interactive UX case study + 32-token design system verified across mobile (390px), tablet (768px), and device captures.',
+      '2-page interactive UX case study + 32-color daylight & night system verified at 390px phone, 768px tablet, and desktop captures.',
+  },
+  {
+    id: 'digital-game-design',
+    slug: 'digital-game-design',
+    aliases: ['digital-game-design.html', 'digital-game-design/index.html'],
+    discipline: 'visual-design',
+    title: 'Digital Game Design',
+    category: 'Brand Identity & Motion System · 2026',
+    year: '2026',
+    description:
+      'Brand identity and motion system for Digital Game Design at NID India, pairing a modular controller mark with high-contrast lime and blue surfaces, snap motion, and custom patterns.',
+    overview:
+      'Built for the Digital Game Design discipline at the National Institute of Design (NID India), this project turns a three-part controller mark into a full brand system spanning colorways, a motion showcase film, repeating surface patterns, event posters, and an interactive web page.',
+    role: 'Brand Designer, Motion Director & Frontend Engineer',
+    contribution: [
+      'Built the three-part DGD logo on a clean geometric grid with simplified small-scale cuts for favicons and badges.',
+      'Directed a 30-second brand film and 7-second logo sting built around magnetic snap motion, button presses, and music-timed cuts.',
+      'Created three repeating SVG pattern families along with bold typography templates for game jams and showcases.',
+      'Built the interactive responsive web presentation and automated the animated GIF and slide export workflow.',
+    ],
+    designObjectives: [
+      'Keep the mark recognizable from large broadcast screens all the way down to small app icons.',
+      'Balance dark navy screens with bright lime and blue accents so type and controls stay easy to read.',
+      'Carry the tactile snap of handheld game controls directly into motion timing and poster layouts.',
+    ],
+    gameplaySystems: [
+      'Geometric Grid & Small-Scale Icon Cuts',
+      'Magnetic Rail Snap & Button Press Motion',
+      'Six Brand Colorways & NID Institutional Lockups',
+      'Repeating Surface Patterns & Event Posters',
+    ],
+    designDecisions: [
+      'Anchored dark screens in deep navy while keeping bright lime and cobalt blue strictly for focus highlights, callouts, and motion hits.',
+      'Built every pattern animation as a continuous loop so web playback and exported GIFs run smoothly without jumps.',
+      'Framed the showcase site as edge-to-edge full-screen stages with autoplay muted videos and a single unmute button.',
+    ],
+    tools: [
+      'Remotion',
+      'Adobe Illustrator',
+      'FFmpeg',
+      'SVG Motion Systems',
+      'HTML / CSS / JS',
+    ],
+    screenshots: [
+      {
+        src: '/assets/case-studies/digital-game-design/cover.png',
+        caption: 'Digital Game Design, modular identity mark and colorways',
+        metricLabel: 'FEATURED COVER',
+      },
+      {
+        src: '/assets/case-studies/digital-game-design/kf_01_00_01_4.png',
+        caption: '00:01.4 · Blueprint Grid & Mark Outline',
+        metricLabel: 'GRID SYSTEM',
+      },
+      {
+        src: '/assets/case-studies/digital-game-design/kf_02_00_03_2.png',
+        caption: '00:03.2 · Magnetic Side-Rail Snap',
+        metricLabel: 'SNAP MOTION',
+      },
+      {
+        src: '/assets/case-studies/digital-game-design/kf_04_00_10_4.png',
+        caption: '00:10.4 · Controller D-Pad & Button Press Sequence',
+        metricLabel: 'INPUT MOTION',
+      },
+      {
+        src: '/assets/case-studies/digital-game-design/kf_05_00_15_8.png',
+        caption: '00:15.8 · Six Official Brand Colorways',
+        metricLabel: 'COLORWAYS',
+      },
+      {
+        src: '/assets/case-studies/digital-game-design/kf_06_00_20_6.png',
+        caption: '00:20.6 · 48HR Game Jam Posters & Broadsides',
+        metricLabel: 'BROADSIDES',
+      },
+      {
+        src: '/assets/case-studies/digital-game-design/kf_07_00_24_2.png',
+        caption: '00:24.2 · Play & Control Repeating Pattern',
+        metricLabel: 'PATTERNS',
+      },
+      {
+        src: '/assets/case-studies/digital-game-design/kf_logo_reveal.png',
+        caption: 'Logo Reveal Sting · Institutional Lockup (NID India)',
+        metricLabel: 'LOGO REVEAL',
+      },
+    ],
+    thumbnail: '/assets/portfolio/digital-game-design.png',
+    url: '/digital-game-design/index.html',
+    accentColor: '#3680FF',
+    tags: [
+      'Brand Identity',
+      'Motion Graphics',
+      'Design System',
+      'NID India',
+    ],
+    isPrimaryFeatured: true,
+    behanceId: 'behance-184620287',
+    mediaLinks: [
+      {
+        kind: 'external',
+        label: 'Interactive Identity Showcase',
+        url: '/digital-game-design/index.html',
+        embedUrl: '/digital-game-design/index.html',
+      },
+      {
+        kind: 'external',
+        label: 'View on Behance',
+        url: 'https://www.behance.net/gallery/184620287/Digital-Game-Design-Logo',
+      },
+    ],
+    systemLoop: [
+      {
+        code: '01',
+        title: 'Grid Construction',
+        detail:
+          'Clean geometric proportions align the chamfered side grips and central letterform across every scale.',
+      },
+      {
+        code: '02',
+        title: 'Tactile Snap Motion',
+        detail:
+          'Side rails lock inward with subtle recoil followed by sequenced D-pad and button presses.',
+      },
+      {
+        code: '03',
+        title: 'Patterns & Print',
+        detail:
+          'Three repeating geometric patterns and bold display typography carry across posters, signage, and web.',
+      },
+    ],
+    metricsNote:
+      '2 motion films (showcase reel + logo sting at 60fps) · 6 brand colorways · 3 repeating pattern families · NID India.',
   },
   {
     id: 'octapuss',
@@ -1281,49 +1411,49 @@ export const visualDesignProjects: PortfolioProject[] = [
     category: '3D Character & Creature Design · 2023',
     year: '2023',
     description:
-      'Stylized 3D character combining feline posture with cephalopod tentacles, sculpted and presented in real-time 3D.',
+      'Stylized 3D character mixing playful cat posture with octopus tentacles, sculpted, textured, and shared on Sketchfab.',
     overview:
-      'Octapuss turns 2D hybrid creature turnarounds into a stylized 3D sculpt with a readable silhouette and real-time turntable presentation.',
+      'Octapuss turns 2D hybrid creature sketches into a stylized 3D character with a clear silhouette and a live interactive turntable on Sketchfab.',
     role: '3D Character Artist & Visual Designer',
     contribution: [
-      'Developed creature concept sketches balancing cat-like facial expressions with octopus tentacle posture.',
-      'Sculpted, retopologized, textured, and published an interactive real-time 3D model on Sketchfab.',
+      'Sketched hybrid creature concepts blending cat facial expressions with octopus tentacle poses.',
+      'Sculpted, retopologized, textured, and published the live 3D model on Sketchfab.',
     ],
     designObjectives: [
-      'Ensure the hybrid creature reads instantly in silhouette from every camera angle.',
+      'Keep the creature’s silhouette easy to read from every camera angle.',
     ],
     gameplaySystems: [
       '3D Character Sculpting & Silhouette Language',
-      'Stylized PBR Shading & Turntable Look-Dev',
+      'Stylized Materials & 360 Turntable',
     ],
     designDecisions: [
-      'Concentrated colour saturation around the expressive eyes and tentacle undersides to anchor viewer focus.',
+      'Put the richest color around the eyes and tentacle undersides to draw the viewer’s eye straight to the face.',
     ],
     tools: ['Blender', 'Maya', 'Adobe Photoshop', 'Sketchfab'],
     screenshots: [
       {
         src: '/assets/portfolio/octapuss.png',
-        caption: 'Octapuss, stylized 3D character design',
+        caption: 'Octapuss · stylized 3D character design',
         metricLabel: 'COVER ART',
       },
       {
         src: '/assets/case-studies/octapuss/slide-01.png',
-        caption: 'Concept Exploration & Hybrid Anatomy Studies',
+        caption: 'Concept sketches and hybrid anatomy poses',
         metricLabel: 'SLIDE 01',
       },
       {
         src: '/assets/case-studies/octapuss/slide-02.gif',
-        caption: 'Animated 3D Turntable & Silhouette Motion',
+        caption: 'Animated 3D turntable and silhouette spin',
         metricLabel: 'TURNTABLE',
       },
       {
         src: '/assets/case-studies/octapuss/slide-03.png',
-        caption: 'Shader Look-Dev & Surface Material Passes',
+        caption: 'Material passes and surface shading tests',
         metricLabel: 'SLIDE 03',
       },
       {
         src: '/assets/case-studies/octapuss/slide-04.gif',
-        caption: 'Interactive Pose & Expression Loop',
+        caption: 'Playful character pose and expression loop',
         metricLabel: 'ANIMATION',
       },
     ],
@@ -1351,20 +1481,20 @@ export const visualDesignProjects: PortfolioProject[] = [
     category: 'Visual Worldbuilding & Motion · 2023',
     year: '2023',
     description:
-      'Atmospheric worldbuilding, environmental mood keyframes, and motion look-development contrasting icy stillness with slow thaw.',
+      'Cold environment keyframes and animated mood studies contrasting quiet glacial ice with warm light breaks.',
     overview:
-      'Thawn is a visual development and motion direction piece studying high tonal contrast, atmospheric perspective, and composition.',
+      'Thawn is an environment painting and short motion study built around stark light-and-dark contrast, misty depth, and quiet framing.',
     role: 'Visual Designer & Environment Artist',
     contribution: [
-      'Authored sequential environment frames and colour scripts establishing atmospheric depth.',
-      'Produced a looping motion visual reel capturing environmental transitions.',
+      'Painted sequential landscape frames and color scripts showing misty mountain depth.',
+      'Animated a looping motion reel showing light shifting across the frozen scene.',
     ],
     designObjectives: [
-      'Evoke scale and quiet tension through restrained value palettes and directional rim light.',
+      'Show scale and quiet tension with limited value palettes and bright edge highlights.',
     ],
     gameplaySystems: [
-      'Atmospheric Colour Scripting',
-      'Environment Keyframe & Motion Look-Dev',
+      'Cold-to-Warm Color Scripts',
+      'Environment Keyframes & Motion Loops',
     ],
     designDecisions: [
       'Paired muted glacial blues with warm highlights to separate foreground ice from background peaks.',
@@ -1373,37 +1503,37 @@ export const visualDesignProjects: PortfolioProject[] = [
     screenshots: [
       {
         src: '/assets/portfolio/thawn.png',
-        caption: 'Thawn, atmospheric worldbuilding cover',
+        caption: 'Thawn · icy worldbuilding keyframes and motion',
         metricLabel: 'COVER ART',
       },
       {
         src: '/assets/case-studies/thawn/slide-01.png',
-        caption: 'World Mood Keyframe & Tonal Separation',
+        caption: 'Mood keyframe and foreground-background split',
         metricLabel: 'SLIDE 01',
       },
       {
         src: '/assets/case-studies/thawn/slide-02.png',
-        caption: 'Architectural Scale & Horizon Framing',
+        caption: 'Cliff scale and wide horizon framing',
         metricLabel: 'SLIDE 02',
       },
       {
         src: '/assets/case-studies/thawn/slide-03.png',
-        caption: 'Lighting Temperature & Atmospheric Depth',
+        caption: 'Cool mist depth and warm sun highlights',
         metricLabel: 'SLIDE 03',
       },
       {
         src: '/assets/case-studies/thawn/slide-04.png',
-        caption: 'Detail Textures & Surface Studies',
+        caption: 'Snow, ice, and rock surface studies',
         metricLabel: 'SLIDE 04',
       },
       {
         src: '/assets/case-studies/thawn/slide-05.png',
-        caption: 'Sequential Story Beats',
+        caption: 'Sequential beat sketches',
         metricLabel: 'SLIDE 05',
       },
       {
         src: '/assets/case-studies/thawn/slide-06.png',
-        caption: 'Final Key Art Composition',
+        caption: 'Final key art frame',
         metricLabel: 'SLIDE 06',
       },
     ],
@@ -1431,54 +1561,54 @@ export const visualDesignProjects: PortfolioProject[] = [
     category: 'Graphic & Brand Identity · 2023',
     year: '2023',
     description:
-      'Energetic brand identity, custom lettering, and animated emblem system created for an expressive crew collective.',
+      'Street-inspired brand identity with custom display lettering, mascot badges, apparel graphics, and looping motion stings.',
     overview:
-      'Thadaaladi Crew combines South-Indian street vernacular with geometric iconography, kinetic logo animations, and matching apparel and social assets.',
+      'Thadaaladi Crew pairs South-Indian street culture with bold geometric icons, animated logo stings, and matching apparel and social graphics.',
     role: 'Brand & Motion Designer',
     contribution: [
-      'Designed custom display wordmarks, mascot badges, and high-contrast brand colour palettes.',
-      'Animated kinetic logo stings and looping social motion assets.',
+      'Drew custom display wordmarks, mascot badges, and punchy brand color palettes.',
+      'Animated bouncy logo reveals and looping social stickers.',
     ],
     designObjectives: [
-      'Capture kinetic crew energy across both static emblems and looping motion graphics.',
+      'Keep the crew identity punchy across static merch prints and looping social animations.',
     ],
     gameplaySystems: [
-      'Custom Display Typography & Mascot Marks',
-      'Kinetic Motion Identity System',
+      'Custom Display Lettering & Mascot Marks',
+      'Animated Logo Reveals & Social Stickers',
     ],
     designDecisions: [
-      'Constructed thick-stroke modular letterforms that hold clarity at small avatar sizes and high-motion loops.',
+      'Built heavy-stroke letter shapes that stay legible in tiny profile avatars and fast animation loops.',
     ],
     tools: ['Adobe Illustrator', 'Photoshop', 'After Effects'],
     screenshots: [
       {
         src: '/assets/portfolio/thadaaladi-crew-1.png',
-        caption: 'Thadaaladi Crew, brand identity cover',
+        caption: 'Thadaaladi Crew · street brand identity',
         metricLabel: 'COVER ART',
       },
       {
         src: '/assets/case-studies/thadaaladi-crew-1/slide-01.png',
-        caption: 'Wordmark Construction & Brand System',
+        caption: 'Custom wordmark layout and color set',
         metricLabel: 'SLIDE 01',
       },
       {
         src: '/assets/case-studies/thadaaladi-crew-1/slide-02.png',
-        caption: 'Iconography & Merchandise Applications',
+        caption: 'Badge icons and merch print mockups',
         metricLabel: 'SLIDE 02',
       },
       {
         src: '/assets/case-studies/thadaaladi-crew-1/slide-03.gif',
-        caption: 'Animated Identity Loop 01',
+        caption: 'Animated crew sting loop 01',
         metricLabel: 'MOTION 01',
       },
       {
         src: '/assets/case-studies/thadaaladi-crew-1/slide-04.gif',
-        caption: 'Animated Identity Loop 02',
+        caption: 'Animated crew sting loop 02',
         metricLabel: 'MOTION 02',
       },
       {
         src: '/assets/case-studies/thadaaladi-crew-1/slide-05.gif',
-        caption: 'Kinetic Sticker & Emblem Study',
+        caption: 'Animated sticker and badge loop',
         metricLabel: 'MOTION 03',
       },
     ],
@@ -1497,44 +1627,44 @@ export const visualDesignProjects: PortfolioProject[] = [
     category: 'Character & Visual Storytelling · 2023',
     year: '2023',
     description:
-      'Expressive character silhouettes, stylized framing, and visual narrative studies.',
+      'Playful character illustration study contrasting sharp robot shapes against lively cat poses and comic timing.',
     overview:
-      'A visual storytelling study focusing on mechanical silhouette contrast, playful staging, and expressive gesture inspired by stylized sci-fi animation.',
+      'Three Robots: Cats studies shape contrast, funny staging, and visual punchlines inspired by animated sci-fi shorts.',
     role: 'Visual Designer & Illustrator',
     contribution: [
-      'Developed character shape language contrasting angular robotics with organic feline motion.',
-      'Framed sequential story panels emphasizing visual punchlines and colour contrast.',
+      'Contrasted blocky robot bodies with curvy, playful cat poses and expressions.',
+      'Framed sequential story panels built around visual gags and strong color lighting.',
     ],
     designObjectives: [
-      'Communicate personality and narrative beats without dialogue.',
+      'Show character personality and story beats clearly without any spoken dialogue.',
     ],
     gameplaySystems: [
-      'Shape-Language Silhouette Design',
-      'Sequential Visual Staging',
+      'Character Shape Contrast',
+      'Wordless Story Panel Framing',
     ],
     designDecisions: [
-      'Used high-contrast turquoise and warm amber rim highlights to separate mechanical forms from dark industrial backgrounds.',
+      'Used bright turquoise and warm amber edge lights so the mechanical forms stand out sharply against dark backgrounds.',
     ],
     tools: ['Adobe Photoshop', 'Illustrator', 'Digital Illustration'],
     screenshots: [
       {
         src: '/assets/portfolio/three-robots-cats.png',
-        caption: 'Three Robots: Cats, character and narrative study',
+        caption: 'Three Robots: Cats · character & story panels',
         metricLabel: 'COVER ART',
       },
       {
         src: '/assets/case-studies/three-robots-cats/slide-01.png',
-        caption: 'Character Lineup & Shape-Language Contrast',
+        caption: 'Robot lineup and shape contrast',
         metricLabel: 'SLIDE 01',
       },
       {
         src: '/assets/case-studies/three-robots-cats/slide-02.png',
-        caption: 'Sequential Story Beats & Staging',
+        caption: 'Comic beat panels and staging',
         metricLabel: 'SLIDE 02',
       },
       {
         src: '/assets/case-studies/three-robots-cats/slide-03.png',
-        caption: 'Rim Lighting & Colour Contrast Pass',
+        caption: 'Turquoise and amber lighting pass',
         metricLabel: 'SLIDE 03',
       },
     ],
@@ -1553,49 +1683,49 @@ export const visualDesignProjects: PortfolioProject[] = [
     category: 'Editorial Portrait & Visual Identity · 2023',
     year: '2023',
     description:
-      'Expressive portrait illustration, typography pairing, and poster composition rooted in music and South-Asian contemporary culture.',
+      'Painterly portrait illustration paired with bold poster typography inspired by South-Asian music and contemporary culture.',
     overview:
-      'Dhee studies sharp tonal contrast, rhythmic poster layouts, and painterly portrait rendering.',
+      'Dhee pairs expressive digital portraiture with bold poster typography and strong warm-against-dark color contrast.',
     role: 'Visual Artist & Graphic Designer',
     contribution: [
-      'Painted expressive portrait studies combining fine-art brushwork with bold graphic poster framing.',
-      'Developed bespoke display typography lockups and colour variations.',
+      'Painted textured portrait studies framed inside graphic music poster layouts.',
+      'Created custom display type lockups and alternate print colorways.',
     ],
     designObjectives: [
-      'Balance expressive human likeness with disciplined poster grid structure.',
+      'Combine loose painterly brushwork with crisp, balanced poster typography.',
     ],
     gameplaySystems: [
-      'Editorial Poster Typography',
-      'Digital Portrait Colour Studies',
+      'Music Poster Typography',
+      'Digital Portrait Lighting & Color',
     ],
     designDecisions: [
-      'Anchored the composition around saturated warm skin tones framed by stark negative space.',
+      'Centered the layout on warm, rich skin tones set against clean, open negative space.',
     ],
     tools: ['Adobe Photoshop', 'Illustrator', 'Procreate'],
     screenshots: [
       {
         src: '/assets/portfolio/dhee.png',
-        caption: 'Dhee, portrait and poster art',
+        caption: 'Dhee · portrait illustration and poster art',
         metricLabel: 'COVER ART',
       },
       {
         src: '/assets/case-studies/dhee/slide-01.png',
-        caption: 'Primary Poster Composition & Colour Key',
+        caption: 'Main poster layout and warm color study',
         metricLabel: 'SLIDE 01',
       },
       {
         src: '/assets/case-studies/dhee/slide-02.png',
-        caption: 'Typography Lockups & Print Framing',
+        caption: 'Display type lockups and print margin framing',
         metricLabel: 'SLIDE 02',
       },
       {
         src: '/assets/case-studies/dhee/slide-03.png',
-        caption: 'Brushwork & Lighting Study Details',
+        caption: 'Close-up brushwork and shadow transitions',
         metricLabel: 'SLIDE 03',
       },
       {
         src: '/assets/case-studies/dhee/slide-05.png',
-        caption: 'Alternate Colourway & Editorial Variant',
+        caption: 'Alternate colorway poster variation',
         metricLabel: 'SLIDE 04',
       },
     ],
@@ -1614,38 +1744,38 @@ export const visualDesignProjects: PortfolioProject[] = [
     category: 'Illustration & Visual Art · 2023',
     year: '2023',
     description:
-      'Character illustration examining bittersweet expression, chiaroscuro lighting, and textured digital brushwork.',
+      'Mood-driven portrait illustration capturing a bittersweet smile through cool shadows, single-source warm light, and brushwork.',
     overview:
-      'Gloomsmile investigates emotional duality through restrained shadow palettes, subtle smile tension, and fine-art portrait lighting.',
+      'Gloomsmile studies quiet emotional tension using deep cool shadows, subtle facial muscles around a half-smile, and textured brushwork.',
     role: 'Illustrator & Concept Artist',
     contribution: [
-      'Executed full value-to-colour digital painting passes exploring chiaroscuro mood.',
+      'Painted the portrait from early dark-and-light thumbnails through finished textured brushstrokes.',
     ],
     designObjectives: [
-      'Convey quiet psychological tension with minimal background clutter.',
+      'Show mixed emotion clearly on the face with minimal background distraction.',
     ],
     gameplaySystems: [
-      'Chiaroscuro Value Hierarchy',
-      'Expressive Facial Lighting',
+      'Dramatic Light & Dark Value Grouping',
+      'Subtle Facial Expression Painting',
     ],
     designDecisions: [
-      'Used cool shadowed ambient fill contrasted against a single warm key light across the face.',
+      'Used cool blue-grey shadow areas to contrast a single warm key light across the face.',
     ],
     tools: ['Adobe Photoshop', 'Procreate', 'Digital Painting'],
     screenshots: [
       {
         src: '/assets/portfolio/gloomsmile.png',
-        caption: 'Gloomsmile, expressive illustration',
+        caption: 'Gloomsmile · portrait lighting study',
         metricLabel: 'COVER ART',
       },
       {
         src: '/assets/case-studies/gloomsmile/slide-01.png',
-        caption: 'Value Structure & Lighting Breakdown',
+        caption: 'Light-and-shadow value breakdown',
         metricLabel: 'SLIDE 01',
       },
       {
         src: '/assets/case-studies/gloomsmile/slide-02.png',
-        caption: 'Final Colour Render & Texture Detail',
+        caption: 'Finished color painting and brush texture',
         metricLabel: 'SLIDE 02',
       },
     ],
@@ -1664,54 +1794,54 @@ export const visualDesignProjects: PortfolioProject[] = [
     category: 'Framing, Light & Visual Narrative · 2023',
     year: '2023',
     description:
-      'Observational framing, shadow geometry, and cinematic composition informing virtual camera placement.',
+      'Street and transit photography series studying leading lines, natural doorways, and high-contrast shadow shapes.',
     overview:
-      'Sightrail studies leading lines, natural aperture framing, and tonal contrast across architectural and transit environments.',
+      'Sightrail explores leading lines, doorway framing, and crisp shadow contrast across transit spaces and buildings.',
     role: 'Visual Artist & Photographer',
     contribution: [
-      'Shot and sequenced studies on perspective compression and chiaroscuro lighting.',
-      'Edited a companion visual motion study synchronizing rhythm and environmental geometry.',
+      'Shot and sequenced studies on perspective depth and hard-edged shadow lighting.',
+      'Edited a short film study pairing transit cuts with visual rhythm.',
     ],
     designObjectives: [
-      'Apply optical framing discipline directly to 3D environment camera staging.',
+      'Carry real-world camera framing habits directly into 3D level staging.',
     ],
     gameplaySystems: [
-      'Leading-Line Sightline Guidance',
-      'Chiaroscuro Value Hierarchy',
+      'Leading Lines & Sightline Framing',
+      'Light-and-Shadow Contrast Grouping',
     ],
     designDecisions: [
-      'Emphasized strong foreground frames to establish immediate depth scale.',
+      'Framed shots through dark doorways and railings in the foreground to give viewers an immediate sense of depth.',
     ],
     tools: ['Prime Lenses', 'Adobe Lightroom', 'DaVinci Resolve'],
     screenshots: [
       {
         src: '/assets/portfolio/sightrail.png',
-        caption: 'Sightrail, optical framing and shadow geometry',
+        caption: 'Sightrail · street framing and shadow studies',
         metricLabel: 'COVER ART',
       },
       {
         src: '/assets/case-studies/sightrail/slide-01.png',
-        caption: 'Leading Lines & Transit Architecture Framing',
+        caption: 'Leading lines and transit station framing',
         metricLabel: 'SLIDE 01',
       },
       {
         src: '/assets/case-studies/sightrail/slide-02.png',
-        caption: 'Light Aperture & Silhouette Contrast',
+        caption: 'Natural doorways and dark silhouette contrast',
         metricLabel: 'SLIDE 02',
       },
       {
         src: '/assets/case-studies/sightrail/slide-03.png',
-        caption: 'Perspective Compression Study',
+        caption: 'Telephoto depth and perspective stacking',
         metricLabel: 'SLIDE 03',
       },
       {
         src: '/assets/case-studies/sightrail/slide-04.png',
-        caption: 'Lightroom Colour Grading & Mood',
+        caption: 'Lightroom color grading and shadow tone',
         metricLabel: 'SLIDE 04',
       },
       {
         src: '/assets/case-studies/sightrail/slide-05.png',
-        caption: 'Sequential Motion & Rhythm Study',
+        caption: 'Short film edit and movement pacing',
         metricLabel: 'SLIDE 05',
       },
       {
@@ -1743,59 +1873,59 @@ export const visualDesignProjects: PortfolioProject[] = [
     category: 'Visual Storytelling & Concept Art · 2023',
     year: '2023',
     description:
-      'Sequential visual narrative and concept plates studying light emergence, confinement, and symbolic framing.',
+      'Multi-plate visual story following a character from tight cool shadows toward bright, open sunlit horizons.',
     overview:
-      'Mukti presents a multi-plate visual story built from environment studies, motif design, and shifting lighting moods.',
+      'Mukti tells a wordless multi-frame story using painted environment plates, recurring symbols, and a gradual shift from dark coolness to warm sunlight.',
     role: 'Visual Storyteller & Concept Artist',
     contribution: [
-      'Created sequential narrative illustrations and environmental mood boards.',
-      'Unified colour transitions across story chapters to reflect emotional progression.',
+      'Painted sequential story illustrations and environment mood studies.',
+      'Matched color shifts chapter by chapter to mirror the character’s emotional turn.',
     ],
     designObjectives: [
-      'Guide emotional cadence purely through scale, light aperture, and colour warmth.',
+      'Tell the story purely through camera distance, light openings, and color warmth.',
     ],
     gameplaySystems: [
-      'Sequential Narrative Framing',
-      'Emotional Colour Arc',
+      'Wordless Story Frame Pacing',
+      'Cool-to-Warm Emotional Color Shift',
     ],
     designDecisions: [
-      'Transitioned from tight, cool-toned compositions into expansive warm horizons at the narrative climax.',
+      'Moved from tight, cool-toned compositions into wide, warm horizons for the final climax.',
     ],
     tools: ['Adobe Photoshop', 'Procreate', 'Visual Storytelling'],
     screenshots: [
       {
         src: '/assets/portfolio/mukti.png',
-        caption: 'Mukti, visual storytelling overview',
+        caption: 'Mukti · wordless visual story plates',
         metricLabel: 'COVER ART',
       },
       {
         src: '/assets/case-studies/mukti/slide-01.png',
-        caption: 'Opening Frame & Visual Motif',
+        caption: 'Opening frame and recurring symbol',
         metricLabel: 'SLIDE 01',
       },
       {
         src: '/assets/case-studies/mukti/slide-02.png',
-        caption: 'Environment Mood & Scale Study',
+        caption: 'Small figure scale inside vast space',
         metricLabel: 'SLIDE 02',
       },
       {
         src: '/assets/case-studies/mukti/slide-03.png',
-        caption: 'Sequential Story Beat 03',
+        caption: 'Mid-story emotional beat',
         metricLabel: 'SLIDE 03',
       },
       {
         src: '/assets/case-studies/mukti/slide-04.png',
-        caption: 'Light Emergence & Value Transition',
+        caption: 'First warm light break across shadows',
         metricLabel: 'SLIDE 04',
       },
       {
         src: '/assets/case-studies/mukti/slide-05.png',
-        caption: 'Character & Silhouette Integration',
+        caption: 'Character silhouette entering open ground',
         metricLabel: 'SLIDE 05',
       },
       {
         src: '/assets/case-studies/mukti/slide-06.png',
-        caption: 'Climactic Warm Horizon Plate',
+        caption: 'Wide warm horizon finale plate',
         metricLabel: 'SLIDE 06',
       },
     ],
@@ -1814,44 +1944,44 @@ export const visualDesignProjects: PortfolioProject[] = [
     category: 'Visual Worldbuilding · 2023',
     year: '2023',
     description:
-      'Atmospheric colour keys, environment silhouettes, and painterly light studies for narrative game worlds.',
+      'Environment color scripts, clean three-value layer splits, and painted concept frames for game worlds.',
     overview:
-      'Astra Veil explores visual development and worldbuilding through fine-art colour scripting, architectural scale studies, and narrative lighting.',
+      'Astra Veil pairs fine-art color scripting and giant monument silhouettes so game worlds stay painterly without hiding gameplay space.',
     role: 'Visual & Concept Designer',
     contribution: [
-      'Created sequential colour keys establishing emotional beats across chapters.',
-      'Designed environment silhouettes combining fine-art brushwork with readable game-space composition.',
+      'Painted sequential biome color keys showing mood shifts across story chapters.',
+      'Built clean foreground-to-background silhouette layers tailored for game readability.',
     ],
     designObjectives: [
-      'Bridge traditional BFA painting principles with interactive environment readability.',
+      'Bring traditional oil and gouache painting principles into readable game environments.',
     ],
     gameplaySystems: [
-      'Narrative Colour Scripting',
-      'Foreground-Midground-Background Silhouette Separation',
+      'Chapter-by-Chapter Color Scripts',
+      'Foreground, Midground & Background Silhouette Layers',
     ],
     designDecisions: [
-      'Restricted each biome to a disciplined 3-value tonal structure so gameplay silhouettes remain legible against painterly backdrops.',
+      'Locked each biome to a clear 3-step light-mid-dark split so playable silhouettes pop cleanly against painted skies.',
     ],
     tools: ['Adobe Photoshop', 'Illustrator', 'Colour Scripting'],
     screenshots: [
       {
         src: '/assets/portfolio/astra-veil.png',
-        caption: 'Astra Veil, visual worldbuilding cover',
+        caption: 'Astra Veil · painted world color keys',
         metricLabel: 'COVER ART',
       },
       {
         src: '/assets/case-studies/astra-veil/slide-01.png',
-        caption: 'Biome Colour Script & Three-Value Separation',
+        caption: 'Biome color script and 3-step depth split',
         metricLabel: 'SLIDE 01',
       },
       {
         src: '/assets/case-studies/astra-veil/slide-02.png',
-        caption: 'Environment Silhouette & Scale Keyframe',
+        caption: 'Giant world landmarks and silhouette scale',
         metricLabel: 'SLIDE 02',
       },
       {
         src: '/assets/case-studies/astra-veil/slide-03.png',
-        caption: 'Atmospheric Lighting & Narrative Beat Study',
+        caption: 'Misty lighting and story beat painting',
         metricLabel: 'SLIDE 03',
       },
     ],
@@ -1902,6 +2032,11 @@ export const visualsFeaturedProjects: PortfolioProject[] = [
     'behance-double-stats',
     '/assets/behance/double-stats.png',
   ),
+  buildVisualsFeaturedEntry(
+    'digital-game-design',
+    'behance-184620287',
+    '/assets/behance/digital-game-design-logo.png',
+  ),
   {
     id: 'enhance-google-pay-experience',
     slug: 'enhance-google-pay-experience',
@@ -1910,29 +2045,29 @@ export const visualsFeaturedProjects: PortfolioProject[] = [
     category: 'UI / UX Case Study · 2024',
     year: '2024',
     description:
-      'Product UX and interface redesign built around faster bill splitting, clearer transaction states, and calmer mobile payment flows.',
+      'Mobile payment UX redesign built around faster bill splitting, clearer confirmation screens, and less clutter.',
     overview:
-      'Published UI / UX case study on Behance examining friction points across peer-to-peer payment confirmation, bill categorization, and quick-action ergonomics.',
+      'This UI/UX case study published on Behance reviews everyday peer-to-peer payment pain points, bill splits, and quick actions in Google Pay.',
     role: 'UI / UX & Visual Designer',
     contribution: [
-      'Audited end-to-end payment confirmation and bill-management journeys to reduce visual clutter and tap depth.',
-      'Designed refined component hierarchy, scannable receipt states, and high-contrast mobile screens.',
+      'Reviewed end-to-end payment confirmations and bill splitting screens to trim extra taps and visual noise.',
+      'Designed cleaner card layouts, clearer receipt statuses, and thumb-friendly mobile screens.',
     ],
     designObjectives: [
-      'Make frequent financial actions faster to reach while keeping trust and clarity high.',
+      'Put everyday payment and split actions within easy thumb reach without hurting trust.',
     ],
     gameplaySystems: [
-      'Payment Flow Information Architecture',
-      'Mobile Transaction State Hierarchy',
+      'Payment Flow Screen Structure',
+      'Clear Receipt & Transaction States',
     ],
     designDecisions: [
-      'Grouped contextual quick actions directly inside active threads so users complete split payments without menu hopping.',
+      'Moved shared quick actions straight into active chat threads so groups can split bills without bouncing between menus.',
     ],
     tools: ['Figma', 'Adobe Photoshop', 'UI / UX Case Study'],
     screenshots: [
       {
         src: '/assets/behance/enhance-google-pay-experience.png',
-        caption: 'Enhance Google Pay Experience, Behance cover showcase',
+        caption: 'Enhance Google Pay Experience · Behance UI case study',
         metricLabel: 'BEHANCE CASE STUDY',
       },
     ],
@@ -1947,11 +2082,6 @@ export const visualsFeaturedProjects: PortfolioProject[] = [
     'octophase',
     'behance-182340095',
     '/assets/behance/octophase.png',
-  ),
-  buildVisualsFeaturedEntry(
-    'octapuss',
-    'behance-184691717',
-    '/assets/behance/octapuss.png',
   ),
 ];
 
@@ -2008,7 +2138,7 @@ export const allRepositoryProjects: Record<
       category: 'Visual Design & Concept Art',
       year: '2023',
       description:
-        'Atmospheric colour keys, environment silhouettes, and painterly light studies for narrative worlds.',
+        'Painted color keys, landscape silhouettes, and lighting studies for game worlds.',
       url: `${PORTFOLIO_BASE_URL}/astra-veil.html`,
     },
   ],
@@ -2018,7 +2148,7 @@ export const allRepositoryProjects: Record<
       category: 'Home Storage & Local-First Infrastructure',
       year: '2025',
       description:
-        'Compact personal network-attached storage managing raw game builds, texture libraries, and Git repositories.',
+        'Home 4-bay network drive storing game builds, texture folders, and Git backups.',
       url: PORTFOLIO_GITHUB_REPO_URL,
     },
   ],
@@ -2028,7 +2158,7 @@ export const allRepositoryProjects: Record<
       category: 'Experimental Game & System Design',
       year: '2024',
       description:
-        'Rule-based state machines, feedback loops, and hardware-inspired interaction experiments.',
+        'Two-state puzzle platformer mechanics and hardware-inspired switch experiments.',
       url: `${PORTFOLIO_BASE_URL}/octophase.html`,
     },
   ],
@@ -2038,7 +2168,7 @@ export const allRepositoryProjects: Record<
       category: 'Framing, Light & Visual Narrative',
       year: '2023',
       description:
-        'Observational framing, shadow geometry, and cinematic composition informing virtual camera placement in games.',
+        'Street framing, hard shadow shapes, and composition studies applied to game cameras.',
       url: `${PORTFOLIO_BASE_URL}/sightrail.html`,
     },
   ],
@@ -2048,7 +2178,7 @@ export const allRepositoryProjects: Record<
       category: 'Interactive Audio & Crowd State System',
       year: '2025',
       description:
-        'Designed the reactive match-context audio architecture linking crowd swell, pass tempo, and goal tension to live pitch events.',
+        'Built match audio rules linking crowd cheers, pass tempo, and goal tension to live pitch events.',
       url: `${PORTFOLIO_BASE_URL}/pro-football.html`,
     },
   ],
@@ -2058,7 +2188,7 @@ export const allRepositoryProjects: Record<
       category: 'Tactile Level & Prop Prototyping',
       year: '2024',
       description:
-        'Translating 3D digital meshes from Maya and 3ds Max into physical tabletop scale studies and character maquettes.',
+        '3D-printed scale models from Maya and 3ds Max to check miniature level cover by hand.',
       url: `${PORTFOLIO_BASE_URL}/toyland-tussle.html`,
     },
   ],

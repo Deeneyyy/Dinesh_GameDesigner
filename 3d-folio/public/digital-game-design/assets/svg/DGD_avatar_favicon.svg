@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <title>DGD Digital Avatar</title>
+  <rect width="256" height="256" rx="48" fill="#0B1530"/>
+  <rect x="28" y="198" width="128" height="6" rx="3" fill="#C6FF00"/>
+  <rect x="162" y="198" width="66" height="6" rx="3" fill="#3680FF"/>
+  <g transform="translate(28,81.14) scale(0.119048)">
+  <g id="dgd-mark">
+    <path fill="#C6FF00" fill-rule="evenodd" d="M160 0 L504 0 L504 720 L160 720 L0 560 L0 160 Z M180 96 L180 166 L110 166 L110 254 L180 254 L180 324 L268 324 L268 254 L338 254 L338 166 L268 166 L268 96 Z M200 520 A104 104 0 1 1 408 520 A104 104 0 1 1 200 520 Z"/>
+    <path fill="#3680FF" fill-rule="evenodd" d="M588 0 L1092 0 L1092 148 L760 148 L760 572 L916 572 L916 436 L844 436 L844 284 L1092 284 L1092 720 L588 720 Z"/>
+    <path fill="#C6FF00" fill-rule="evenodd" d="M1176 0 L1520 0 L1680 160 L1680 560 L1520 720 L1176 720 Z M1412 138 A44 44 0 1 1 1500 138 A44 44 0 1 1 1412 138 Z M1412 282 A44 44 0 1 1 1500 282 A44 44 0 1 1 1412 282 Z M1340 210 A44 44 0 1 1 1428 210 A44 44 0 1 1 1340 210 Z M1484 210 A44 44 0 1 1 1572 210 A44 44 0 1 1 1484 210 Z M1272 520 A104 104 0 1 1 1480 520 A104 104 0 1 1 1272 520 Z"/>
+  </g>
+  </g>
+</svg>

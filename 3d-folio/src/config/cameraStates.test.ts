@@ -1839,7 +1839,8 @@ test('Left wall uses stacked portrait-above-typography identity paired with the 
   for (const p of BEHANCE_SHOWCASE_PROJECTS) {
     assert.ok(
       p.behanceUrl.startsWith('https://www.behance.net/gallery/') ||
-        p.behanceUrl.startsWith('/double-stats/'),
+        p.behanceUrl.startsWith('/double-stats/') ||
+        p.behanceUrl.startsWith('/digital-game-design/'),
       `Project ${p.title} must link directly to its showcase or Behance gallery URL`,
     );
     const localFile = path.join(process.cwd(), 'public', p.imagePath);

@@ -1,0 +1,1556 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>DGD · Digital Game Design</title>
+  <meta name="description" content="Digital Game Design (NID India) brand identity, modular motion system, patterns, and design guidelines." />
+  <meta property="og:title" content="DGD · Digital Game Design" />
+  <meta property="og:description" content="Modular game design visual system built at NID India." />
+  <meta property="og:image" content="./assets/keyframes/kf_08_00_28_4.png" />
+  <meta name="theme-color" content="#040816" />
+  <link rel="icon" type="image/svg+xml" href="./assets/svg/DGD_avatar_favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800;900&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --dgd-acid: #C6FF00;
+      --dgd-azure: #3680FF;
+      --dgd-navy: #0B1530;
+      --dgd-cobalt: #172E83;
+      --dgd-white: #FFFFFF;
+      --dgd-canvas: #F3F6FF;
+      --dgd-blueprint: #F8FAFB;
+      --dgd-shadow-dark: #040816;
+      --dgd-ink: #0B1530;
+      --dgd-muted: #4A5B82;
+      --frame-bg: #040816;
+      --frame-gap: clamp(8px, 1.35vw, 20px);
+      --slide-pad-y: clamp(28px, 4.2vw, 60px);
+      --slide-pad-x: clamp(16px, 3.8vw, 56px);
+      --font-display: 'Archivo', 'Space Grotesk', system-ui, sans-serif;
+      --font-heading: 'Space Grotesk', system-ui, sans-serif;
+      --font-body: 'Inter', system-ui, sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html {
+      scroll-behavior: smooth;
+      background: var(--frame-bg);
+      color: var(--dgd-ink);
+    }
+    body {
+      margin: 0;
+      font-family: var(--font-body);
+      background: var(--frame-bg);
+      color: var(--dgd-ink);
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    .num {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-feature-settings: "tnum" 1;
+    }
+
+    /* Common Outer Frame Margin + Edge-to-Edge Full-Scale Canvas */
+    .site-frame {
+      width: 100%;
+      background: var(--frame-bg);
+      padding: var(--frame-gap);
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+    }
+
+    /* Minimal Brand Header */
+    .min-header {
+      width: 100%;
+      height: clamp(54px, 5.5vw, 68px);
+      background: var(--dgd-navy);
+      border: 1px solid rgba(54, 128, 255, 0.16);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      align-items: center;
+      padding: 0 clamp(16px, 2.8vw, 40px);
+    }
+    .min-header-inner {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .min-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: clamp(8px, 1vw, 12px);
+      color: var(--dgd-white);
+      font-family: var(--font-display);
+      font-weight: 900;
+      font-size: clamp(11px, 1.15vw, 14px);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+    .min-brand img {
+      width: clamp(22px, 2vw, 28px);
+      height: clamp(22px, 2vw, 28px);
+      display: block;
+      flex-shrink: 0;
+    }
+    .min-meta {
+      font-family: var(--font-mono);
+      font-size: clamp(10px, 1vw, 12px);
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--dgd-acid);
+      white-space: nowrap;
+    }
+
+    /* Edge-to-Edge Full-Scale Presentation Slides */
+    .slide {
+      width: 100%;
+      min-height: calc(100svh - 2 * var(--frame-gap));
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: var(--slide-pad-y) var(--slide-pad-x);
+      overflow: hidden;
+    }
+    .slide.navy {
+      background-color: var(--dgd-navy);
+      color: var(--dgd-white);
+      border-left: 1px solid rgba(54, 128, 255, 0.16);
+      border-right: 1px solid rgba(54, 128, 255, 0.16);
+    }
+    #credits.slide.navy {
+      border-bottom: 1px solid rgba(54, 128, 255, 0.16);
+    }
+    .slide.cobalt {
+      background-color: var(--dgd-cobalt);
+      color: var(--dgd-white);
+      border-left: 1px solid rgba(54, 128, 255, 0.22);
+      border-right: 1px solid rgba(54, 128, 255, 0.22);
+    }
+    .slide.blueprint { background-color: var(--dgd-blueprint); color: var(--dgd-ink); }
+    .slide.white { background-color: var(--dgd-white); color: var(--dgd-ink); }
+    .slide.light { background-color: var(--dgd-canvas); color: var(--dgd-ink); }
+
+    /* Subtle Curated DGD Pattern Backgrounds */
+    .slide.bg-sub-pixel,
+    .bg-sub-pixel {
+      background-color: var(--dgd-navy);
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='144' height='144' viewBox='0 0 144 144'%3E%3Crect x='14' y='14' width='22' height='22' fill='rgba(23,46,131,0.42)'/%3E%3Cpolygon points='96,16 126,16 126,50 96,50 88,42 88,24' fill='rgba(54,128,255,0.10)'/%3E%3Ccircle cx='40' cy='106' r='12' fill='none' stroke='rgba(54,128,255,0.12)' stroke-width='2.5'/%3E%3Crect x='100' y='98' width='20' height='20' fill='rgba(23,46,131,0.36)'/%3E%3C/svg%3E");
+      background-size: 144px 144px;
+    }
+    .slide.bg-sub-matrix-dark,
+    .bg-sub-matrix-dark {
+      background-color: var(--dgd-navy);
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='144' height='144' viewBox='0 0 144 144'%3E%3Cpath d='M32 24h8v8h8v8h-8v8h-8v-8h-8v-8h8z' fill='rgba(23,46,131,0.48)'/%3E%3Ccircle cx='108' cy='94' r='4.5' fill='rgba(54,128,255,0.12)'/%3E%3Ccircle cx='108' cy='118' r='4.5' fill='rgba(54,128,255,0.12)'/%3E%3Ccircle cx='96' cy='106' r='4.5' fill='rgba(54,128,255,0.12)'/%3E%3Ccircle cx='120' cy='106' r='4.5' fill='rgba(198,255,0,0.11)'/%3E%3C/svg%3E");
+      background-size: 144px 144px;
+    }
+    .slide.bg-sub-matrix-cobalt,
+    .bg-sub-matrix-cobalt {
+      background-color: var(--dgd-cobalt);
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='144' height='144' viewBox='0 0 144 144'%3E%3Cpath d='M32 24h8v8h8v8h-8v8h-8v-8h-8v-8h8z' fill='rgba(11,21,48,0.28)'/%3E%3Ccircle cx='108' cy='94' r='4.5' fill='rgba(54,128,255,0.20)'/%3E%3Ccircle cx='108' cy='118' r='4.5' fill='rgba(54,128,255,0.20)'/%3E%3Ccircle cx='96' cy='106' r='4.5' fill='rgba(255,255,255,0.10)'/%3E%3Ccircle cx='120' cy='106' r='4.5' fill='rgba(11,21,48,0.34)'/%3E%3C/svg%3E");
+      background-size: 144px 144px;
+    }
+    .slide.bg-sub-fields-light,
+    .bg-sub-fields-light {
+      background-color: var(--dgd-canvas);
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1440' height='900' viewBox='0 0 1440 900' preserveAspectRatio='none'%3E%3Cpolygon points='0,0 560,0 380,900 0,900' fill='rgba(54,128,255,0.032)'/%3E%3Cpolygon points='980,0 1320,0 1140,900 800,900' fill='rgba(198,255,0,0.065)'/%3E%3C/svg%3E");
+      background-size: cover;
+    }
+
+    .slide-inner {
+      width: 100%;
+      margin: 0 auto;
+      position: relative;
+      z-index: 2;
+    }
+
+    /* Bottom-Left Slide Label */
+    .slide-mark {
+      position: absolute;
+      left: clamp(16px, 3.2vw, 48px);
+      bottom: clamp(14px, 2.6vw, 36px);
+      z-index: 6;
+      font-family: var(--font-display);
+      font-weight: 900;
+      font-size: clamp(15px, 2vw, 30px);
+      letter-spacing: -0.02em;
+      text-transform: uppercase;
+      line-height: 1;
+      pointer-events: none;
+    }
+    .slide-mark.acid { color: var(--dgd-acid); }
+    .slide-mark.azure { color: var(--dgd-azure); }
+    .slide-mark.navy { color: var(--dgd-navy); }
+    .slide-mark.white { color: var(--dgd-white); }
+    .slide-mark-pill {
+      position: absolute;
+      left: clamp(16px, 3.2vw, 48px);
+      bottom: clamp(14px, 2.6vw, 36px);
+      z-index: 6;
+      padding: clamp(7px, 0.8vw, 10px) clamp(12px, 1.3vw, 18px);
+      background: var(--dgd-navy);
+      color: var(--dgd-acid);
+      font-family: var(--font-display);
+      font-weight: 900;
+      font-size: clamp(12px, 1.2vw, 16px);
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+      pointer-events: none;
+    }
+
+    h1, h2, h3 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: -0.03em;
+      line-height: 0.92;
+    }
+    .acid { color: var(--dgd-acid); }
+    .azure { color: var(--dgd-azure); }
+
+    /* Full-Scale Edge-to-Edge Video Stages + Default Mute Pill */
+    #film.slide,
+    #logo-video.slide {
+      padding: 0;
+      min-height: auto;
+      background-color: var(--dgd-shadow-dark);
+    }
+    .video-stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      max-height: calc(100svh - 54px - 2 * var(--frame-gap));
+      background: var(--dgd-shadow-dark);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    #logo-video .video-stage {
+      max-height: calc(100svh - 2 * var(--frame-gap));
+    }
+    .video-stage video {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+      background: var(--dgd-shadow-dark);
+    }
+    .video-tag {
+      position: absolute;
+      left: clamp(12px, 2vw, 32px);
+      bottom: clamp(12px, 2vw, 28px);
+      z-index: 6;
+      padding: clamp(6px, 0.7vw, 9px) clamp(10px, 1.1vw, 14px);
+      background: rgba(11, 21, 48, 0.84);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: var(--dgd-acid);
+      font-family: var(--font-display);
+      font-weight: 900;
+      font-size: clamp(11px, 1.1vw, 15px);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      line-height: 1;
+      pointer-events: none;
+    }
+    .video-tag.white { color: var(--dgd-white); }
+
+    .sound-pill {
+      position: absolute;
+      right: clamp(12px, 2vw, 32px);
+      bottom: clamp(12px, 2vw, 28px);
+      z-index: 8;
+      min-height: 40px;
+      padding: 8px 14px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      background: rgba(11, 21, 48, 0.88);
+      backdrop-filter: blur(8px);
+      color: var(--dgd-white);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      transition: transform 140ms cubic-bezier(0.22, 1, 0.36, 1), background-color 180ms ease, color 180ms ease, border-color 180ms ease;
+    }
+    .sound-pill:hover {
+      border-color: var(--dgd-acid);
+    }
+    .sound-pill:active {
+      transform: scale(0.96);
+    }
+    .sound-pill:focus-visible {
+      outline: 2px solid var(--dgd-acid);
+      outline-offset: 2px;
+    }
+    .sound-pill svg {
+      width: 16px;
+      height: 16px;
+      display: block;
+      flex-shrink: 0;
+    }
+    .sound-pill .icon-live { display: none; }
+    .sound-pill[aria-pressed="true"] {
+      background: var(--dgd-acid);
+      color: var(--dgd-navy);
+      border-color: var(--dgd-acid);
+    }
+    .sound-pill[aria-pressed="true"] .icon-muted { display: none; }
+    .sound-pill[aria-pressed="true"] .icon-live { display: block; }
+
+    /* Full-Scale Hero Vector Stages */
+    #blueprint-svg {
+      width: 100%;
+      max-height: 76svh;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+    }
+    #hero-svg {
+      width: 100%;
+      max-height: 78svh;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+    }
+    #ctrl-svg {
+      width: 100%;
+      max-height: 74svh;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+      overflow: visible;
+    }
+
+    /* Full-Screen Colorway Spotlight */
+    #colorway-stage {
+      transition: background-color 280ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    #cw-mark-wrap {
+      width: min(1320px, 84vw);
+      margin: 0 auto;
+      will-change: transform;
+    }
+
+    /* Colorway Matrix + Lockups */
+    .matrix-6 {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: clamp(10px, 1.2vw, 18px);
+      height: clamp(320px, 54svh, 520px);
+    }
+    .matrix-col {
+      padding: clamp(16px, 2vw, 28px) clamp(10px, 1.2vw, 18px);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      position: relative;
+      border: 2px solid transparent;
+      will-change: transform;
+    }
+    .matrix-col img {
+      width: 100%;
+      max-height: clamp(72px, 10vw, 132px);
+      object-fit: contain;
+      display: block;
+    }
+    .matrix-col-label {
+      position: absolute;
+      bottom: clamp(12px, 1.6vw, 20px);
+      left: 8px;
+      right: 8px;
+      text-align: center;
+      font-family: var(--font-mono);
+      font-size: clamp(9.5px, 0.85vw, 11px);
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+    .sub-lockups {
+      margin-top: clamp(14px, 1.6vw, 22px);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: clamp(10px, 1.2vw, 18px);
+    }
+    .sub-lockup-card {
+      padding: clamp(16px, 1.8vw, 26px);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      background: var(--dgd-white);
+      border: 1px solid rgba(11, 21, 48, 0.08);
+    }
+    .sub-lockup-card.dark { background: var(--dgd-navy); color: var(--dgd-white); border-color: var(--dgd-navy); }
+    .sub-lockup-card img { height: clamp(42px, 4.8vw, 68px); width: auto; max-width: 65%; object-fit: contain; display: block; }
+
+    /* Palette & Typography */
+    .swatch-row {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 0;
+    }
+    .swatch-block {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      height: clamp(132px, 15vw, 196px);
+      padding: clamp(14px, 1.6vw, 22px);
+    }
+    .type-spread {
+      display: grid;
+      grid-template-columns: 1.25fr 0.75fr;
+      gap: clamp(24px, 3.6vw, 52px);
+      align-items: end;
+      margin-top: clamp(24px, 3vw, 44px);
+      padding-top: clamp(20px, 2.4vw, 34px);
+      border-top: 4px solid var(--dgd-navy);
+    }
+    .type-hero-statement {
+      font-family: var(--font-display);
+      font-weight: 900;
+      font-size: clamp(38px, 6.2vw, 96px);
+      line-height: 0.88;
+      letter-spacing: -0.03em;
+      text-transform: uppercase;
+      color: var(--dgd-navy);
+    }
+    .type-spec-stack {
+      display: flex;
+      flex-direction: column;
+      gap: clamp(14px, 1.6vw, 22px);
+      border-left: 4px solid var(--dgd-azure);
+      padding-left: clamp(16px, 2vw, 26px);
+    }
+    .kinetic-strip {
+      margin-top: clamp(24px, 2.6vw, 38px);
+      margin-left: calc(-1 * var(--slide-pad-x));
+      margin-right: calc(-1 * var(--slide-pad-x));
+      background: var(--dgd-navy);
+      border-top: 4px solid var(--dgd-acid);
+      overflow: hidden;
+      padding: clamp(16px, 1.8vw, 26px) 0;
+    }
+    .kinetic-track {
+      display: flex;
+      gap: clamp(24px, 3vw, 48px);
+      width: max-content;
+      will-change: transform;
+      font-family: var(--font-display);
+      font-weight: 900;
+      font-size: clamp(24px, 3.4vw, 50px);
+      letter-spacing: -0.02em;
+      text-transform: uppercase;
+      color: var(--dgd-white);
+      white-space: nowrap;
+    }
+    .kinetic-track .hl { color: var(--dgd-acid); }
+    .kinetic-track .bl { color: var(--dgd-azure); }
+
+    /* Pattern Full-Screen Slides */
+    .slide.pattern-full {
+      padding: 0;
+      min-height: calc(100svh - 2 * var(--frame-gap));
+      height: calc(100svh - 2 * var(--frame-gap));
+    }
+    .full-pat-svg {
+      position: absolute;
+      inset: 0;
+      width: 112%;
+      height: 100%;
+      margin-left: -6%;
+      display: block;
+      will-change: transform;
+    }
+
+    /* Poster Swipe Stage */
+    #posters-page.slide {
+      padding: clamp(28px, 3.6vw, 48px) 0;
+    }
+    .poster-track-viewport {
+      width: 100%;
+      overflow: hidden;
+    }
+    .poster-swipe-track {
+      display: flex;
+      gap: clamp(16px, 2.2vw, 32px);
+      padding-left: clamp(16px, 3.4vw, 48px);
+      width: max-content;
+      will-change: transform;
+    }
+    .big-poster {
+      width: clamp(256px, 27vw, 440px);
+      height: clamp(352px, 60svh, 600px);
+      flex-shrink: 0;
+      padding: clamp(22px, 2.4vw, 38px) clamp(20px, 2.1vw, 34px);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      overflow: hidden;
+      will-change: transform;
+    }
+    .big-poster.pat-acid { background: var(--dgd-acid); color: var(--dgd-navy); }
+    .big-poster.pat-navy {
+      background-color: var(--dgd-navy);
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='580' viewBox='0 0 420 580'%3E%3Cpolygon points='200,0 420,0 420,250' fill='%23172E83'/%3E%3Cpolygon points='300,0 420,0 420,140' fill='%233680FF'/%3E%3C/svg%3E");
+      background-size: cover;
+      color: var(--dgd-white);
+    }
+    .big-poster.pat-azure { background: var(--dgd-azure); color: var(--dgd-white); }
+    .big-poster.pat-white { background: var(--dgd-white); color: var(--dgd-navy); }
+    .big-poster.pat-cobalt { background: var(--dgd-cobalt); color: var(--dgd-white); }
+
+    /* Keyframes & Surfaces */
+    .kf-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: clamp(10px, 1.2vw, 18px);
+    }
+    .kf-item { background: var(--dgd-navy); }
+    .kf-item img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; display: block; }
+    .kf-meta {
+      padding: clamp(8px, 0.8vw, 12px) clamp(10px, 1vw, 14px);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: var(--dgd-white);
+    }
+    .event-strip {
+      margin-top: clamp(14px, 1.8vw, 24px);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: clamp(10px, 1.2vw, 18px);
+    }
+    .event-card {
+      padding: clamp(18px, 1.8vw, 26px);
+      min-height: clamp(136px, 14vw, 176px);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .app-bottom-grid {
+      margin-top: clamp(14px, 1.8vw, 24px);
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: clamp(12px, 1.4vw, 20px);
+      align-items: stretch;
+    }
+    .sign-plate {
+      padding: clamp(22px, 3vw, 44px);
+      background: var(--dgd-navy);
+      color: var(--dgd-white);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    .sign-face {
+      background: var(--dgd-white);
+      color: var(--dgd-navy);
+      padding: clamp(18px, 2vw, 28px);
+      border-left: 8px solid var(--dgd-acid);
+    }
+    .mobile-trio {
+      padding: clamp(12px, 1.4vw, 20px);
+      background: var(--dgd-white);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: clamp(8px, 1vw, 12px);
+    }
+    .mini-screen {
+      padding: clamp(10px, 1.2vw, 16px);
+      border: 3px solid var(--dgd-navy);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: clamp(176px, 18vw, 232px);
+    }
+
+    @media (max-width: 1080px) {
+      .matrix-6 { grid-template-columns: repeat(3, 1fr); height: auto; }
+      .matrix-col { min-height: 184px; }
+      .sub-lockups { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 960px) {
+      .swatch-row { grid-template-columns: repeat(2, 1fr); }
+      .swatch-row .swatch-block:last-child { grid-column: 1 / -1; height: 112px; }
+      .type-spread { grid-template-columns: 1fr; }
+      .type-spec-stack {
+        border-left: none;
+        padding-left: 0;
+        border-top: 4px solid var(--dgd-azure);
+        padding-top: 18px;
+      }
+      .kf-grid, .event-strip { grid-template-columns: repeat(2, 1fr); }
+      .app-bottom-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 720px) {
+      .slide {
+        min-height: clamp(320px, 56svh, 540px);
+        padding: 32px 16px 64px;
+      }
+      #colorway-matrix.slide,
+      #palette-type.slide,
+      #applications.slide {
+        min-height: auto;
+      }
+      #palette-type.slide {
+        padding-bottom: 56px;
+      }
+      #posters-page.slide {
+        min-height: auto;
+        padding: 36px 0 60px;
+      }
+      .slide.pattern-full {
+        min-height: clamp(320px, 54svh, 480px);
+        height: clamp(320px, 54svh, 480px);
+      }
+      .matrix-6 { grid-template-columns: repeat(2, 1fr); }
+      .matrix-col { min-height: 152px; }
+      .mobile-trio { grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 10px; }
+      .mini-screen { padding: 10px 8px; min-height: 170px; border-width: 2px; }
+      .sound-pill { min-height: 36px; padding: 6px 11px; font-size: 10px; }
+    }
+    @media (max-width: 480px) {
+      .event-strip { grid-template-columns: 1fr 1fr; }
+      .mobile-trio { grid-template-columns: 1fr; }
+      .mini-screen { min-height: 132px; flex-direction: row; align-items: center; gap: 12px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      * { transition: none !important; animation: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="site-frame">
+
+    <!-- MINIMAL BRAND HEADER -->
+    <header class="min-header">
+      <div class="min-header-inner">
+        <div class="min-brand">
+          <img src="./assets/svg/DGD_avatar_favicon.svg" alt="DGD Mark" />
+          <span>DIGITAL GAME DESIGN</span>
+        </div>
+        <span class="min-meta">NID INDIA</span>
+      </div>
+    </header>
+
+    <!-- SLIDE 1: FULL BRAND SHOWCASE FILM -->
+    <section id="film" class="slide navy">
+      <div class="video-stage">
+        <video id="hero-video" poster="./assets/keyframes/kf_08_00_28_4.png" autoplay muted loop playsinline preload="auto">
+          <source src="./assets/video/DGDShowcaseFinal.mp4" type="video/mp4" />
+        </video>
+        <span class="video-tag">SHOWCASE FILM</span>
+        <button type="button" class="sound-pill" data-video-target="hero-video" aria-pressed="false" aria-label="Unmute Showcase Film">
+          <svg class="icon-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" aria-hidden="true">
+            <path d="M11 5L6 9H2v6h4l5 4V5z"/>
+            <line x1="22" y1="9" x2="16" y2="15"/>
+            <line x1="16" y1="9" x2="22" y2="15"/>
+          </svg>
+          <svg class="icon-live" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" aria-hidden="true">
+            <path d="M11 5L6 9H2v6h4l5 4V5z"/>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+          </svg>
+          <span class="sound-label">UNMUTE</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- SLIDE 2: DGD LOGO REVEAL VIDEO -->
+    <section id="logo-video" class="slide cobalt">
+      <div class="video-stage">
+        <video id="logo-sting-video" poster="./assets/keyframes/kf_logo_reveal.png" autoplay muted loop playsinline preload="metadata">
+          <source src="./assets/video/DGDLogoReveal.mp4" type="video/mp4" />
+        </video>
+        <span class="video-tag white">LOGO REVEAL</span>
+        <button type="button" class="sound-pill" data-video-target="logo-sting-video" aria-pressed="false" aria-label="Unmute Logo Reveal">
+          <svg class="icon-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" aria-hidden="true">
+            <path d="M11 5L6 9H2v6h4l5 4V5z"/>
+            <line x1="22" y1="9" x2="16" y2="15"/>
+            <line x1="16" y1="9" x2="22" y2="15"/>
+          </svg>
+          <svg class="icon-live" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" aria-hidden="true">
+            <path d="M11 5L6 9H2v6h4l5 4V5z"/>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+          </svg>
+          <span class="sound-label">UNMUTE</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- SLIDE 3: FULL-SCREEN BLUEPRINT -->
+    <section id="construction" class="slide blueprint">
+      <div class="slide-inner">
+        <svg id="blueprint-svg" viewBox="-40 -52 1796 812">
+          <defs>
+            <pattern id="dgd-unit-grid" width="20" height="20" patternUnits="userSpaceOnUse">
+              <path d="M 20 0 L 0 0 0 20" fill="none" stroke="rgba(18, 63, 89, 0.14)" stroke-width="1" />
+            </pattern>
+          </defs>
+          <rect x="0" y="0" width="1680" height="720" fill="url(#dgd-unit-grid)" />
+          <line x1="840" y1="-20" x2="840" y2="740" stroke="#20C9C3" stroke-width="2" />
+          <line x1="-20" y1="360" x2="1700" y2="360" stroke="#20C9C3" stroke-width="2" />
+
+          <line x1="0" y1="-16" x2="520" y2="-16" stroke="#0B1F33" stroke-width="1.5" />
+          <text x="260" y="-26" text-anchor="middle" fill="#0B1F33" font-family="JetBrains Mono, monospace" font-size="16" font-weight="700">26u</text>
+          <text x="550" y="-10" text-anchor="middle" fill="#3268DF" font-family="JetBrains Mono, monospace" font-size="15" font-weight="700">3u</text>
+          <line x1="580" y1="-16" x2="1100" y2="-16" stroke="#0B1F33" stroke-width="1.5" />
+          <text x="840" y="-26" text-anchor="middle" fill="#0B1F33" font-family="JetBrains Mono, monospace" font-size="16" font-weight="700">26u</text>
+          <text x="1130" y="-10" text-anchor="middle" fill="#3268DF" font-family="JetBrains Mono, monospace" font-size="15" font-weight="700">3u</text>
+          <line x1="1160" y1="-16" x2="1680" y2="-16" stroke="#0B1F33" stroke-width="1.5" />
+          <text x="1420" y="-26" text-anchor="middle" fill="#0B1F33" font-family="JetBrains Mono, monospace" font-size="16" font-weight="700">26u</text>
+
+          <line x1="1700" y1="0" x2="1700" y2="720" stroke="#0B1F33" stroke-width="1.5" />
+          <text x="1714" y="366" text-anchor="start" fill="#0B1F33" font-family="JetBrains Mono, monospace" font-size="16" font-weight="700">36u</text>
+
+          <g id="bp-fills" opacity="0">
+            <path fill="#C6FF00" fill-rule="evenodd" d="M160 0 L520 0 L520 720 L160 720 L0 560 L0 160 Z M190 100 L190 170 L120 170 L120 250 L190 250 L190 320 L270 320 L270 250 L340 250 L340 170 L270 170 L270 100 Z M220 520 A100 100 0 1 1 420 520 A100 100 0 1 1 220 520 Z"/>
+            <path fill="#3680FF" fill-rule="evenodd" d="M580 0 L1100 0 L1100 160 L780 160 L780 560 L900 560 L900 440 L840 440 L840 280 L1100 280 L1100 720 L580 720 Z"/>
+            <path fill="#C6FF00" fill-rule="evenodd" d="M1160 0 L1520 0 L1680 160 L1680 560 L1520 720 L1160 720 Z M1410 140 A40 40 0 1 1 1490 140 A40 40 0 1 1 1410 140 Z M1410 280 A40 40 0 1 1 1490 280 A40 40 0 1 1 1410 280 Z M1340 210 A40 40 0 1 1 1420 210 A40 40 0 1 1 1340 210 Z M1480 210 A40 40 0 1 1 1560 210 A40 40 0 1 1 1480 210 Z M1260 520 A100 100 0 1 1 1460 520 A100 100 0 1 1 1260 520 Z"/>
+          </g>
+          <path id="bp-stroke-1" pathLength="1" fill="none" stroke="#0B1F33" stroke-width="4" stroke-dasharray="1" stroke-dashoffset="0" d="M160 0 L520 0 L520 720 L160 720 L0 560 L0 160 Z M190 100 L270 100 L270 170 L340 170 L340 250 L270 250 L270 320 L190 320 L190 250 L120 250 L120 170 L190 170 Z M220 520 A100 100 0 1 1 420 520 A100 100 0 1 1 220 520 Z" />
+          <path id="bp-stroke-2" pathLength="1" fill="none" stroke="#3680FF" stroke-width="4" stroke-dasharray="1" stroke-dashoffset="0" d="M580 0 L1100 0 L1100 160 L780 160 L780 560 L900 560 L900 440 L840 440 L840 280 L1100 280 L1100 720 L580 720 Z" />
+          <path id="bp-stroke-3" pathLength="1" fill="none" stroke="#0B1F33" stroke-width="4" stroke-dasharray="1" stroke-dashoffset="0" d="M1160 0 L1520 0 L1680 160 L1680 560 L1520 720 L1160 720 Z M1410 140 A40 40 0 1 1 1490 140 A40 40 0 1 1 1410 140 Z M1410 280 A40 40 0 1 1 1490 280 A40 40 0 1 1 1410 280 Z M1340 210 A40 40 0 1 1 1420 210 A40 40 0 1 1 1340 210 Z M1480 210 A40 40 0 1 1 1560 210 A40 40 0 1 1 1480 210 Z M1260 520 A100 100 0 1 1 1460 520 A100 100 0 1 1 1260 520 Z" />
+          <circle id="bp-center-dot" cx="840" cy="360" r="10" fill="#FF3B30" />
+        </svg>
+      </div>
+      <span class="slide-mark navy">GRID</span>
+    </section>
+
+    <!-- SLIDE 4: SNAP MODULES -->
+    <section id="hero" class="slide navy bg-sub-matrix-dark">
+      <div class="slide-inner">
+        <svg id="hero-svg" viewBox="-320 -180 2320 1080">
+          <g id="hero-spark-left" opacity="0">
+            <rect x="546" y="-40" width="8" height="800" rx="4" fill="#C6FF00" />
+            <rect x="536" y="40" width="28" height="640" rx="14" fill="#C6FF00" opacity="0.28" />
+          </g>
+          <g id="hero-spark-right" opacity="0">
+            <rect x="1126" y="-40" width="8" height="800" rx="4" fill="#3680FF" />
+            <rect x="1116" y="40" width="28" height="640" rx="14" fill="#3680FF" opacity="0.28" />
+          </g>
+
+          <g id="hero-assembly" style="transform-origin:840px 360px;">
+            <g id="hero-d-left" style="transform-origin:260px 360px;">
+              <path fill="#C6FF00" fill-rule="evenodd" d="M160 0 L520 0 L520 720 L160 720 L0 560 L0 160 Z M190 100 L190 170 L120 170 L120 250 L190 250 L190 320 L270 320 L270 250 L340 250 L340 170 L270 170 L270 100 Z M220 520 A100 100 0 1 1 420 520 A100 100 0 1 1 220 520 Z"/>
+            </g>
+            <g id="hero-g-mid" style="transform-origin:840px 360px;">
+              <path fill="#3680FF" fill-rule="evenodd" d="M580 0 L1100 0 L1100 160 L780 160 L780 560 L900 560 L900 440 L840 440 L840 280 L1100 280 L1100 720 L580 720 Z"/>
+            </g>
+            <g id="hero-d-right" style="transform-origin:1420px 360px;">
+              <path fill="#C6FF00" fill-rule="evenodd" d="M1160 0 L1520 0 L1680 160 L1680 560 L1520 720 L1160 720 Z M1410 140 A40 40 0 1 1 1490 140 A40 40 0 1 1 1410 140 Z M1410 280 A40 40 0 1 1 1490 280 A40 40 0 1 1 1410 280 Z M1340 210 A40 40 0 1 1 1420 210 A40 40 0 1 1 1340 210 Z M1480 210 A40 40 0 1 1 1560 210 A40 40 0 1 1 1480 210 Z M1260 520 A100 100 0 1 1 1460 520 A100 100 0 1 1 1260 520 Z"/>
+            </g>
+          </g>
+        </svg>
+      </div>
+    </section>
+
+    <!-- SLIDE 5: CONTROLLER HARDWARE ACTUATION -->
+    <section id="motion-ctrl" class="slide cobalt bg-sub-matrix-cobalt">
+      <div class="slide-inner">
+        <svg id="ctrl-svg" viewBox="-20 -20 1720 770">
+          <polygon fill="#040816" transform="translate(0,18)" points="160,0 520,0 520,720 160,720 0,560 0,160"/>
+          <polygon fill="#040816" transform="translate(0,18)" points="580,0 1100,0 1100,160 780,160 780,560 900,560 900,440 840,440 840,280 1100,280 1100,720 580,720"/>
+          <polygon fill="#040816" transform="translate(0,18)" points="1160,0 1520,0 1680,160 1680,560 1520,720 1160,720"/>
+          <polygon fill="#C6FF00" points="160,0 520,0 520,720 160,720 0,560 0,160"/>
+          <polygon id="ctrl-g-core" fill="#3680FF" points="580,0 1100,0 1100,160 780,160 780,560 900,560 900,440 840,440 840,280 1100,280 1100,720 580,720"/>
+          <polygon fill="#C6FF00" points="1160,0 1520,0 1680,160 1680,560 1520,720 1160,720"/>
+
+          <polygon fill="#0B1530" points="190,100 270,100 270,170 340,170 340,250 270,250 270,320 190,320 190,250 120,250 120,170 190,170"/>
+          <circle fill="#0B1530" cx="320" cy="520" r="102"/>
+          <circle fill="#0B1530" cx="1450" cy="140" r="42"/><circle fill="#0B1530" cx="1520" cy="210" r="42"/>
+          <circle fill="#0B1530" cx="1450" cy="280" r="42"/><circle fill="#0B1530" cx="1380" cy="210" r="42"/>
+          <circle fill="#0B1530" cx="1360" cy="520" r="102"/>
+
+          <polygon id="ctrl-dpad" fill="#0B1530" points="190,100 270,100 270,170 340,170 340,250 270,250 270,320 190,320 190,250 120,250 120,170 190,170"/>
+          <circle id="ctrl-stick-l" fill="#0B1530" cx="320" cy="520" r="100"/>
+          <circle id="ctrl-btn-1" fill="#0B1530" cx="1450" cy="140" r="40"/>
+          <circle id="ctrl-btn-2" fill="#0B1530" cx="1520" cy="210" r="40"/>
+          <circle id="ctrl-btn-3" fill="#0B1530" cx="1450" cy="280" r="40"/>
+          <circle id="ctrl-btn-4" fill="#0B1530" cx="1380" cy="210" r="40"/>
+          <circle id="ctrl-stick-r" fill="#0B1530" cx="1360" cy="520" r="100"/>
+        </svg>
+      </div>
+    </section>
+
+    <!-- SLIDE 6: SCENE 4A1 SLOW COLORWAY SPOTLIGHT -->
+    <section id="colorway-stage" class="slide navy">
+      <div id="cw-mark-wrap">
+        <svg viewBox="0 0 1680 720" style="width:100%;height:auto;display:block;">
+          <path id="cw-d-l" fill="#C6FF00" fill-rule="evenodd" d="M160 0 L520 0 L520 720 L160 720 L0 560 L0 160 Z M190 100 L190 170 L120 170 L120 250 L190 250 L190 320 L270 320 L270 250 L340 250 L340 170 L270 170 L270 100 Z M220 520 A100 100 0 1 1 420 520 A100 100 0 1 1 220 520 Z"/>
+          <path id="cw-g" fill="#3680FF" fill-rule="evenodd" d="M580 0 L1100 0 L1100 160 L780 160 L780 560 L900 560 L900 440 L840 440 L840 280 L1100 280 L1100 720 L580 720 Z"/>
+          <path id="cw-d-r" fill="#C6FF00" fill-rule="evenodd" d="M1160 0 L1520 0 L1680 160 L1680 560 L1520 720 L1160 720 Z M1410 140 A40 40 0 1 1 1490 140 A40 40 0 1 1 1410 140 Z M1410 280 A40 40 0 1 1 1490 280 A40 40 0 1 1 1410 280 Z M1340 210 A40 40 0 1 1 1420 210 A40 40 0 1 1 1340 210 Z M1480 210 A40 40 0 1 1 1560 210 A40 40 0 1 1 1480 210 Z M1260 520 A100 100 0 1 1 1460 520 A100 100 0 1 1 1260 520 Z"/>
+        </svg>
+      </div>
+      <span class="slide-mark acid" id="cw-label">HERO SPLIT</span>
+    </section>
+
+    <!-- SLIDE 7: SCENE 4A2 + B COLORWAY MATRIX -->
+    <section id="colorway-matrix" class="slide light">
+      <div class="slide-inner">
+        <div class="matrix-6" id="matrix-6">
+          <div class="matrix-col" style="background:#0B1530;color:#C6FF00;">
+            <img src="./assets/svg/DGD_primary_split.svg" alt="Hero Split" />
+            <span class="matrix-col-label">HERO SPLIT</span>
+          </div>
+          <div class="matrix-col" style="background:#3680FF;color:#C6FF00;">
+            <img src="./assets/svg/DGD_acid_lime.svg" alt="Acid Lime on Azure" />
+            <span class="matrix-col-label">ACID ON AZURE</span>
+          </div>
+          <div class="matrix-col" style="background:#C6FF00;color:#0B1530;">
+            <img src="./assets/svg/DGD_azure_blue.svg" alt="Azure on Acid Lime" />
+            <span class="matrix-col-label">AZURE ON ACID</span>
+          </div>
+          <div class="matrix-col" style="background:#172E83;color:#FFFFFF;">
+            <img src="./assets/svg/DGD_reversed_white.svg" alt="Reversed White" />
+            <span class="matrix-col-label">REVERSED WHITE</span>
+          </div>
+          <div class="matrix-col" style="background:#FFFFFF;color:#0B1530;border:1px solid rgba(11,21,48,0.10);">
+            <img src="./assets/svg/DGD_mono_midnight.svg" alt="Mono Midnight" />
+            <span class="matrix-col-label">MONO MIDNIGHT</span>
+          </div>
+          <div class="matrix-col" style="background:#F3F6FF;color:#0B1530;border:1px solid rgba(11,21,48,0.10);">
+            <img src="./assets/svg/DGD_primary_light.svg" alt="Light Ground" />
+            <span class="matrix-col-label">LIGHT SPLIT</span>
+          </div>
+        </div>
+
+        <div class="sub-lockups">
+          <div class="sub-lockup-card">
+            <img src="./assets/svg/DGD_institutional_lockup.svg" alt="Institutional Lockup" />
+            <span class="num" style="font-size:12px;font-weight:700;">Institutional lockup</span>
+          </div>
+          <div class="sub-lockup-card">
+            <img src="./assets/svg/DGD_small_cut.svg" alt="Micro Cut" />
+            <span class="num" style="font-size:12px;font-weight:700;">4.2u micro cut</span>
+          </div>
+          <div class="sub-lockup-card dark">
+            <img src="./assets/svg/DGD_avatar_favicon.svg" alt="Avatar Mark" />
+            <span class="num acid" style="font-size:12px;font-weight:700;">App icon</span>
+          </div>
+        </div>
+      </div>
+      <span class="slide-mark navy">COLORWAY MATRIX</span>
+    </section>
+
+    <!-- SLIDE 8: PALETTE & TYPOGRAPHY SYSTEM -->
+    <section id="palette-type" class="slide white">
+      <div class="slide-inner">
+        <div class="swatch-row" id="swatch-grid"></div>
+
+        <div class="type-spread">
+          <div class="type-hero-statement">PLAY BEYOND<br/>THE <span class="azure">EXPECTED</span></div>
+          <div class="type-spec-stack">
+            <div>
+              <div class="num" style="font-size:12px;color:var(--dgd-azure);margin-bottom:4px;">Archivo 900</div>
+              <div style="font-family:var(--font-display);font-size:clamp(20px, 1.9vw, 28px);font-weight:900;line-height:0.98;">MAKE GAMES. MAKE TROUBLE.</div>
+            </div>
+            <div>
+              <div class="num" style="font-size:12px;color:var(--dgd-azure);margin-bottom:4px;">Space Grotesk 700</div>
+              <div style="font-family:var(--font-heading);font-size:clamp(17px, 1.6vw, 24px);font-weight:700;line-height:1.15;">Digital Game Design · NID India</div>
+            </div>
+            <div>
+              <div class="num" style="font-size:12px;color:var(--dgd-azure);margin-bottom:4px;">JetBrains Mono</div>
+              <div class="num" style="font-size:13px;font-weight:700;color:var(--dgd-navy);">26u · 3u · 26u · 3u · 26u · 36u</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="kinetic-strip" id="kinetic-strip-band">
+          <div class="kinetic-track" id="kinetic-track">
+            <span>BREAK THE RULES</span><span class="hl">·</span>
+            <span class="bl">BUILD NEW WORLDS</span><span class="hl">·</span>
+            <span>PRESS START</span><span class="hl">·</span>
+            <span class="hl">PLAY LOUD</span><span class="bl">·</span>
+            <span>BREAK THE RULES</span><span class="hl">·</span>
+            <span class="bl">BUILD NEW WORLDS</span><span class="hl">·</span>
+            <span>PRESS START</span><span class="hl">·</span>
+            <span class="hl">PLAY LOUD</span><span class="bl">·</span>
+          </div>
+        </div>
+      </div>
+      <span class="slide-mark navy">PALETTE &amp; TYPE</span>
+    </section>
+
+    <!-- SLIDE 9: FULL-SCREEN PATTERN 1 -->
+    <section id="pat-page-pixel" class="slide pattern-full navy" style="background:#0B1530;">
+      <svg id="svg-pat-pixel" class="full-pat-svg" viewBox="0 0 1200 540" preserveAspectRatio="xMidYMid slice"></svg>
+      <span class="slide-mark-pill">CHAMFER &amp; PIXEL GRID</span>
+    </section>
+
+    <!-- SLIDE 10: FULL-SCREEN PATTERN 2 -->
+    <section id="pat-page-fields" class="slide pattern-full" style="background:#3680FF;">
+      <svg id="svg-pat-fields" class="full-pat-svg" viewBox="0 0 1200 540" preserveAspectRatio="xMidYMid slice"></svg>
+      <span class="slide-mark-pill">OVERLAPPING COLOUR FIELDS</span>
+    </section>
+
+    <!-- SLIDE 11: FULL-SCREEN PATTERN 3 -->
+    <section id="pat-page-matrix" class="slide pattern-full" style="background:#3680FF;">
+      <svg id="svg-pat-matrix" class="full-pat-svg" viewBox="0 0 1200 540" preserveAspectRatio="xMidYMid slice"></svg>
+      <span class="slide-mark-pill">PLAY &amp; CONTROL MATRIX</span>
+    </section>
+
+    <!-- SLIDE 12: FULL-SCREEN BROADSIDE POSTER SWIPE -->
+    <section id="posters-page" class="slide navy bg-sub-pixel">
+      <div class="poster-track-viewport">
+        <div class="poster-swipe-track" id="poster-swipe-track">
+          <div class="big-poster pat-acid">
+            <img src="./assets/svg/DGD_azure_blue.svg" alt="DGD Poster" style="width:clamp(76px, 7.5vw, 108px);height:auto;" />
+            <div style="font-family:var(--font-display);font-weight:900;font-size:clamp(32px, 3.4vw, 50px);line-height:0.9;color:var(--dgd-azure);">BREAK<br/>THE<br/>RULES</div>
+            <div class="num" style="font-size:12px;font-weight:700;border-top:2px solid var(--dgd-navy);padding-top:10px;">NID DGD</div>
+          </div>
+          <div class="big-poster pat-navy">
+            <img src="./assets/svg/DGD_acid_lime.svg" alt="DGD Poster" style="width:clamp(76px, 7.5vw, 108px);height:auto;" />
+            <div style="font-family:var(--font-display);font-weight:900;font-size:clamp(28px, 3vw, 44px);line-height:0.92;">THINK<br/><span class="acid">OUTSIDE</span><br/>THE<br/>GAME</div>
+            <div style="height:10px;width:58%;background:var(--dgd-acid);"></div>
+            <div class="num" style="font-size:11px;font-weight:700;color:var(--dgd-acid);">NO RULES. JUST PLAY.</div>
+          </div>
+          <div class="big-poster pat-azure">
+            <div class="num" style="font-size:12px;font-weight:700;">DGD</div>
+            <div style="font-family:var(--font-display);font-weight:900;font-size:clamp(54px, 5.6vw, 84px);line-height:0.86;color:var(--dgd-acid);">48<span style="font-size:clamp(18px, 2vw, 28px);color:#FFFFFF;">HR</span></div>
+            <div>
+              <img src="./assets/svg/DGD_acid_lime.svg" alt="DGD Poster" style="width:clamp(76px, 7.5vw, 108px);height:auto;margin-bottom:10px;display:block;" />
+              <div style="font-family:var(--font-display);font-weight:900;font-size:clamp(16px, 1.5vw, 22px);line-height:1.05;">BUILD THE UNEXPECTED</div>
+            </div>
+          </div>
+          <div class="big-poster pat-white">
+            <div style="font-family:var(--font-display);font-weight:900;font-size:clamp(30px, 3.1vw, 46px);line-height:0.92;">
+              PLAY<br/><span class="azure">DIFF</span><br/>
+              <span style="display:inline-block;background:var(--dgd-acid);padding:2px 8px;margin-top:2px;">ERENT</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:flex-end;">
+              <img src="./assets/svg/DGD_azure_blue.svg" alt="DGD Poster" style="width:clamp(74px, 7.2vw, 104px);height:auto;" />
+              <span class="num" style="font-size:12px;font-weight:700;">Expo</span>
+            </div>
+          </div>
+          <div class="big-poster pat-cobalt">
+            <div style="background:var(--dgd-navy);padding:clamp(12px, 1.3vw, 18px);border-left:6px solid var(--dgd-acid);">
+              <img src="./assets/svg/DGD_primary_split.svg" alt="DGD Poster" style="width:100%;height:auto;display:block;" />
+            </div>
+            <div style="font-family:var(--font-display);font-weight:900;font-size:clamp(22px, 2.2vw, 32px);line-height:1.02;color:var(--dgd-acid);">PRESS START.<br/><span style="color:#FFFFFF;">CREATE MORE.</span></div>
+            <div class="num" style="font-size:12px;opacity:0.86;">NID Showcase</div>
+          </div>
+
+          <div class="big-poster pat-acid">
+            <img src="./assets/svg/DGD_azure_blue.svg" alt="DGD Poster" style="width:clamp(76px, 7.5vw, 108px);height:auto;" />
+            <div style="font-family:var(--font-display);font-weight:900;font-size:clamp(32px, 3.4vw, 50px);line-height:0.9;color:var(--dgd-azure);">BREAK<br/>THE<br/>RULES</div>
+            <div class="num" style="font-size:12px;font-weight:700;border-top:2px solid var(--dgd-navy);padding-top:10px;">NID DGD</div>
+          </div>
+          <div class="big-poster pat-navy">
+            <img src="./assets/svg/DGD_acid_lime.svg" alt="DGD Poster" style="width:clamp(76px, 7.5vw, 108px);height:auto;" />
+            <div style="font-family:var(--font-display);font-weight:900;font-size:clamp(28px, 3vw, 44px);line-height:0.92;">THINK<br/><span class="acid">OUTSIDE</span><br/>THE<br/>GAME</div>
+            <div style="height:10px;width:58%;background:var(--dgd-acid);"></div>
+            <div class="num" style="font-size:11px;font-weight:700;color:var(--dgd-acid);">NO RULES. JUST PLAY.</div>
+          </div>
+          <div class="big-poster pat-azure">
+            <div class="num" style="font-size:12px;font-weight:700;">DGD</div>
+            <div style="font-family:var(--font-display);font-weight:900;font-size:clamp(54px, 5.6vw, 84px);line-height:0.86;color:var(--dgd-acid);">48<span style="font-size:clamp(18px, 2vw, 28px);color:#FFFFFF;">HR</span></div>
+            <div>
+              <img src="./assets/svg/DGD_acid_lime.svg" alt="DGD Poster" style="width:clamp(76px, 7.5vw, 108px);height:auto;margin-bottom:10px;display:block;" />
+              <div style="font-family:var(--font-display);font-weight:900;font-size:clamp(16px, 1.5vw, 22px);line-height:1.05;">BUILD THE UNEXPECTED</div>
+            </div>
+          </div>
+          <div class="big-poster pat-white">
+            <div style="font-family:var(--font-display);font-weight:900;font-size:clamp(30px, 3.1vw, 46px);line-height:0.92;">
+              PLAY<br/><span class="azure">DIFF</span><br/>
+              <span style="display:inline-block;background:var(--dgd-acid);padding:2px 8px;margin-top:2px;">ERENT</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:flex-end;">
+              <img src="./assets/svg/DGD_azure_blue.svg" alt="DGD Poster" style="width:clamp(74px, 7.2vw, 104px);height:auto;" />
+              <span class="num" style="font-size:12px;font-weight:700;">Expo</span>
+            </div>
+          </div>
+          <div class="big-poster pat-cobalt">
+            <div style="background:var(--dgd-navy);padding:clamp(12px, 1.3vw, 18px);border-left:6px solid var(--dgd-acid);">
+              <img src="./assets/svg/DGD_primary_split.svg" alt="DGD Poster" style="width:100%;height:auto;display:block;" />
+            </div>
+            <div style="font-family:var(--font-display);font-weight:900;font-size:clamp(22px, 2.2vw, 32px);line-height:1.02;color:var(--dgd-acid);">PRESS START.<br/><span style="color:#FFFFFF;">CREATE MORE.</span></div>
+            <div class="num" style="font-size:12px;opacity:0.86;">NID Showcase</div>
+          </div>
+        </div>
+      </div>
+      <span class="slide-mark acid">POSTER BROADSIDES</span>
+    </section>
+
+    <!-- SLIDE 13: KEYFRAMES, EVENT PLATES, SIGNAGE & MOBILE TRIO -->
+    <section id="applications" class="slide light bg-sub-fields-light">
+      <div class="slide-inner">
+        <div class="kf-grid">
+          <div class="kf-item"><img src="./assets/keyframes/kf_01_00_01_4.png" alt="Grid Draw" /><div class="kf-meta"><span class="num acid" style="font-size:11px;font-weight:700;">00:01.4</span><span class="num" style="font-size:11px;">Grid draw</span></div></div>
+          <div class="kf-item"><img src="./assets/keyframes/kf_02_00_03_2.png" alt="Switch Snap" /><div class="kf-meta"><span class="num acid" style="font-size:11px;font-weight:700;">00:03.2</span><span class="num" style="font-size:11px;">Switch snap</span></div></div>
+          <div class="kf-item"><img src="./assets/keyframes/kf_03_00_05_6.png" alt="Module Lock" /><div class="kf-meta"><span class="num acid" style="font-size:11px;font-weight:700;">00:05.6</span><span class="num" style="font-size:11px;">Module lock</span></div></div>
+          <div class="kf-item"><img src="./assets/keyframes/kf_04_00_10_4.png" alt="Button Fire" /><div class="kf-meta"><span class="num acid" style="font-size:11px;font-weight:700;">00:10.4</span><span class="num" style="font-size:11px;">Button fire</span></div></div>
+          <div class="kf-item"><img src="./assets/keyframes/kf_05_00_15_8.png" alt="Color Flip" /><div class="kf-meta"><span class="num acid" style="font-size:11px;font-weight:700;">00:15.8</span><span class="num" style="font-size:11px;">Color flip</span></div></div>
+          <div class="kf-item"><img src="./assets/keyframes/kf_06_00_20_6.png" alt="Poster Cut" /><div class="kf-meta"><span class="num acid" style="font-size:11px;font-weight:700;">00:20.6</span><span class="num" style="font-size:11px;">Poster cut</span></div></div>
+          <div class="kf-item"><img src="./assets/keyframes/kf_07_00_24_2.png" alt="Pattern Flow" /><div class="kf-meta"><span class="num acid" style="font-size:11px;font-weight:700;">00:24.2</span><span class="num" style="font-size:11px;">Pattern flow</span></div></div>
+          <div class="kf-item"><img src="./assets/keyframes/kf_08_00_28_4.png" alt="Final Lockup" /><div class="kf-meta"><span class="num acid" style="font-size:11px;font-weight:700;">00:28.4</span><span class="num" style="font-size:11px;">Final lockup</span></div></div>
+        </div>
+
+        <div class="event-strip">
+          <div class="event-card" style="background:var(--dgd-acid);color:var(--dgd-navy);">
+            <span class="num" style="font-size:11px;">Game jam</span>
+            <div style="font-family:var(--font-display);font-weight:900;font-size:clamp(17px, 1.5vw, 22px);line-height:0.96;">MAKE GAMES.<br/>MAKE TROUBLE.</div>
+          </div>
+          <div class="event-card" style="background:var(--dgd-azure);color:var(--dgd-white);">
+            <span class="num" style="font-size:11px;">Theme</span>
+            <div style="font-family:var(--font-display);font-weight:900;font-size:clamp(17px, 1.5vw, 22px);line-height:0.96;"><span class="acid">MODULAR</span><br/>GRAVITY</div>
+          </div>
+          <div class="event-card" style="background:var(--dgd-navy);color:var(--dgd-white);">
+            <span class="num acid" style="font-size:11px;">Sprint</span>
+            <div class="num" style="font-size:11.5px;line-height:1.5;">Fri 18:00 Kickoff<br/>Sat 14:00 Playtest<br/>Sun 16:00 Showcase</div>
+          </div>
+          <div class="event-card" style="background:var(--dgd-white);color:var(--dgd-navy);">
+            <span class="num azure" style="font-size:11px;">Expo</span>
+            <div style="font-family:var(--font-display);font-weight:900;font-size:clamp(17px, 1.5vw, 22px);line-height:0.96;"><span class="azure">DESIGN. PLAY.</span><br/>REPEAT.</div>
+          </div>
+        </div>
+
+        <div class="app-bottom-grid">
+          <div class="sign-plate bg-sub-pixel">
+            <div class="sign-face">
+              <img src="./assets/svg/DGD_primary_light.svg" alt="DGD Studio Sign" style="width:128px;height:auto;display:block;" />
+              <div style="margin-top:20px;display:flex;justify-content:space-between;align-items:baseline;gap:12px;">
+                <strong style="font-family:var(--font-heading);font-size:15px;">Digital Game Design</strong>
+                <span class="num" style="font-size:11px;font-weight:700;color:var(--dgd-azure);">PLAY LOUD</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="mobile-trio">
+            <div class="mini-screen" style="background:var(--dgd-acid);color:var(--dgd-navy);">
+              <span class="num" style="font-size:10px;font-weight:700;">DGD</span>
+              <div style="font-family:var(--font-display);font-weight:900;font-size:clamp(15px, 1.3vw, 19px);line-height:0.96;color:var(--dgd-azure);">BREAK THE RULES</div>
+              <div class="num" style="background:var(--dgd-navy);color:var(--dgd-acid);padding:6px 8px;font-size:10px;font-weight:700;">Showcase</div>
+            </div>
+            <div class="mini-screen" style="background:var(--dgd-white);color:var(--dgd-navy);">
+              <img src="./assets/svg/DGD_primary_light.svg" alt="DGD Mark" style="width:52px;height:auto;" />
+              <div style="background:var(--dgd-azure);padding:10px;">
+                <img src="./assets/svg/DGD_acid_lime.svg" alt="DGD Accent" style="width:100%;height:auto;display:block;" />
+              </div>
+              <div class="num" style="border-top:2px solid var(--dgd-navy);padding-top:6px;font-size:10px;font-weight:700;">Expo</div>
+            </div>
+            <div class="mini-screen" style="background:var(--dgd-navy);color:var(--dgd-white);">
+              <span class="num" style="font-size:10px;color:var(--dgd-acid);font-weight:700;">Game jam</span>
+              <div style="font-family:var(--font-display);font-weight:900;font-size:clamp(15px, 1.3vw, 19px);line-height:0.96;">BUILD <span class="acid">NEW</span> WORLDS</div>
+              <div class="num" style="background:var(--dgd-acid);color:var(--dgd-navy);padding:6px 8px;font-size:10px;font-weight:700;">Sprint</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 14: INSTITUTIONAL FINALE -->
+    <section id="credits" class="slide navy bg-sub-matrix-dark" style="text-align:center;">
+      <div class="slide-inner">
+        <div style="max-width:min(680px, 86vw);margin:0 auto;">
+          <svg id="finale-svg" viewBox="0 0 1680 960" style="width:100%;height:auto;display:block;overflow:visible;">
+            <g id="fin-mark" style="transform-origin:840px 360px;">
+              <path fill="#C6FF00" fill-rule="evenodd" d="M160 0 L520 0 L520 720 L160 720 L0 560 L0 160 Z M190 100 L190 170 L120 170 L120 250 L190 250 L190 320 L270 320 L270 250 L340 250 L340 170 L270 170 L270 100 Z M220 520 A100 100 0 1 1 420 520 A100 100 0 1 1 220 520 Z"/>
+              <path fill="#3680FF" fill-rule="evenodd" d="M580 0 L1100 0 L1100 160 L780 160 L780 560 L900 560 L900 440 L840 440 L840 280 L1100 280 L1100 720 L580 720 Z"/>
+              <path fill="#C6FF00" fill-rule="evenodd" d="M1160 0 L1520 0 L1680 160 L1680 560 L1520 720 L1160 720 Z M1410 140 A40 40 0 1 1 1490 140 A40 40 0 1 1 1410 140 Z M1410 280 A40 40 0 1 1 1490 280 A40 40 0 1 1 1410 280 Z M1340 210 A40 40 0 1 1 1420 210 A40 40 0 1 1 1340 210 Z M1480 210 A40 40 0 1 1 1560 210 A40 40 0 1 1 1480 210 Z M1260 520 A100 100 0 1 1 1460 520 A100 100 0 1 1 1260 520 Z"/>
+            </g>
+            <rect id="fin-bar-azure" x="160" y="790" width="680" height="10" fill="#3680FF" style="transform-box:fill-box;transform-origin:right center;transform:scaleX(0);" />
+            <rect id="fin-bar-lime" x="840" y="790" width="680" height="10" fill="#C6FF00" style="transform-box:fill-box;transform-origin:left center;transform:scaleX(0);" />
+            <text x="840" y="875" text-anchor="middle" fill="#FFFFFF" font-family="Archivo, sans-serif" font-weight="900" font-size="68" letter-spacing="4">DIGITAL GAME DESIGN</text>
+            <text x="840" y="932" text-anchor="middle" fill="#C6FF00" font-family="JetBrains Mono, monospace" font-weight="700" font-size="32" letter-spacing="6">NATIONAL INSTITUTE OF DESIGN · INDIA</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <script>
+    (() => {
+      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const clamp01 = (v) => Math.max(0, Math.min(1, v));
+      const easeOutCubic = (p) => 1 - Math.pow(1 - clamp01(p), 3);
+      const easeInCubic = (p) => Math.pow(clamp01(p), 3);
+      const easeInOutCubic = (p) => {
+        const t = clamp01(p);
+        return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+      };
+
+      const state = {
+        isPaused: reduced,
+        masterTime: 0,
+        lastTs: 0,
+        visible: new Set(['construction', 'hero', 'motion-ctrl', 'colorway-stage', 'colorway-matrix', 'palette-type', 'pat-page-pixel', 'pat-page-fields', 'pat-page-matrix', 'posters-page', 'credits'])
+      };
+
+      // Video Audio Controls (Default Muted + Single Unmute Button)
+      const soundButtons = Array.from(document.querySelectorAll('.sound-pill'));
+      const videos = Array.from(document.querySelectorAll('video'));
+
+      function syncSoundButton(btn, video) {
+        const unmuted = !video.muted;
+        btn.setAttribute('aria-pressed', unmuted ? 'true' : 'false');
+        btn.setAttribute('aria-label', unmuted ? 'Mute video' : 'Unmute video');
+        const label = btn.querySelector('.sound-label');
+        if (label) label.textContent = unmuted ? 'MUTE' : 'UNMUTE';
+      }
+
+      soundButtons.forEach((btn) => {
+        const targetId = btn.getAttribute('data-video-target');
+        const video = document.getElementById(targetId);
+        if (!video) return;
+        video.muted = true;
+        syncSoundButton(btn, video);
+
+        btn.addEventListener('click', () => {
+          const nextMuted = !video.muted;
+          if (!nextMuted) {
+            videos.forEach((other) => {
+              if (other !== video && !other.muted) {
+                other.muted = true;
+                const otherBtn = document.querySelector(`.sound-pill[data-video-target="${other.id}"]`);
+                if (otherBtn) syncSoundButton(otherBtn, other);
+              }
+            });
+          }
+          video.muted = nextMuted;
+          video.volume = 1;
+          if (video.paused) video.play().catch(() => {});
+          syncSoundButton(btn, video);
+        });
+      });
+
+      if ('IntersectionObserver' in window) {
+        const videoObs = new IntersectionObserver((entries) => {
+          entries.forEach((entry) => {
+            const vid = entry.target;
+            if (entry.isIntersecting) {
+              vid.play().catch(() => {});
+            } else {
+              vid.pause();
+              if (!vid.muted) {
+                vid.muted = true;
+                const btn = document.querySelector(`.sound-pill[data-video-target="${vid.id}"]`);
+                if (btn) syncSoundButton(btn, vid);
+              }
+            }
+          });
+        }, { threshold: 0.15 });
+        videos.forEach((v) => videoObs.observe(v));
+      }
+
+      // Color Swatch Blocks
+      const DGD_SWATCHES = [
+        { name: 'Acid lime', hex: '#C6FF00', rgb: '198, 255, 0', ink: '#0B1530' },
+        { name: 'Azure blue', hex: '#3680FF', rgb: '54, 128, 255', ink: '#FFFFFF' },
+        { name: 'Midnight navy', hex: '#0B1530', rgb: '11, 21, 48', ink: '#FFFFFF' },
+        { name: 'Royal cobalt', hex: '#172E83', rgb: '23, 46, 131', ink: '#FFFFFF' },
+        { name: 'Pure white', hex: '#FFFFFF', rgb: '255, 255, 255', ink: '#0B1530', border: '1px solid rgba(11,21,48,0.08)' }
+      ];
+      const swatchGrid = document.getElementById('swatch-grid');
+      if (swatchGrid) {
+        DGD_SWATCHES.forEach((s) => {
+          const tile = document.createElement('div');
+          tile.className = 'swatch-block';
+          tile.style.background = s.hex;
+          tile.style.color = s.ink;
+          if (s.border) tile.style.border = s.border;
+          tile.innerHTML = `
+            <span class="num" style="font-size:12px;font-weight:500;opacity:0.78;">${s.rgb}</span>
+            <div>
+              <div style="font-family:var(--font-display);font-weight:900;font-size:16px;">${s.name}</div>
+              <div class="num" style="font-size:20px;font-weight:700;margin-top:4px;">${s.hex}</div>
+            </div>
+          `;
+          swatchGrid.appendChild(tile);
+        });
+      }
+
+      // Inject Exact 3 Official Patterns (Fetch + Inline Fallback for Offline Preview)
+      const PATTERN_FALLBACKS = {
+        pixel: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 540"><rect width="1200" height="540" fill="#0B1530"/><rect x="0" y="0" width="64" height="64" fill="#C6FF00"/><rect x="114" y="18" width="28" height="28" fill="#172E83"/><rect x="210" y="18" width="28" height="28" fill="#172E83"/><polygon points="304,0 368,0 368,80 304,80 288,64 288,16" fill="#3680FF"/><rect x="384" y="0" width="64" height="64" fill="#C6FF00"/><circle cx="516" cy="36" r="24" fill="none" stroke="#C6FF00" stroke-width="5"/><polygon points="592,0 656,0 656,80 592,80 576,64 576,16" fill="#3680FF"/><rect x="690" y="18" width="28" height="28" fill="#172E83"/><rect x="768" y="0" width="64" height="64" fill="#C6FF00"/><polygon points="880,0 944,0 944,80 880,80 864,64 864,16" fill="#3680FF"/><circle cx="996" cy="36" r="24" fill="none" stroke="#C6FF00" stroke-width="5"/><rect x="1074" y="18" width="28" height="28" fill="#172E83"/><rect x="1152" y="0" width="64" height="64" fill="#C6FF00"/><rect x="42" y="110" width="28" height="28" fill="#172E83"/><rect x="138" y="110" width="28" height="28" fill="#172E83"/><polygon points="232,92 296,92 296,172 232,172 216,156 216,108" fill="#3680FF"/><rect x="312" y="92" width="64" height="64" fill="#C6FF00"/><rect x="426" y="110" width="28" height="28" fill="#172E83"/><polygon points="520,92 584,92 584,172 520,172 504,156 504,108" fill="#3680FF"/><rect x="618" y="110" width="28" height="28" fill="#172E83"/><rect x="696" y="92" width="64" height="64" fill="#C6FF00"/><polygon points="808,92 872,92 872,172 808,172 792,156 792,108" fill="#3680FF"/><rect x="906" y="110" width="28" height="28" fill="#172E83"/><rect x="1002" y="110" width="28" height="28" fill="#172E83"/><rect x="1080" y="92" width="64" height="64" fill="#C6FF00"/><circle cx="1212" cy="128" r="24" fill="none" stroke="#C6FF00" stroke-width="5"/><rect x="18" y="202" width="28" height="28" fill="#172E83"/><polygon points="112,184 176,184 176,264 112,264 96,248 96,200" fill="#3680FF"/><rect x="192" y="184" width="64" height="64" fill="#C6FF00"/><rect x="306" y="202" width="28" height="28" fill="#172E83"/><polygon points="400,184 464,184 464,264 400,264 384,248 384,200" fill="#3680FF"/><rect x="498" y="202" width="28" height="28" fill="#172E83"/><rect x="576" y="184" width="64" height="64" fill="#C6FF00"/><polygon points="688,184 752,184 752,264 688,264 672,248 672,200" fill="#3680FF"/><rect x="786" y="202" width="28" height="28" fill="#172E83"/><circle cx="900" cy="220" r="24" fill="none" stroke="#C6FF00" stroke-width="5"/><rect x="960" y="184" width="64" height="64" fill="#C6FF00"/><rect x="1074" y="202" width="28" height="28" fill="#172E83"/><rect x="1170" y="202" width="28" height="28" fill="#172E83"/><polygon points="40,276 104,276 104,356 40,356 24,340 24,292" fill="#3680FF"/><rect x="120" y="276" width="64" height="64" fill="#C6FF00"/><rect x="234" y="294" width="28" height="28" fill="#172E83"/><polygon points="328,276 392,276 392,356 328,356 312,340 312,292" fill="#3680FF"/><rect x="426" y="294" width="28" height="28" fill="#172E83"/><rect x="504" y="276" width="64" height="64" fill="#C6FF00"/><polygon points="616,276 680,276 680,356 616,356 600,340 600,292" fill="#3680FF"/><rect x="714" y="294" width="28" height="28" fill="#172E83"/><rect x="810" y="294" width="28" height="28" fill="#172E83"/><rect x="888" y="276" width="64" height="64" fill="#C6FF00"/><rect x="1002" y="294" width="28" height="28" fill="#172E83"/><circle cx="1116" cy="312" r="24" fill="none" stroke="#C6FF00" stroke-width="5"/><polygon points="1192,276 1256,276 1256,356 1192,356 1176,340 1176,292" fill="#3680FF"/><rect x="0" y="368" width="64" height="64" fill="#C6FF00"/><rect x="114" y="386" width="28" height="28" fill="#172E83"/><polygon points="208,368 272,368 272,448 208,448 192,432 192,384" fill="#3680FF"/><circle cx="324" cy="404" r="24" fill="none" stroke="#C6FF00" stroke-width="5"/><rect x="384" y="368" width="64" height="64" fill="#C6FF00"/><polygon points="496,368 560,368 560,448 496,448 480,432 480,384" fill="#3680FF"/><rect x="594" y="386" width="28" height="28" fill="#172E83"/><rect x="690" y="386" width="28" height="28" fill="#172E83"/><rect x="768" y="368" width="64" height="64" fill="#C6FF00"/><rect x="882" y="386" width="28" height="28" fill="#172E83"/><rect x="978" y="386" width="28" height="28" fill="#172E83"/><polygon points="1072,368 1136,368 1136,448 1072,448 1056,432 1056,384" fill="#3680FF"/><rect x="1152" y="368" width="64" height="64" fill="#C6FF00"/><circle cx="60" cy="496" r="24" fill="none" stroke="#C6FF00" stroke-width="5"/><polygon points="136,460 200,460 200,540 136,540 120,524 120,476" fill="#3680FF"/><rect x="234" y="478" width="28" height="28" fill="#172E83"/><rect x="312" y="460" width="64" height="64" fill="#C6FF00"/><polygon points="424,460 488,460 488,540 424,540 408,524 408,476" fill="#3680FF"/><circle cx="540" cy="496" r="24" fill="none" stroke="#C6FF00" stroke-width="5"/><rect x="618" y="478" width="28" height="28" fill="#172E83"/><rect x="696" y="460" width="64" height="64" fill="#C6FF00"/><rect x="810" y="478" width="28" height="28" fill="#172E83"/><rect x="906" y="478" width="28" height="28" fill="#172E83"/><polygon points="1000,460 1064,460 1064,540 1000,540 984,524 984,476" fill="#3680FF"/><rect x="1080" y="460" width="64" height="64" fill="#C6FF00"/><rect x="1194" y="478" width="28" height="28" fill="#172E83"/></svg>`,
+        fields: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 540"><rect width="1200" height="540" fill="#3680FF"/><polygon points="0,0 740,0 560,540 0,540" fill="#172E83"/><polygon points="480,0 1020,0 840,540 300,540" fill="#C6FF00"/><circle cx="960" cy="140" r="90" fill="#0B1530"/><circle cx="960" cy="140" r="38" fill="#FFFFFF"/><path d="M180 180 h48 v54 h54 v48 h-54 v54 h-48 v-54 h-54 v-48 h54 z" fill="#C6FF00"/><path d="M620 310 h48 v54 h54 v48 h-54 v54 h-48 v-54 h-54 v-48 h54 z" fill="#0B1530"/></svg>`,
+        matrix: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 540"><rect width="1200" height="540" fill="#3680FF"/><circle cx="85" cy="48" r="11" fill="#C6FF00"/><circle cx="85" cy="100" r="11" fill="#FFFFFF"/><circle cx="59" cy="74" r="11" fill="#FFFFFF"/><circle cx="111" cy="74" r="11" fill="#0B1530"/><path d="M225 48 h16 v18 h18 v16 h-18 v18 h-16 v-18 h-18 v-16 h18 z" fill="#172E83"/><circle cx="381" cy="48" r="11" fill="#C6FF00"/><circle cx="381" cy="100" r="11" fill="#FFFFFF"/><circle cx="355" cy="74" r="11" fill="#FFFFFF"/><circle cx="407" cy="74" r="11" fill="#0B1530"/><path d="M521 48 h16 v18 h18 v16 h-18 v18 h-16 v-18 h-18 v-16 h18 z" fill="#172E83"/><circle cx="677" cy="48" r="11" fill="#C6FF00"/><circle cx="677" cy="100" r="11" fill="#FFFFFF"/><circle cx="651" cy="74" r="11" fill="#FFFFFF"/><circle cx="703" cy="74" r="11" fill="#0B1530"/><path d="M817 48 h16 v18 h18 v16 h-18 v18 h-16 v-18 h-18 v-16 h18 z" fill="#172E83"/><circle cx="973" cy="48" r="11" fill="#C6FF00"/><circle cx="973" cy="100" r="11" fill="#FFFFFF"/><circle cx="947" cy="74" r="11" fill="#FFFFFF"/><circle cx="999" cy="74" r="11" fill="#0B1530"/><path d="M1113 48 h16 v18 h18 v16 h-18 v18 h-16 v-18 h-18 v-16 h18 z" fill="#172E83"/><path d="M77 178 h16 v18 h18 v16 h-18 v18 h-16 v-18 h-18 v-16 h18 z" fill="#172E83"/><circle cx="233" cy="178" r="11" fill="#C6FF00"/><circle cx="233" cy="230" r="11" fill="#FFFFFF"/><circle cx="207" cy="204" r="11" fill="#FFFFFF"/><circle cx="259" cy="204" r="11" fill="#0B1530"/><path d="M373 178 h16 v18 h18 v16 h-18 v18 h-16 v-18 h-18 v-16 h18 z" fill="#172E83"/><circle cx="529" cy="178" r="11" fill="#C6FF00"/><circle cx="529" cy="230" r="11" fill="#FFFFFF"/><circle cx="503" cy="204" r="11" fill="#FFFFFF"/><circle cx="555" cy="204" r="11" fill="#0B1530"/><path d="M669 178 h16 v18 h18 v16 h-18 v18 h-16 v-18 h-18 v-16 h18 z" fill="#172E83"/><circle cx="825" cy="178" r="11" fill="#C6FF00"/><circle cx="825" cy="230" r="11" fill="#FFFFFF"/><circle cx="799" cy="204" r="11" fill="#FFFFFF"/><circle cx="851" cy="204" r="11" fill="#0B1530"/><path d="M965 178 h16 v18 h18 v16 h-18 v18 h-16 v-18 h-18 v-16 h18 z" fill="#172E83"/><circle cx="1121" cy="178" r="11" fill="#C6FF00"/><circle cx="1121" cy="230" r="11" fill="#FFFFFF"/><circle cx="1095" cy="204" r="11" fill="#FFFFFF"/><circle cx="1147" cy="204" r="11" fill="#0B1530"/><circle cx="85" cy="308" r="11" fill="#C6FF00"/><circle cx="85" cy="360" r="11" fill="#FFFFFF"/><circle cx="59" cy="334" r="11" fill="#FFFFFF"/><circle cx="111" cy="334" r="11" fill="#0B1530"/><path d="M225 308 h16 v18 h18 v16 h-18 v18 h-16 v-18 h-18 v-16 h18 z" fill="#172E83"/><circle cx="381" cy="308" r="11" fill="#C6FF00"/><circle cx="381" cy="360" r="11" fill="#FFFFFF"/><circle cx="355" cy="334" r="11" fill="#FFFFFF"/><circle cx="407" cy="334" r="11" fill="#0B1530"/><path d="M521 308 h16 v18 h18 v16 h-18 v18 h-16 v-18 h-18 v-16 h18 z" fill="#172E83"/><circle cx="677" cy="308" r="11" fill="#C6FF00"/><circle cx="677" cy="360" r="11" fill="#FFFFFF"/><circle cx="651" cy="334" r="11" fill="#FFFFFF"/><circle cx="703" cy="334" r="11" fill="#0B1530"/><path d="M817 308 h16 v18 h18 v16 h-18 v18 h-16 v-18 h-18 v-16 h18 z" fill="#172E83"/><circle cx="973" cy="308" r="11" fill="#C6FF00"/><circle cx="973" cy="360" r="11" fill="#FFFFFF"/><circle cx="947" cy="334" r="11" fill="#FFFFFF"/><circle cx="999" cy="334" r="11" fill="#0B1530"/><path d="M1113 308 h16 v18 h18 v16 h-18 v18 h-16 v-18 h-18 v-16 h18 z" fill="#172E83"/><path d="M77 438 h16 v18 h18 v16 h-18 v18 h-16 v-18 h-18 v-16 h18 z" fill="#172E83"/><circle cx="233" cy="438" r="11" fill="#C6FF00"/><circle cx="233" cy="490" r="11" fill="#FFFFFF"/><circle cx="207" cy="464" r="11" fill="#FFFFFF"/><circle cx="259" cy="464" r="11" fill="#0B1530"/><path d="M373 438 h16 v18 h18 v16 h-18 v18 h-16 v-18 h-18 v-16 h18 z" fill="#172E83"/><circle cx="529" cy="438" r="11" fill="#C6FF00"/><circle cx="529" cy="490" r="11" fill="#FFFFFF"/><circle cx="503" cy="464" r="11" fill="#FFFFFF"/><circle cx="555" cy="464" r="11" fill="#0B1530"/><path d="M669 438 h16 v18 h18 v16 h-18 v18 h-16 v-18 h-18 v-16 h18 z" fill="#172E83"/><circle cx="825" cy="438" r="11" fill="#C6FF00"/><circle cx="825" cy="490" r="11" fill="#FFFFFF"/><circle cx="799" cy="464" r="11" fill="#FFFFFF"/><circle cx="851" cy="464" r="11" fill="#0B1530"/><path d="M965 438 h16 v18 h18 v16 h-18 v18 h-16 v-18 h-18 v-16 h18 z" fill="#172E83"/><circle cx="1121" cy="438" r="11" fill="#C6FF00"/><circle cx="1121" cy="490" r="11" fill="#FFFFFF"/><circle cx="1095" cy="464" r="11" fill="#FFFFFF"/><circle cx="1147" cy="464" r="11" fill="#0B1530"/><circle cx="973" cy="204" r="11" fill="#C6FF00"/></svg>`
+      };
+
+      const svgPatPixel = document.getElementById('svg-pat-pixel');
+      const svgPatFields = document.getElementById('svg-pat-fields');
+      const svgPatMatrix = document.getElementById('svg-pat-matrix');
+      const PIXEL_RECTS = [];
+      const FIELD_CIRCLES = [];
+      const FIELD_CROSSES = [];
+      const MATRIX_CIRCLES = [];
+      const MATRIX_CROSSES = [];
+
+      function injectPatternXml(svgEl, xml, mode) {
+        const doc = new DOMParser().parseFromString(xml, 'image/svg+xml');
+        const nodes = Array.from(doc.documentElement.children).filter((n) => n.tagName !== 'title');
+        nodes.forEach((n, idx) => {
+          const clone = document.importNode(n, true);
+          if (mode === 'pixel' && clone.tagName === 'rect' && clone.getAttribute('fill') === '#C6FF00') {
+            PIXEL_RECTS.push({ el: clone, idx });
+          }
+          if (mode === 'fields') {
+            if (clone.tagName === 'circle') FIELD_CIRCLES.push({ el: clone, baseR: Number(clone.getAttribute('r')), idx });
+            if (clone.tagName === 'path') {
+              clone.style.transformBox = 'fill-box';
+              clone.style.transformOrigin = 'center';
+              FIELD_CROSSES.push({ el: clone, idx });
+            }
+          }
+          if (mode === 'matrix') {
+            if (clone.tagName === 'circle') {
+              MATRIX_CIRCLES.push({
+                el: clone,
+                baseR: Number(clone.getAttribute('r')),
+                phase: (Number(clone.getAttribute('cx')) + Number(clone.getAttribute('cy'))) * 0.02
+              });
+            }
+            if (clone.tagName === 'path') {
+              clone.style.transformBox = 'fill-box';
+              clone.style.transformOrigin = 'center';
+              MATRIX_CROSSES.push({ el: clone, idx });
+            }
+          }
+          svgEl.appendChild(clone);
+        });
+        svgEl.setAttribute('viewBox', '0 0 1200 540');
+      }
+
+      function buildOfficialSvgPattern(svgEl, relPath, mode) {
+        if (!svgEl) return Promise.resolve();
+        return fetch(relPath)
+          .then((r) => (r.ok ? r.text() : Promise.reject()))
+          .then((xml) => injectPatternXml(svgEl, xml, mode))
+          .catch(() => injectPatternXml(svgEl, PATTERN_FALLBACKS[mode], mode));
+      }
+
+      buildOfficialSvgPattern(svgPatPixel, './assets/svg/pattern_main_pixel_grid.svg', 'pixel');
+      buildOfficialSvgPattern(svgPatFields, './assets/svg/pattern_main_colour_fields.svg', 'fields');
+      buildOfficialSvgPattern(svgPatMatrix, './assets/svg/pattern_main_play_matrix.svg', 'matrix');
+
+      // Slide 3: Blueprint Draw -> Module Fill Lock-In (6.0s Harmonic Loop)
+      const bpS1 = document.getElementById('bp-stroke-1');
+      const bpS2 = document.getElementById('bp-stroke-2');
+      const bpS3 = document.getElementById('bp-stroke-3');
+      const bpFills = document.getElementById('bp-fills');
+      const bpDot = document.getElementById('bp-center-dot');
+      function stepConstruction(tSec) {
+        const t = ((tSec % 6.0) + 6.0) % 6.0;
+        let drawP = 1, fillOp = 0;
+        if (t < 1.8) drawP = easeOutCubic(t / 1.8);
+        else if (t < 2.6) fillOp = easeInOutCubic((t - 1.8) / 0.8);
+        else if (t < 4.9) fillOp = 1;
+        else if (t < 5.5) fillOp = 1 - easeInOutCubic((t - 4.9) / 0.6);
+        else drawP = 1 - easeInOutCubic((t - 5.5) / 0.5);
+
+        [bpS1, bpS2, bpS3].forEach((el) => { if (el) el.style.strokeDashoffset = (1 - drawP).toFixed(4); });
+        if (bpFills) bpFills.setAttribute('opacity', fillOp.toFixed(3));
+        if (bpDot) bpDot.setAttribute('r', (9 + Math.sin(2 * Math.PI * (t / 3.0)) * 3).toFixed(2));
+      }
+
+      // Slide 4: Snap Modules (5.6s Harmonic Loop)
+      const heroAssembly = document.getElementById('hero-assembly');
+      const heroL = document.getElementById('hero-d-left');
+      const heroM = document.getElementById('hero-g-mid');
+      const heroR = document.getElementById('hero-d-right');
+      const sparkL = document.getElementById('hero-spark-left');
+      const sparkR = document.getElementById('hero-spark-right');
+      function stepHero(tSec) {
+        const t = ((tSec % 5.6) + 5.6) % 5.6;
+        let leftX = 0, leftRot = 0, rightX = 0, rightRot = 0, midY = 0, gRecoilX = 0, gScale = 1, unitScale = 1, spL = 0, spR = 0;
+
+        if (t < 1.1) {
+          const p = easeOutCubic(t / 1.1);
+          leftX = -250 * p; leftRot = -5.5 * p;
+          rightX = 250 * p; rightRot = 5.5 * p;
+          midY = -140 * p;
+        } else if (t < 1.6) {
+          leftX = -250; leftRot = -5.5;
+          rightX = 250; rightRot = 5.5;
+          midY = -140;
+        } else if (t < 2.05) {
+          const p = easeInCubic((t - 1.6) / 0.45);
+          midY = -140 * (1 - p);
+          leftX = -250; leftRot = -5.5;
+          rightX = 250; rightRot = 5.5;
+        } else if (t < 2.55) {
+          const p = easeInCubic((t - 2.05) / 0.35);
+          leftX = -250 * (1 - clamp01(p));
+          leftRot = -5.5 * (1 - clamp01(p));
+          rightX = 250; rightRot = 5.5;
+          if (t > 2.38) {
+            const s = (t - 2.38) / 0.17;
+            spL = Math.sin(Math.PI * s);
+            gRecoilX = 14 * Math.sin(Math.PI * s);
+          }
+        } else if (t < 3.05) {
+          const p = easeInCubic((t - 2.55) / 0.35);
+          rightX = 250 * (1 - clamp01(p));
+          rightRot = 5.5 * (1 - clamp01(p));
+          if (t > 2.88) {
+            const s = (t - 2.88) / 0.17;
+            spR = Math.sin(Math.PI * s);
+            gRecoilX = -14 * Math.sin(Math.PI * s);
+            unitScale = 1 + 0.035 * Math.sin(Math.PI * s);
+          }
+        } else if (t < 3.45) {
+          const s = (t - 3.05) / 0.4;
+          gScale = 1 + 0.04 * Math.sin(Math.PI * s);
+        }
+
+        if (heroL) heroL.setAttribute('transform', `translate(${leftX.toFixed(1)}, 0) rotate(${leftRot.toFixed(2)}, 260, 360)`);
+        if (heroM) heroM.setAttribute('transform', `translate(${gRecoilX.toFixed(1)}, ${midY.toFixed(1)}) scale(${gScale.toFixed(3)})`);
+        if (heroR) heroR.setAttribute('transform', `translate(${rightX.toFixed(1)}, 0) rotate(${rightRot.toFixed(2)}, 1420, 360)`);
+        if (heroAssembly) heroAssembly.setAttribute('transform', `scale(${unitScale.toFixed(3)})`);
+        if (sparkL) sparkL.setAttribute('opacity', spL.toFixed(2));
+        if (sparkR) sparkR.setAttribute('opacity', spR.toFixed(2));
+      }
+
+      // Slide 5: Hardware Actuation (5.6s Harmonic Loop)
+      const ctrlDpad = document.getElementById('ctrl-dpad');
+      const ctrlBtns = [
+        document.getElementById('ctrl-btn-1'),
+        document.getElementById('ctrl-btn-2'),
+        document.getElementById('ctrl-btn-3'),
+        document.getElementById('ctrl-btn-4')
+      ];
+      const ctrlStickL = document.getElementById('ctrl-stick-l');
+      const ctrlStickR = document.getElementById('ctrl-stick-r');
+      const ctrlGCore = document.getElementById('ctrl-g-core');
+      function stepCtrl(tSec) {
+        const t = ((tSec % 5.6) + 5.6) % 5.6;
+        if (ctrlDpad) { ctrlDpad.setAttribute('transform', 'translate(0,0)'); ctrlDpad.setAttribute('fill', '#0B1530'); }
+        ctrlBtns.forEach((b) => { if (b) { b.setAttribute('transform', 'translate(0,0)'); b.setAttribute('fill', '#0B1530'); } });
+        if (ctrlStickL) { ctrlStickL.setAttribute('transform', 'translate(0,0)'); ctrlStickL.setAttribute('fill', '#0B1530'); }
+        if (ctrlStickR) { ctrlStickR.setAttribute('transform', 'translate(0,0)'); ctrlStickR.setAttribute('fill', '#0B1530'); }
+        if (ctrlGCore) ctrlGCore.setAttribute('fill', '#3680FF');
+
+        if (t >= 0.3 && t < 1.2) {
+          const p = Math.sin(Math.PI * ((t - 0.3) / 0.9));
+          if (ctrlDpad) { ctrlDpad.setAttribute('transform', `translate(0, ${(14 * p).toFixed(1)})`); ctrlDpad.setAttribute('fill', p > 0.35 ? '#FFFFFF' : '#0B1530'); }
+        } else if (t >= 1.3 && t < 3.2) {
+          const subT = t - 1.3;
+          const idx = Math.min(3, Math.floor(subT / 0.475));
+          const p = Math.sin(Math.PI * ((subT % 0.475) / 0.475));
+          const btn = ctrlBtns[idx];
+          if (btn) {
+            btn.setAttribute('transform', `translate(0, ${(14 * p).toFixed(1)})`);
+            btn.setAttribute('fill', idx === 3 && p > 0.35 ? '#C6FF00' : p > 0.35 ? '#FFFFFF' : '#0B1530');
+          }
+        } else if (t >= 3.3 && t < 4.4) {
+          const p = Math.sin(Math.PI * ((t - 3.3) / 1.1));
+          const dy = (12 * p).toFixed(1);
+          const col = p > 0.4 ? '#FFFFFF' : '#0B1530';
+          if (ctrlStickL) { ctrlStickL.setAttribute('transform', `translate(0, ${dy})`); ctrlStickL.setAttribute('fill', col); }
+          if (ctrlStickR) { ctrlStickR.setAttribute('transform', `translate(0, ${dy})`); ctrlStickR.setAttribute('fill', col); }
+        } else if (t >= 4.5 && t < 5.3) {
+          const p = Math.sin(Math.PI * ((t - 4.5) / 0.8));
+          if (ctrlGCore) ctrlGCore.setAttribute('fill', p > 0.45 ? '#FFFFFF' : '#3680FF');
+        }
+      }
+
+      // Slide 6: Slow Colorway Spotlight (10.8s = 6 * 1.8s)
+      const COLORWAYS = [
+        { label: 'HERO SPLIT', bg: '#0B1530', d: '#C6FF00', g: '#3680FF', text: '#C6FF00' },
+        { label: 'ACID LIME ON AZURE', bg: '#3680FF', d: '#C6FF00', g: '#C6FF00', text: '#C6FF00' },
+        { label: 'AZURE ON ACID LIME', bg: '#C6FF00', d: '#3680FF', g: '#3680FF', text: '#0B1530' },
+        { label: 'REVERSED WHITE', bg: '#172E83', d: '#FFFFFF', g: '#FFFFFF', text: '#FFFFFF' },
+        { label: 'MONO MIDNIGHT', bg: '#FFFFFF', d: '#0B1530', g: '#0B1530', text: '#0B1530' },
+        { label: 'LIGHT GROUND SPLIT', bg: '#F3F6FF', d: '#0B1530', g: '#3680FF', text: '#0B1530' }
+      ];
+      const cwStage = document.getElementById('colorway-stage');
+      const cwDL = document.getElementById('cw-d-l');
+      const cwG = document.getElementById('cw-g');
+      const cwDR = document.getElementById('cw-d-r');
+      const cwLabel = document.getElementById('cw-label');
+      const cwWrap = document.getElementById('cw-mark-wrap');
+      let lastCwIdx = -1;
+      function stepColorwayStage(tSec) {
+        const stepDur = 1.8;
+        const t = ((tSec % 10.8) + 10.8) % 10.8;
+        const idx = Math.floor(t / stepDur) % COLORWAYS.length;
+        const local = (t % stepDur) / stepDur;
+        if (idx !== lastCwIdx && cwStage) {
+          lastCwIdx = idx;
+          const cw = COLORWAYS[idx];
+          cwStage.style.backgroundColor = cw.bg;
+          if (cwDL) cwDL.setAttribute('fill', cw.d);
+          if (cwG) cwG.setAttribute('fill', cw.g);
+          if (cwDR) cwDR.setAttribute('fill', cw.d);
+          if (cwLabel) {
+            cwLabel.textContent = cw.label;
+            cwLabel.style.color = cw.text;
+          }
+        }
+        if (cwWrap) {
+          const pop = local < 0.22 ? 0.94 + 0.06 * easeOutCubic(local / 0.22) : 1;
+          cwWrap.style.transform = `scale(${pop.toFixed(3)})`;
+        }
+      }
+
+      // Slide 7: 6-Column Matrix Gentle Highlight (9.0s = 6 * 1.5s)
+      const matrixCols = Array.from(document.querySelectorAll('#matrix-6 .matrix-col'));
+      function stepColorwayMatrix(tSec) {
+        const t = ((tSec % 9.0) + 9.0) % 9.0;
+        const idx = Math.floor(t / 1.5) % matrixCols.length;
+        matrixCols.forEach((col, i) => {
+          const hot = i === idx;
+          col.style.transform = hot ? 'scale(1.03)' : 'scale(0.98)';
+          col.style.borderColor = hot ? '#C6FF00' : (i >= 4 ? 'rgba(11,21,48,0.10)' : 'transparent');
+        });
+      }
+
+      // Slide 8: Kinetic Banner (Exact 4.0s Harmonic Wrap)
+      const kineticTrack = document.getElementById('kinetic-track');
+      function stepTypography(tSec) {
+        if (!kineticTrack) return;
+        const halfW = kineticTrack.scrollWidth / 2;
+        if (halfW > 0) {
+          const t = ((tSec % 4.0) + 4.0) % 4.0;
+          const x = (t / 4.0) * halfW;
+          kineticTrack.style.transform = `translate3d(${(-x).toFixed(1)}px, 0, 0)`;
+        }
+      }
+
+      // Slides 9, 10, 11: Exact Harmonic Pattern Slides (4.0s Zero-Jump Wrap)
+      function stepPatternPixel(tSec) {
+        const t = ((tSec % 4.0) + 4.0) % 4.0;
+        const p1 = 2 * Math.PI * (t / 4.0);
+        const p2 = 2 * Math.PI * (t / 2.0);
+        if (svgPatPixel) svgPatPixel.style.transform = `translate3d(${(Math.sin(p1) * 38).toFixed(1)}px, 0, 0)`;
+        PIXEL_RECTS.forEach(({ el, idx }) => {
+          el.setAttribute('opacity', (0.76 + 0.24 * Math.sin(p2 + idx * 0.45)).toFixed(2));
+        });
+      }
+      function stepPatternFields(tSec) {
+        const t = ((tSec % 4.0) + 4.0) % 4.0;
+        const p1 = 2 * Math.PI * (t / 4.0);
+        const p2 = 2 * Math.PI * (t / 2.0);
+        if (svgPatFields) svgPatFields.style.transform = `translate3d(${(-Math.sin(p1) * 34).toFixed(1)}px, 0, 0)`;
+        FIELD_CIRCLES.forEach(({ el, baseR, idx }) => {
+          el.setAttribute('r', (baseR * (1 + 0.08 * Math.sin(p2 + idx))).toFixed(1));
+        });
+        FIELD_CROSSES.forEach(({ el, idx }) => {
+          el.style.transform = `rotate(${((-90 * (t / 4.0)) + idx * 15).toFixed(2)}deg)`;
+        });
+      }
+      function stepPatternMatrix(tSec) {
+        const t = ((tSec % 4.0) + 4.0) % 4.0;
+        const p1 = 2 * Math.PI * (t / 4.0);
+        const p2 = 2 * Math.PI * (t / 2.0);
+        if (svgPatMatrix) svgPatMatrix.style.transform = `translate3d(${(Math.sin(p1) * 38).toFixed(1)}px, 0, 0)`;
+        MATRIX_CIRCLES.forEach(({ el, baseR, phase }) => {
+          el.setAttribute('r', (baseR * (1 + 0.18 * Math.sin(p2 + phase))).toFixed(1));
+        });
+        MATRIX_CROSSES.forEach(({ el, idx }) => {
+          el.style.transform = `rotate(${((90 * (t / 4.0)) + idx * 15).toFixed(2)}deg)`;
+        });
+      }
+
+      // Slide 12: Poster Swipe (9.0s = 5 * 1.8s)
+      const posterTrack = document.getElementById('poster-swipe-track');
+      function stepPosters(tSec) {
+        if (!posterTrack) return;
+        const cards = posterTrack.children;
+        if (cards.length < 10) return;
+        const slotW = cards[1].offsetLeft - cards[0].offsetLeft;
+        const beatDur = 1.8;
+        const t = ((tSec % 9.0) + 9.0) % 9.0;
+        const beatIdx = Math.floor(t / beatDur);
+        const localT = (t - beatIdx * beatDur) / beatDur;
+        const moveP = localT > 0.56 ? easeInOutCubic((localT - 0.56) / 0.44) : 0;
+        const x = (beatIdx + moveP) * slotW;
+        posterTrack.style.transform = `translate3d(${(-x).toFixed(1)}px, 0, 0)`;
+
+        const activeIdx = Math.round(beatIdx + moveP) % 5;
+        for (let i = 0; i < cards.length; i++) {
+          cards[i].style.transform = (i % 5) === activeIdx
+            ? 'translate3d(0, -10px, 0) scale(1.02)'
+            : 'translate3d(0, 0, 0) scale(0.98)';
+        }
+      }
+
+      // Slide 14: Single Center-Out Rule Bar (5.0s Continuous Return)
+      const finBarAzure = document.getElementById('fin-bar-azure');
+      const finBarLime = document.getElementById('fin-bar-lime');
+      const finMark = document.getElementById('fin-mark');
+      function stepCredits(tSec) {
+        const t = ((tSec % 5.0) + 5.0) % 5.0;
+        let ruleP = 1;
+        if (t < 1.6) ruleP = easeOutCubic(t / 1.6);
+        else if (t < 4.2) ruleP = 1;
+        else ruleP = 1 - easeInOutCubic((t - 4.2) / 0.8);
+        if (finBarAzure) finBarAzure.style.transform = `scaleX(${ruleP.toFixed(4)})`;
+        if (finBarLime) finBarLime.style.transform = `scaleX(${ruleP.toFixed(4)})`;
+        if (finMark) {
+          const bounce = t < 0.6 ? 1 - 0.04 * Math.sin(Math.PI * (t / 0.6)) : 1;
+          finMark.setAttribute('transform', `scale(${bounce.toFixed(3)})`);
+        }
+      }
+
+      if ('IntersectionObserver' in window) {
+        const obs = new IntersectionObserver((entries) => {
+          entries.forEach((e) => {
+            if (e.target.id) {
+              if (e.isIntersecting) state.visible.add(e.target.id);
+              else state.visible.delete(e.target.id);
+            }
+          });
+        }, { rootMargin: '160px' });
+        document.querySelectorAll('section[id]').forEach((s) => obs.observe(s));
+      }
+
+      // Render static settled frame when prefers-reduced-motion is enabled
+      if (reduced) {
+        stepConstruction(3.2);
+        stepHero(4.0);
+        stepCtrl(0);
+        stepColorwayStage(0);
+        stepCredits(2.4);
+      }
+
+      function tick(ts) {
+        if (!state.lastTs) state.lastTs = ts;
+        let dt = Math.min((ts - state.lastTs) / 1000, 0.08);
+        state.lastTs = ts;
+        if (document.hidden || state.isPaused) dt = 0;
+        state.masterTime += dt;
+
+        if (dt > 0) {
+          if (state.visible.has('construction')) stepConstruction(state.masterTime);
+          if (state.visible.has('hero')) stepHero(state.masterTime);
+          if (state.visible.has('motion-ctrl')) stepCtrl(state.masterTime);
+          if (state.visible.has('colorway-stage')) stepColorwayStage(state.masterTime);
+          if (state.visible.has('colorway-matrix')) stepColorwayMatrix(state.masterTime);
+          if (state.visible.has('palette-type')) stepTypography(state.masterTime);
+          if (state.visible.has('pat-page-pixel')) stepPatternPixel(state.masterTime);
+          if (state.visible.has('pat-page-fields')) stepPatternFields(state.masterTime);
+          if (state.visible.has('pat-page-matrix')) stepPatternMatrix(state.masterTime);
+          if (state.visible.has('posters-page')) stepPosters(state.masterTime);
+          if (state.visible.has('credits')) stepCredits(state.masterTime);
+        }
+        requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+    })();
+  </script>
+</body>
+</html>

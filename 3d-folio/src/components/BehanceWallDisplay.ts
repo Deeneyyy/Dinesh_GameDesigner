@@ -33,6 +33,10 @@ export interface BehanceWallDisplayController {
   getScrollOffsetPx: () => number;
   /** Returns current damped scroll speed in canvas px/sec */
   getCurrentSpeedPx: () => number;
+  /** Resolves once all cover images have loaded & decoded (or errored safely) */
+  readyPromise: Promise<void>;
+  /** Immediately repaints the wall canvas when preloaded images are settled */
+  flushPaint: () => void;
   dispose: () => void;
 }
 
@@ -423,6 +427,8 @@ export function buildBehanceWallDisplay(
     screenTex.needsUpdate = true;
   };
 
+  let readyPromise: Promise<void> = Promise.resolve();
+
   if (typeof document !== 'undefined') {
     canvas = document.createElement('canvas');
     canvas.width = BEHANCE_CANVAS_W;
@@ -435,15 +441,43 @@ export function buildBehanceWallDisplay(
       paintScreen();
 
       if (typeof Image !== 'undefined') {
-        for (const proj of BEHANCE_SHOWCASE_PROJECTS) {
-          const img = new Image();
-          img.crossOrigin = 'anonymous';
-          img.onload = () => {
-            loadedImages.set(proj.id, img);
-            needsImmediatePaint = true;
-          };
-          img.src = proj.imagePath;
-        }
+        const imageLoads = BEHANCE_SHOWCASE_PROJECTS.map(
+          (proj) =>
+            new Promise<void>((resolve) => {
+              const img = new Image();
+              let settled = false;
+              const complete = () => {
+                if (settled) return;
+                settled = true;
+                resolve();
+              };
+              img.crossOrigin = 'anonymous';
+              img.decoding = 'async';
+              img.onload = () => {
+                const finalize = () => {
+                  loadedImages.set(proj.id, img);
+                  needsImmediatePaint = true;
+                  complete();
+                };
+                if (typeof img.decode === 'function') {
+                  void img.decode().catch(() => undefined).then(finalize);
+                } else {
+                  finalize();
+                }
+              };
+              img.onerror = complete;
+              img.src = proj.imagePath;
+              if (img.complete && img.naturalWidth > 0) {
+                loadedImages.set(proj.id, img);
+                needsImmediatePaint = true;
+                complete();
+              }
+            }),
+        );
+        readyPromise = Promise.all(imageLoads).then(() => {
+          paintScreen();
+          needsImmediatePaint = false;
+        });
       }
     }
   }
@@ -546,6 +580,13 @@ export function buildBehanceWallDisplay(
     },
     getScrollOffsetPx: () => scrollOffsetPx,
     getCurrentSpeedPx: () => currentSpeedPx,
+    readyPromise,
+    flushPaint: () => {
+      if (ctx && screenTex) {
+        paintScreen();
+        needsImmediatePaint = false;
+      }
+    },
     dispose: () => {
       backlightTex?.dispose();
       screenTex?.dispose();
