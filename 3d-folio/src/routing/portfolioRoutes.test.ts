@@ -30,11 +30,11 @@ import {
   serializeWorkspaceLocation,
 } from './portfolioRoutes';
 
-test('single source of truth consolidates all 25 deendesigns.in projects with verified local assets', () => {
+test('single source of truth consolidates all 26 deendesigns.in projects with verified local assets', () => {
   assert.equal(featuredProjects.length, 4);
-  assert.equal(gameDesignProjects.length, 14);
+  assert.equal(gameDesignProjects.length, 15);
   assert.equal(visualDesignProjects.length, 11);
-  assert.equal(allPortfolioProjects.length, 25);
+  assert.equal(allPortfolioProjects.length, 26);
 
   const publicRoot = path.join(process.cwd(), 'public');
   for (const project of allPortfolioProjects) {
@@ -241,6 +241,10 @@ test('visualsFeaturedProjects provides 4 curated Visual & Behance projects with 
     'digital-game-design/assets/svg/DGD_avatar_favicon.svg',
     'digital-game-design/assets/video/DGDShowcaseFinal.mp4',
     'digital-game-design/assets/video/DGDLogoReveal.mp4',
+    'rupee-merge/index.html',
+    'rupee-merge/design-doc.html',
+    'rupee-merge/03-tokens/tokens.css',
+    'rupee-merge/play/index.html',
   ]) {
     assert.ok(
       fs.existsSync(path.join(publicRoot, reqFile)),

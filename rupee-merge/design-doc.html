@@ -1,0 +1,857 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rupee Merge · Game Design &amp; Visual Design Doc</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='28' fill='%23ffb02e' stroke='%239a4900' stroke-width='6'/%3E%3Ctext x='32' y='41' text-anchor='middle' font-family='sans-serif' font-weight='900' font-size='28' fill='%233b1700'%3E%E2%82%B9%3C/text%3E%3C/svg%3E" />
+  <meta name="description" content="Rupee Merge Game Design Document (GDD) and Visual Design Document (VDD): gamifying Indian rupee denominations on a 5x5 swipe puzzle." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./03-tokens/tokens.css" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html {
+      scroll-behavior: smooth;
+      background: #0c1d16;
+      color: var(--rm-ink);
+    }
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      background: #10251d;
+      color: var(--rm-ink);
+      line-height: 1.66;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    .tnum { font-variant-numeric: tabular-nums; font-feature-settings: "tnum" 1; }
+    :focus-visible { outline: 2px solid var(--rm-gold); outline-offset: 2px; }
+    button { font: inherit; color: inherit; cursor: pointer; }
+    a { color: inherit; text-decoration: none; }
+
+    /* Top Rail */
+    .top-rail {
+      position: sticky;
+      top: 0;
+      z-index: 70;
+      height: 62px;
+      display: flex;
+      align-items: center;
+      background: rgba(12, 29, 22, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(255, 229, 170, 0.12);
+    }
+    .top-rail-inner {
+      width: min(1320px, calc(100% - 48px));
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .brand-lockup {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 900;
+      font-size: 14px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+    .brand-coin-badge {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      color: var(--coin-20-text);
+      border: 3px solid var(--coin-20-rim);
+      background: var(--coin-20-base);
+    }
+    .rail-links { display: flex; align-items: center; gap: 8px; }
+    .rail-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      min-height: 36px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 232, 177, 0.16);
+      background: #0d1f19;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+    .rail-pill:hover { border-color: var(--rm-gold); }
+    .rail-pill.active {
+      background: #f3b95d;
+      color: #10251d;
+      border-color: #f3b95d;
+    }
+
+    /* Two-Column Doc Layout + Sticky Sidebar */
+    .doc-shell {
+      width: min(1320px, calc(100% - 48px));
+      margin: 0 auto;
+      padding: 48px 0 96px;
+      display: grid;
+      grid-template-columns: 248px 1fr;
+      gap: 48px;
+      align-items: start;
+    }
+    .side-nav {
+      position: sticky;
+      top: 86px;
+      padding: 20px;
+      border-radius: 22px;
+      border: 1px solid rgba(255, 229, 170, 0.14);
+      background: #0d1f19;
+    }
+    .side-kicker {
+      margin: 14px 0 8px;
+      font-size: 10px;
+      font-weight: 900;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--rm-gold);
+    }
+    .side-kicker:first-child { margin-top: 0; }
+    .side-link {
+      display: block;
+      padding: 7px 10px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--rm-ink-muted);
+      transition: background-color 140ms ease, color 140ms ease;
+    }
+    .side-link:hover { color: var(--rm-ink); background: #132a21; }
+    .side-link.active {
+      color: #10251d;
+      background: #f3b95d;
+    }
+
+    .doc-main {
+      display: flex;
+      flex-direction: column;
+      gap: 64px;
+      min-width: 0;
+    }
+    .part-divider {
+      padding: 22px 28px;
+      border-radius: 20px;
+      border: 1px solid rgba(243, 185, 93, 0.28);
+      background: #0d1f19;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .doc-section { scroll-margin-top: 86px; }
+    .kicker {
+      margin: 0 0 6px;
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--rm-gold);
+    }
+    h1, h2, h3 {
+      margin: 0;
+      font-weight: 900;
+      letter-spacing: -0.025em;
+      line-height: 1.04;
+    }
+    h1 { font-size: clamp(34px, 4.2vw, 54px); }
+    h2 { font-size: clamp(24px, 3vw, 34px); margin-bottom: 12px; }
+    h3 { font-size: 18px; margin-bottom: 10px; }
+    p.lead {
+      font-size: 16px;
+      color: var(--rm-ink-soft);
+      max-width: 66ch;
+      margin: 12px 0 0;
+    }
+
+    .lab-card {
+      margin-top: 22px;
+      padding: clamp(22px, 3vw, 34px);
+      border-radius: 24px;
+      border: 1px solid rgba(255, 229, 170, 0.14);
+      background: #0d1f19;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 18px 40px rgba(0, 0, 0, 0.26);
+    }
+    .prose-card {
+      margin-top: 20px;
+      padding: clamp(22px, 2.8vw, 32px);
+      border-radius: 22px;
+      border: 1px solid rgba(255, 229, 170, 0.14);
+      background: #0d1f19;
+    }
+    .prose-card p {
+      margin: 0;
+      font-size: 15.5px;
+      line-height: 1.72;
+      color: var(--rm-ink-soft);
+    }
+    .prose-card p + p { margin-top: 14px; }
+    .spec-line {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid rgba(255, 229, 170, 0.10);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--rm-ink-muted);
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    /* Inline Semantic Prose Spans */
+    .hl-player {
+      padding: 1px 7px;
+      border-radius: 6px;
+      background: rgba(243, 185, 93, 0.16);
+      color: #ffd66d;
+      font-weight: 700;
+    }
+    .hl-why {
+      padding: 1px 7px;
+      border-radius: 6px;
+      background: rgba(10, 183, 155, 0.16);
+      color: #36dfb0;
+      font-weight: 700;
+    }
+    .hl-ui {
+      padding: 1px 7px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.09);
+      color: #fff7dd;
+      font-weight: 700;
+    }
+    .formula-box {
+      margin-top: 18px;
+      padding: 16px 20px;
+      border-radius: 16px;
+      background: #132a21;
+      border-left: 4px solid var(--rm-gold);
+      font-size: 14px;
+      color: var(--rm-ink);
+    }
+
+    /* Loop Steps Strip */
+    .loop-strip {
+      margin-top: 22px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+    }
+    .loop-step {
+      padding: 18px;
+      border-radius: 18px;
+      background: #132a21;
+      border: 1px solid rgba(255, 229, 170, 0.12);
+    }
+    .loop-step span {
+      display: block;
+      font-size: 11px;
+      font-weight: 900;
+      color: var(--rm-gold);
+      letter-spacing: 0.08em;
+      margin-bottom: 6px;
+    }
+    .loop-step strong { display: block; font-size: 15px; margin-bottom: 6px; }
+    .loop-step p { margin: 0; font-size: 13px; line-height: 1.5; color: var(--rm-ink-muted); }
+
+    /* Economy Curve Bar */
+    .tier-btn-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 18px; }
+    .tier-btn {
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 232, 177, 0.18);
+      background: #132a21;
+      font-size: 12px;
+      font-weight: 800;
+    }
+    .tier-btn.active { background: #f3b95d; color: #10251d; border-color: #f3b95d; }
+    .eco-bars { display: flex; flex-direction: column; gap: 12px; }
+    .eco-row { display: grid; grid-template-columns: 74px 1fr 56px; align-items: center; gap: 12px; }
+    .eco-track { height: 18px; border-radius: 999px; background: #132a21; border: 1px solid rgba(255, 229, 170, 0.10); overflow: hidden; padding: 3px; }
+    .eco-fill { height: 100%; border-radius: 999px; transition: width 240ms ease; }
+
+    /* Part II: Surface Playground & Tilt */
+    .surface-playground {
+      min-height: 250px;
+      border-radius: 20px;
+      border: 1px solid rgba(255, 229, 170, 0.14);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      padding: 24px;
+      align-items: center;
+      background: #132a21;
+    }
+    .tilt-stage {
+      height: 200px;
+      border-radius: 18px;
+      border: 1px solid rgba(255, 229, 170, 0.16);
+      background: #10251d;
+      display: grid;
+      place-items: center;
+      cursor: crosshair;
+    }
+    .rupee-coin {
+      position: relative;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      overflow: hidden;
+      color: var(--c-text);
+      border: var(--c-border, 6px) solid var(--c-rim);
+      background:
+        radial-gradient(circle at 30% 23%, rgba(255, 255, 255, 0.92), transparent 15%),
+        radial-gradient(circle at 64% 74%, rgba(255, 255, 255, 0.18), transparent 18%),
+        radial-gradient(circle at 50% 50%, var(--c-base), color-mix(in srgb, var(--c-base) 68%, #111 32%));
+      box-shadow: inset 0 0 0 5px rgba(255,255,255,0.18), inset 0 -10px 14px rgba(0,0,0,0.22), 0 0 22px var(--c-glow);
+    }
+    .rupee-coin::before {
+      content: "";
+      position: absolute;
+      inset: 15%;
+      border-radius: 50%;
+      border: 2px dashed rgba(255, 255, 255, 0.36);
+    }
+    .rupee-coin .sym { position: absolute; top: 15%; font-size: 0.24em; font-weight: 900; line-height: 1; }
+    .rupee-coin strong { position: relative; z-index: 1; margin-top: 15%; font-size: 0.34em; font-weight: 900; line-height: 1; letter-spacing: -0.02em; }
+    .rupee-coin.d3 .sym { top: 15%; font-size: 0.21em; }
+    .rupee-coin.d3 strong { font-size: 0.265em; letter-spacing: -0.03em; margin-top: 15%; }
+    .rupee-coin.d4 .sym { top: 16%; font-size: 0.18em; }
+    .rupee-coin.d4 strong { font-size: 0.205em; letter-spacing: -0.045em; margin-top: 15%; }
+
+    /* Swatches & Coin Inspector */
+    .swatch-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+    .swatch-card {
+      padding: 16px;
+      border-radius: 16px;
+      border: 1px solid rgba(255, 232, 177, 0.14);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 108px;
+    }
+    .coin-picker-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 22px; }
+    .coin-chip {
+      padding: 7px 13px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 232, 177, 0.18);
+      background: #132a21;
+      font-weight: 900;
+      font-size: 13px;
+    }
+    .coin-chip.active { background: #f3b95d; color: #10251d; border-color: #f3b95d; }
+
+    .type-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 24px;
+      padding: 18px 0;
+      border-bottom: 1px solid rgba(255, 229, 170, 0.10);
+      flex-wrap: wrap;
+    }
+    .radius-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+    .radius-sample { padding: 20px 14px; background: #132a21; border: 1px solid rgba(255, 229, 170, 0.18); text-align: center; }
+
+    .btn-matrix { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+    .rm-icon-btn {
+      width: 52px; height: 52px; border-radius: 16px;
+      display: grid; place-items: center;
+      border: 1px solid rgba(255, 245, 213, 0.18);
+      background: #183529;
+    }
+    .rm-icon-btn:active { transform: translateY(2px) scale(0.98); }
+    .rm-help-btn {
+      width: 48px; height: 48px; border-radius: 50%;
+      display: grid; place-items: center;
+      color: #f3b95d; font-weight: 900; font-size: 18px;
+      border: 1px solid rgba(243, 185, 93, 0.30);
+      background: #183529;
+    }
+    .rm-gold-cta {
+      border: 0; border-radius: 14px; padding: 12px 22px;
+      font-weight: 900; color: #10251d;
+      background: #f3b95d;
+    }
+    .rm-gold-cta:active { transform: scale(0.96); }
+
+    .motion-track {
+      position: relative;
+      height: 68px;
+      border-radius: 18px;
+      background: #132a21;
+      border: 1px solid rgba(255, 229, 170, 0.14);
+      padding: 8px;
+      display: flex;
+      align-items: center;
+      overflow: hidden;
+    }
+    .motion-puck { width: 52px; height: 52px; font-size: 52px; --c-border: 4px; will-change: transform; }
+
+    .demo-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      display: none;
+      place-items: center;
+      padding: 20px;
+      background: rgba(8, 18, 15, 0.78);
+      backdrop-filter: blur(12px);
+    }
+    .demo-modal-backdrop.open { display: grid; }
+    .demo-modal-card {
+      width: min(92vw, 440px);
+      padding: 24px;
+      border-radius: 24px;
+      border: 1px solid rgba(255, 229, 170, 0.18);
+      background: #132a21;
+      box-shadow: 0 28px 56px rgba(0, 0, 0, 0.45);
+    }
+
+    @media (max-width: 960px) {
+      .doc-shell { grid-template-columns: 1fr; }
+      .side-nav { display: none; }
+      .loop-strip { grid-template-columns: repeat(2, 1fr); }
+      .surface-playground { grid-template-columns: 1fr; }
+      .swatch-grid, .radius-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 640px) {
+      .top-rail-inner, .doc-shell { width: calc(100% - 24px); }
+      .brand-lockup span:last-child { display: none; }
+      .rail-links { gap: 6px; }
+      .rail-pill { min-height: 32px; padding: 4px 10px; font-size: 10px; white-space: nowrap; }
+      .loop-strip { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="top-rail">
+    <div class="top-rail-inner">
+      <a class="brand-lockup" href="index.html">
+        <span class="brand-coin-badge">₹</span>
+        <span>Rupee Merge · GDD &amp; Visual Doc</span>
+      </a>
+      <nav class="rail-links">
+        <a class="rail-pill" href="index.html">Visual Showcase</a>
+        <a class="rail-pill active" href="design-doc.html">Game &amp; Visual Doc</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="doc-shell">
+    <aside class="side-nav" aria-label="Document Navigation">
+      <p class="side-kicker">Part I · Game Design Doc</p>
+      <a class="side-link active" href="#gdd-objective">Objective &amp; Learning</a>
+      <a class="side-link" href="#gdd-loop">Core Loop &amp; Sum Rules</a>
+      <a class="side-link" href="#gdd-economy">Progression Economy</a>
+      <a class="side-link" href="#gdd-feedback">Onboarding &amp; Game Feel</a>
+
+      <p class="side-kicker">Part II · Visual Design Doc</p>
+      <a class="side-link" href="#vdd-surface">Surface Architecture</a>
+      <a class="side-link" href="#vdd-colors">11-Coin Color Engine</a>
+      <a class="side-link" href="#vdd-type">Typography &amp; 5x5 Grid</a>
+      <a class="side-link" href="#vdd-controls">Controls &amp; Motion Spec</a>
+    </aside>
+
+    <main class="doc-main">
+      <!-- PART I BANNER -->
+      <div class="part-divider">
+        <div>
+          <p class="kicker" style="margin-bottom:4px;">Part I</p>
+          <strong style="font-size:20px;">Game Design Document (GDD)</strong>
+        </div>
+        <span class="tnum" style="font-size:12px;font-weight:800;color:var(--rm-ink-muted);">5x5 Swipe Puzzle · ₹1 to ₹2000</span>
+      </div>
+
+      <!-- GDD 1: OBJECTIVE & LEARNING GOAL -->
+      <section class="doc-section" id="gdd-objective">
+        <p class="kicker">01 · Core Objective</p>
+        <h1>Gamifying Rupee Denominations Through Play</h1>
+        <p class="lead">Rupee Merge turns everyday Indian coin and currency math into a fast portrait swipe puzzle where players learn official denominations simply by combining coins toward ₹2000.</p>
+
+        <div class="prose-card">
+          <p>Most number-merge puzzles use abstract powers of two that carry zero real-world connection. Rupee Merge replaces powers of two with all <span class="hl-ui">eleven official Indian Rupee denominations: ₹1, ₹2, ₹5, ₹10, ₹20, ₹50, ₹100, ₹200, ₹500, ₹1000, and ₹2000</span> so <span class="hl-player">young learners, casual commuters, and families</span> build instant familiarity with real money values just by swiping.</p>
+          <p>Instead of quizzing users with flashcards or math drills, <span class="hl-why">combining three smaller coins like ₹20 + ₹20 + ₹10 into ₹50 teaches denomination equivalents through natural reward feedback</span>. Players discover currency relationships on their own while chasing a higher board score.</p>
+        </div>
+      </section>
+
+      <!-- GDD 2: CORE LOOP & SUM RULES -->
+      <section class="doc-section" id="gdd-loop">
+        <p class="kicker">02 · Mechanics &amp; Rules</p>
+        <h2>Core Loop &amp; Connected Sum Engine</h2>
+
+        <div class="loop-strip">
+          <div class="loop-step tnum">
+            <span>STEP 01</span>
+            <strong>Swipe Any Direction</strong>
+            <p>All coins slide cleanly toward the swiped edge across rows or columns.</p>
+          </div>
+          <div class="loop-step tnum">
+            <span>STEP 02</span>
+            <strong>Detect Sum Runs</strong>
+            <p>Adjacent coins in the swipe line that sum up to an official denomination fuse.</p>
+          </div>
+          <div class="loop-step tnum">
+            <span>STEP 03</span>
+            <strong>Weighted Spawn</strong>
+            <p>A new ₹1–₹20 coin enters an open square based on your highest board tier.</p>
+          </div>
+          <div class="loop-step tnum">
+            <span>STEP 04</span>
+            <strong>Milestone Unlock</strong>
+            <p>Reaching a brand-new denomination triggers confetti, sound/haptic pulse, and celebration.</p>
+          </div>
+        </div>
+
+        <div class="prose-card">
+          <h3>Why 5x5 Grid Size Matters</h3>
+          <p>A classic 4x4 grid works when only pairs merge, but multi-coin currency sums need extra staging room. Expanding to <span class="hl-why">5x5 (25 cells) adds nine buffer spaces so players can line up 2, 3, or 4 coins totaling ₹5, ₹20, ₹100, or ₹500 without deadlocking after ten moves</span>.</p>
+          <div class="formula-box">
+            <strong>Sum-Merge Priority Rule:</strong> Along each swipe line, the engine evaluates contiguous runs of 2 or more coins up to ₹2000 and picks the highest valid denomination match (breaking ties toward longer runs so extra coins clear space on the board).
+          </div>
+        </div>
+      </section>
+
+      <!-- GDD 3: ECONOMY & SPAWN PROGRESSION -->
+      <section class="doc-section" id="gdd-economy">
+        <p class="kicker">03 · Progression Pacing</p>
+        <h2>Weighted Drop Economy</h2>
+        <p class="lead">Keep small ₹1 and ₹2 coins common even in late stages so players always have building blocks to bridge awkward gaps.</p>
+
+        <div class="lab-card">
+          <div class="tier-btn-row">
+            <button type="button" class="tier-btn active" data-tier="0">Tier 1 (&lt; ₹100)</button>
+            <button type="button" class="tier-btn" data-tier="1">Tier 2 (₹100+)</button>
+            <button type="button" class="tier-btn" data-tier="2">Tier 3 (₹200+)</button>
+            <button type="button" class="tier-btn" data-tier="3">Tier 4 (₹500+)</button>
+          </div>
+          <div class="eco-bars" id="eco-bars"></div>
+          <div class="spec-line tnum">
+            <span id="eco-summary">₹1 (88%) + ₹2 (12%) · Foundation phase</span>
+            <span>Total probability always normalized to 100%</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- GDD 4: ONBOARDING & FEEL -->
+      <section class="doc-section" id="gdd-feedback">
+        <p class="kicker">04 · Player Onboarding &amp; Feel</p>
+        <h2>Silent Tutorial &amp; Tactile Rewards</h2>
+        <div class="prose-card">
+          <p>First-time players see the splash card fade smoothly, followed by a concise visual modal showing one pair example (`₹1 + ₹1 -> ₹2`) and one multi-coin sum (`₹20 + ₹20 + ₹10 -> ₹50`). Once dismissed, it never interrupts again unless tapped from the corner `?` help button.</p>
+          <p>Standard merges flash the active row or column and float `+₹value` upward, while crossing <span class="hl-player">₹500, ₹1000, or ₹2000 triggers a stronger halo glow, board shake, and tactile vibration</span> so high milestones feel genuinely earned.</p>
+        </div>
+      </section>
+
+      <!-- PART II BANNER -->
+      <div class="part-divider">
+        <div>
+          <p class="kicker" style="margin-bottom:4px;">Part II</p>
+          <strong style="font-size:20px;">Visual Design Document (VDD)</strong>
+        </div>
+        <span class="tnum" style="font-size:12px;font-weight:800;color:var(--rm-ink-muted);">Emerald Surfaces · 11 Coin Ramps · Motion Spec</span>
+      </div>
+
+      <!-- VDD 1: SURFACE ARCHITECTURE -->
+      <section class="doc-section" id="vdd-surface">
+        <p class="kicker">05 · Surfaces</p>
+        <h2>Clean Matte Emerald &amp; Interactive Coin Tilt</h2>
+        <p class="lead">The board trades muddy gradient haze for flat, high-contrast deep emerald felt so the 11 metallic coin colors pop cleanly under sunlight or night play.</p>
+
+        <div class="lab-card">
+          <div class="surface-playground">
+            <div>
+              <strong style="font-size:16px;">Felt Matte Contrast Principle</strong>
+              <p style="margin:8px 0 0;font-size:14px;color:var(--rm-ink-soft);">Deep emerald grounds (`#10251d` outer canvas and `#0d1f19` card containers) hold 1px warm cream borders (`rgba(255,229,170,0.14)`) cleanly without brown blur mud.</p>
+            </div>
+            <div class="tilt-stage" id="tilt-stage">
+              <div class="rupee-coin" id="tilt-coin" style="width:116px;height:116px;font-size:116px;--c-base:#ffb02e;--c-rim:#9a4900;--c-glow:rgba(255,176,46,0.55);--c-text:#3b1700;">
+                <span class="sym">₹</span><strong>20</strong>
+              </div>
+            </div>
+          </div>
+          <div class="spec-line tnum">
+            <span>Primary Surface: #10251d · Elevated Card: #0d1f19 · Inner Well: #132a21</span>
+            <span id="tilt-readout">Pointer Tilt: 0.0deg, 0.0deg</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- VDD 2: COIN COLOR SYSTEM -->
+      <section class="doc-section" id="vdd-colors">
+        <p class="kicker">06 · Color System</p>
+        <h2>Surfaces &amp; 11-Denomination Coin Ramp</h2>
+        <div class="lab-card">
+          <div class="swatch-grid" id="core-swatches"></div>
+
+          <h3 style="margin-top:28px;">Interactive Coin Inspector</h3>
+          <div class="coin-picker-row" id="coin-picker-row"></div>
+          <div id="coin-inspector-box" style="margin-top:18px;padding:20px;border-radius:18px;background:#132a21;border:1px solid rgba(255,229,170,0.14);display:flex;align-items:center;gap:24px;flex-wrap:wrap;"></div>
+        </div>
+      </section>
+
+      <!-- VDD 3: TYPOGRAPHY & GRID -->
+      <section class="doc-section" id="vdd-type">
+        <p class="kicker">07 · Typography &amp; Grid</p>
+        <h2>Type Hierarchy &amp; 5x5 Cell Geometry</h2>
+        <div class="lab-card">
+          <div class="type-row">
+            <div>
+              <div style="font-size:0.76rem;font-weight:900;color:#f3b95d;text-transform:uppercase;">RUPEE MERGE</div>
+              <div style="font-size:clamp(2rem,4vw,3.3rem);font-weight:900;line-height:0.95;">Paisa Puzzle</div>
+            </div>
+            <span class="tnum" style="font-size:12px;color:var(--rm-ink-muted);">Title · clamp(2rem, 8vw, 3.3rem) · 900</span>
+          </div>
+          <div class="type-row">
+            <div style="background:#132a21;border:1px solid rgba(255,232,177,0.16);border-radius:18px;padding:10px 16px;">
+              <span style="display:block;font-size:0.72rem;font-weight:800;color:rgba(255,247,221,0.66);text-transform:uppercase;">SCORE (EN-IN)</span>
+              <strong class="tnum" style="font-size:1.45rem;">1,24,580</strong>
+            </div>
+            <span class="tnum" style="font-size:12px;color:var(--rm-ink-muted);">Stat Value · 1.45rem · en-IN Formatting</span>
+          </div>
+
+          <div class="radius-grid" style="margin-top:22px;">
+            <div class="radius-sample" style="border-radius:50%;"><strong>50%</strong><div style="font-size:11px;color:var(--rm-ink-muted);">Coin &amp; Help</div></div>
+            <div class="radius-sample" style="border-radius:18px;"><strong>18px</strong><div style="font-size:11px;color:var(--rm-ink-muted);">Stat Pills</div></div>
+            <div class="radius-sample" style="border-radius:20px;"><strong>20px</strong><div style="font-size:11px;color:var(--rm-ink-muted);">Board Cells</div></div>
+            <div class="radius-sample" style="border-radius:28px;"><strong>28px</strong><div style="font-size:11px;color:var(--rm-ink-muted);">5x5 Board Outer</div></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VDD 4: CONTROLS & MOTION -->
+      <section class="doc-section" id="vdd-controls">
+        <p class="kicker">08 · Controls &amp; Motion</p>
+        <h2>Buttons, Modal Shell &amp; Animation Timing</h2>
+        <div class="lab-card">
+          <div class="btn-matrix" style="margin-bottom:24px;">
+            <button type="button" class="rm-icon-btn" aria-label="Restart Icon Button">↻</button>
+            <button type="button" class="rm-help-btn" id="open-demo-modal-btn" aria-label="Open Hint Modal">?</button>
+            <button type="button" class="rm-gold-cta" id="trigger-toast-btn">Got It / Restart CTA</button>
+            <span id="cta-status" style="font-size:13px;color:var(--rm-gold-bright);"></span>
+          </div>
+
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px;flex-wrap:wrap;">
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="coin-chip active" data-curve="slide">Slide · 150ms</button>
+              <button type="button" class="coin-chip" data-curve="spawn">Spawn Overshoot · 320ms</button>
+              <button type="button" class="coin-chip" data-curve="merge">Merge Pop · 450ms</button>
+            </div>
+            <button type="button" class="rm-gold-cta" style="padding:8px 16px;" id="replay-motion-btn">Replay Motion</button>
+          </div>
+          <div class="motion-track" id="motion-track">
+            <div class="rupee-coin motion-puck" id="motion-puck" style="--c-base:#20c9e8;--c-rim:#07667d;--c-glow:rgba(32,201,232,0.62);--c-text:#032a35;">
+              <span class="sym">₹</span><strong>50</strong>
+            </div>
+          </div>
+          <div class="spec-line tnum">
+            <span id="curve-readout">cubic-bezier(0.2, 0.95, 0.18, 1) · 150ms</span>
+            <span>Milestone Vibrate: [35ms, 45ms, 70ms]</span>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Interactive Hint Modal Preview -->
+  <div class="demo-modal-backdrop" id="demo-modal">
+    <div class="demo-modal-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+        <strong style="font-size:18px;">How to Play Preview</strong>
+        <button type="button" class="rm-icon-btn" style="width:36px;height:36px;border-radius:50%;" id="close-demo-modal-btn">✕</button>
+      </div>
+      <p style="margin:0 0 18px;font-size:14px;color:var(--rm-ink-soft);">Swipe in any direction to align coins whose contiguous sum equals an official Indian Rupee denomination up to ₹2000.</p>
+      <button type="button" class="rm-gold-cta" style="width:100%;" id="close-demo-modal-cta">Got It</button>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      // Economy interactive bars
+      const ECO_TIERS = [
+        { weights: { 1: 88, 2: 12, 5: 0, 10: 0, 20: 0 }, summary: '₹1 (88%) + ₹2 (12%) · Foundation phase' },
+        { weights: { 1: 79, 2: 18, 5: 3, 10: 0, 20: 0 }, summary: '₹1 (79%) + ₹2 (18%) + ₹5 (3%) · ₹100 unlocked' },
+        { weights: { 1: 78, 2: 18, 5: 3, 10: 1, 20: 0 }, summary: '₹1 (78%) + ₹2 (18%) + ₹5 (3%) + ₹10 (1%) · ₹200 unlocked' },
+        { weights: { 1: 77, 2: 18, 5: 3, 10: 1, 20: 1 }, summary: '₹1 (77%) + ₹2 (18%) + ₹5 (3%) + ₹10 (1%) + ₹20 (1%) · ₹500+ unlocked' }
+      ];
+      const ecoBarsEl = document.getElementById('eco-bars');
+      const ecoSumEl = document.getElementById('eco-summary');
+      const DENOM_COLORS = { 1: '#f4df9a', 2: '#7ddf89', 5: '#f6b93b', 10: '#b8783d', 20: '#ffb02e' };
+      const ecoMap = {};
+      [1, 2, 5, 10, 20].forEach((v) => {
+        const row = document.createElement('div');
+        row.className = 'eco-row tnum';
+        row.innerHTML = `<span style="font-size:13px;font-weight:900;color:${DENOM_COLORS[v]};">₹${v}</span><div class="eco-track"><div class="eco-fill" style="width:0%;background:${DENOM_COLORS[v]};"></div></div><span style="font-size:13px;font-weight:800;text-align:right;">0%</span>`;
+        ecoBarsEl?.appendChild(row);
+        ecoMap[v] = { fill: row.querySelector('.eco-fill'), pct: row.querySelectorAll('span')[1] };
+      });
+      function renderEco(idx) {
+        const t = ECO_TIERS[idx] || ECO_TIERS[0];
+        [1, 2, 5, 10, 20].forEach((v) => {
+          ecoMap[v].fill.style.width = `${t.weights[v]}%`;
+          ecoMap[v].pct.textContent = `${t.weights[v]}%`;
+        });
+        if (ecoSumEl) ecoSumEl.textContent = t.summary;
+      }
+      document.querySelectorAll('[data-tier]').forEach((b) => {
+        b.addEventListener('click', () => {
+          document.querySelectorAll('[data-tier]').forEach((x) => x.classList.remove('active'));
+          b.classList.add('active');
+          renderEco(Number(b.getAttribute('data-tier')));
+        });
+      });
+      renderEco(0);
+
+      // Pointer 3D Tilt
+      const tiltStage = document.getElementById('tilt-stage');
+      const tiltCoin = document.getElementById('tilt-coin');
+      const tiltReadout = document.getElementById('tilt-readout');
+      tiltStage?.addEventListener('pointermove', (e) => {
+        const r = tiltStage.getBoundingClientRect();
+        const nx = ((e.clientX - r.left) / r.width - 0.5) * 2;
+        const ny = ((e.clientY - r.top) / r.height - 0.5) * 2;
+        const ry = (nx * 18).toFixed(1);
+        const rx = (-ny * 18).toFixed(1);
+        if (tiltCoin) tiltCoin.style.transform = `perspective(600px) rotateX(${rx}deg) rotateY(${ry}deg) scale(1.04)`;
+        if (tiltReadout) tiltReadout.textContent = `Pointer Tilt: ${rx}deg, ${ry}deg`;
+      });
+      tiltStage?.addEventListener('pointerleave', () => {
+        if (tiltCoin) tiltCoin.style.transform = 'perspective(600px) rotateX(0deg) rotateY(0deg) scale(1)';
+        if (tiltReadout) tiltReadout.textContent = 'Pointer Tilt: 0.0deg, 0.0deg';
+      });
+
+      // Swatches
+      const CORE_SWATCHES = [
+        { name: 'Emerald Canvas', hex: '#10251d', ink: '#fff7dd' },
+        { name: 'Board Well', hex: '#0d1f19', ink: '#fff7dd' },
+        { name: 'Card Panel', hex: '#132a21', ink: '#fff7dd' },
+        { name: 'Saffron Gold', hex: '#f3b95d', ink: '#10251d' }
+      ];
+      const swGrid = document.getElementById('core-swatches');
+      CORE_SWATCHES.forEach((s) => {
+        const card = document.createElement('div');
+        card.className = 'swatch-card';
+        card.style.background = s.hex;
+        card.style.color = s.ink;
+        card.innerHTML = `<strong style="font-size:14px;">${s.name}</strong><span class="tnum" style="font-size:15px;font-weight:900;">${s.hex}</span>`;
+        swGrid?.appendChild(card);
+      });
+
+      // 11-Coin Inspector
+      const COINS = [
+        { val: 1, base: '#f4df9a', rim: '#9d6b23', glow: 'rgba(244,223,154,0.45)', text: '#3b2608' },
+        { val: 2, base: '#7ddf89', rim: '#176b3d', glow: 'rgba(125,223,137,0.45)', text: '#062914' },
+        { val: 5, base: '#f6b93b', rim: '#8b4b06', glow: 'rgba(246,185,59,0.52)', text: '#351b02' },
+        { val: 10, base: '#b8783d', rim: '#5e351b', glow: 'rgba(184,120,61,0.50)', text: '#fff2d8' },
+        { val: 20, base: '#ffb02e', rim: '#9a4900', glow: 'rgba(255,176,46,0.55)', text: '#3b1700' },
+        { val: 50, base: '#20c9e8', rim: '#07667d', glow: 'rgba(32,201,232,0.62)', text: '#032a35' },
+        { val: 100, base: '#b69bff', rim: '#6146a4', glow: 'rgba(182,155,255,0.64)', text: '#231143' },
+        { val: 200, base: '#ff7a1f', rim: '#96350a', glow: 'rgba(255,122,31,0.68)', text: '#fff0df' },
+        { val: 500, base: '#aeb3b8', rim: '#5a616a', glow: 'rgba(214,221,229,0.70)', text: '#1d242b', royal: true },
+        { val: 1000, base: '#36dfb0', rim: '#08765d', glow: 'rgba(54,223,176,0.78)', text: '#062d25', royal: true },
+        { val: 2000, base: '#d51b8c', rim: '#78115a', glow: 'rgba(213,27,140,0.88)', text: '#fff5fb', royal: true }
+      ];
+      const pickerRow = document.getElementById('coin-picker-row');
+      const inspectorBox = document.getElementById('coin-inspector-box');
+      function renderInspector(c) {
+        if (!inspectorBox) return;
+        const len = String(c.val).length;
+        const sizeCls = len >= 4 ? 'd4' : len === 3 ? 'd3' : '';
+        inspectorBox.innerHTML = `
+          <div class="rupee-coin ${c.royal ? 'royal' : ''} ${sizeCls}" style="width:92px;height:92px;font-size:92px;--c-base:${c.base};--c-rim:${c.rim};--c-glow:${c.glow};--c-text:${c.text};">
+            <span class="sym">₹</span><strong>${c.val}</strong>
+          </div>
+          <div class="tnum" style="display:grid;gap:4px;font-size:13px;">
+            <strong style="font-size:16px;color:var(--rm-gold-bright);">₹${c.val} ${c.royal ? '· Royal Tier' : '· Core Tier'}</strong>
+            <span>Base: ${c.base} · Rim: ${c.rim}</span>
+            <span>Ink: ${c.text} · Halo Glow: ${c.glow}</span>
+          </div>
+        `;
+      }
+      COINS.forEach((c, idx) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = `coin-chip ${idx === 4 ? 'active' : ''}`;
+        b.textContent = `₹${c.val}`;
+        b.addEventListener('click', () => {
+          Array.from(pickerRow.children).forEach((el) => el.classList.remove('active'));
+          b.classList.add('active');
+          renderInspector(c);
+        });
+        pickerRow?.appendChild(b);
+      });
+      renderInspector(COINS[4]);
+
+      // Modal & Button Tester
+      const demoModal = document.getElementById('demo-modal');
+      const ctaStatus = document.getElementById('cta-status');
+      document.getElementById('open-demo-modal-btn')?.addEventListener('click', () => demoModal?.classList.add('open'));
+      document.getElementById('close-demo-modal-btn')?.addEventListener('click', () => demoModal?.classList.remove('open'));
+      document.getElementById('close-demo-modal-cta')?.addEventListener('click', () => demoModal?.classList.remove('open'));
+      document.getElementById('trigger-toast-btn')?.addEventListener('click', () => {
+        if (ctaStatus) ctaStatus.textContent = 'Triggered press scale + haptic confirmation.';
+      });
+
+      // Motion Curve Tester
+      const CURVES = {
+        slide: { dur: 150, css: 'cubic-bezier(0.2, 0.95, 0.18, 1)', label: 'cubic-bezier(0.2, 0.95, 0.18, 1) · 150ms' },
+        spawn: { dur: 320, css: 'cubic-bezier(0.18, 1.4, 0.22, 1)', label: 'cubic-bezier(0.18, 1.4, 0.22, 1) · 320ms' },
+        merge: { dur: 450, css: 'cubic-bezier(0.18, 1.5, 0.18, 1)', label: 'cubic-bezier(0.18, 1.5, 0.18, 1) · 450ms' }
+      };
+      let activeCurve = 'slide';
+      let puckEnd = false;
+      const track = document.getElementById('motion-track');
+      const puck = document.getElementById('motion-puck');
+      const curveReadout = document.getElementById('curve-readout');
+      document.querySelectorAll('[data-curve]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('[data-curve]').forEach((x) => x.classList.remove('active'));
+          btn.classList.add('active');
+          activeCurve = btn.getAttribute('data-curve');
+          if (curveReadout) curveReadout.textContent = CURVES[activeCurve].label;
+          replayPuck();
+        });
+      });
+      function replayPuck() {
+        if (!track || !puck) return;
+        const maxDist = Math.max(0, track.clientWidth - puck.offsetWidth - 16);
+        puckEnd = !puckEnd;
+        const spec = CURVES[activeCurve];
+        puck.style.transition = `transform ${spec.dur}ms ${spec.css}`;
+        puck.style.transform = puckEnd ? `translate3d(${maxDist}px, 0, 0) scale(1.06)` : 'translate3d(0, 0, 0) scale(1)';
+      }
+      document.getElementById('replay-motion-btn')?.addEventListener('click', replayPuck);
+
+      // Sidebar Scroll-Spy
+      const sideLinks = Array.from(document.querySelectorAll('.side-link'));
+      if ('IntersectionObserver' in window) {
+        const spy = new IntersectionObserver((entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              const id = entry.target.id;
+              sideLinks.forEach((l) => l.classList.toggle('active', l.getAttribute('href') === `#${id}`));
+            }
+          });
+        }, { rootMargin: '-25% 0px -60% 0px' });
+        document.querySelectorAll('.doc-section[id]').forEach((s) => spy.observe(s));
+      }
+    })();
+  </script>
+</body>
+</html>

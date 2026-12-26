@@ -1131,11 +1131,6 @@
         <span class="brand-title">Double <span>Stats</span><span class="brand-sub"> · Design Doc</span></span>
       </a>
       <div class="rail-controls">
-        <button id="motion-toggle" class="motion-toggle" type="button" aria-pressed="false" title="Toggle live animations (M)">
-          <span class="motion-dot" aria-hidden="true"></span>
-          <span id="motion-label">Live</span>
-          <span class="motion-key">M</span>
-        </button>
         <nav class="page-switcher" aria-label="View Switcher">
           <a href="index.html">Showcase</a>
           <a href="design-doc.html" class="active">Design Doc</a>
@@ -2169,30 +2164,12 @@ Close Wins = verified deuces (20-20+, 14-14+ in 15pt) + games decided by <= 2 pt
         visibleLabs: new Set(['net-lab'])
       };
 
-      const motionToggleBtn = document.getElementById('motion-toggle');
-      const motionLabelEl = document.getElementById('motion-label');
-      function syncMotionUI() {
-        document.body.classList.toggle('motion-paused', docState.isPaused);
-        if (motionToggleBtn) motionToggleBtn.setAttribute('aria-pressed', String(docState.isPaused));
-        if (motionLabelEl) motionLabelEl.textContent = docState.isPaused ? 'Paused' : 'Live';
-      }
-      syncMotionUI();
+      document.body.classList.toggle('motion-paused', docState.isPaused);
 
-      function toggleMotion() {
-        docState.isPaused = !docState.isPaused;
-        syncMotionUI();
-        updateNetStatusPill();
-      }
-      if (motionToggleBtn) motionToggleBtn.addEventListener('click', toggleMotion);
       window.addEventListener('keydown', (e) => {
         if (e.key === 'Escape' && demoModal.classList.contains('open')) {
           demoModal.classList.remove('open');
-          return;
         }
-        if (e.key !== 'm' && e.key !== 'M') return;
-        const tag = document.activeElement ? document.activeElement.tagName : '';
-        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
-        toggleMotion();
       });
 
       // ToastBanner (4.2s auto-dismiss)

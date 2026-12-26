@@ -412,6 +412,130 @@ export const featuredProjects: PortfolioProject[] = [
  */
 export const secondaryGameDesignProjects: PortfolioProject[] = [
   {
+    id: 'rupee-merge',
+    slug: 'rupee-merge',
+    aliases: ['rupee-merge.html', 'paisa-puzzle', 'rupee-merge/index.html'],
+    discipline: 'game-design',
+    title: 'Rupee Merge (Paisa Puzzle)',
+    category: 'Systems Puzzle & Android Game · 2026',
+    year: '2026',
+    description:
+      '5x5 Android swipe puzzle teaching all 11 official Indian Rupee denominations through multi-coin connected sum merges toward ₹2000.',
+    overview:
+      'Rupee Merge turns everyday Indian coin and currency math into a fast portrait 5x5 swipe puzzle. Instead of merging powers of two, players combine 2 or more adjacent coins along a swipe line whose sum equals an official Indian denomination from ₹1 up to ₹2000, picking up denomination hierarchy and mental addition purely through play.',
+    role: 'Game Designer, Systems Architecture & Android UI Developer',
+    contribution: [
+      'Designed the 5x5 connected sum-merge engine evaluating adjacent multi-coin runs along swipe rows and columns up to ₹2000.',
+      'Tuned a 4-tier weighted spawn progression funnel that unlocks ₹5, ₹10, and ₹20 drops gradually without starving the board of small ₹1 and ₹2 bridge coins.',
+      'Styled 11 official denomination coins with distinct metal palettes, royal ₹500–₹2000 halos, en-IN formatted scores, and crisp emerald board contrast.',
+      'Added procedural Web Audio feedback, triple-pulse milestone vibration, 3D coin flip celebrations, and an animated first-run sum-merge guide.',
+    ],
+    designObjectives: [
+      'Teach real Indian Rupee denomination relationships through natural swipe play instead of text quizzes.',
+      'Give players 25 cells (5x5) so 3-tile and 4-tile currency sums have room to line up before deadlocking.',
+      'Make every denomination legible at phone arm-length in under a second.',
+    ],
+    gameplaySystems: [
+      'Adjacent Multi-Coin Sum Merge Engine (₹1 to ₹2000)',
+      '5x5 Portrait Board & Longest-Run Merge Tie-Breaker',
+      '4-Tier Progression Drop Weight Funnel',
+      'Procedural Audio, Haptic Pulses & 3D Milestone Celebrations',
+    ],
+    designDecisions: [
+      'Expanded from a standard 4x4 grid to 5x5 because multi-coin combinations like ₹20 + ₹20 + ₹10 need staging squares.',
+      'Awarded longest-run priority when multiple valid denomination sums start from the same cell so extra coins clear board space.',
+      'Paired tabular en-IN numerals with matte emerald felt surfaces so bright gold, cyan, emerald, and magenta coins stay sharp.',
+    ],
+    systemLoop: [
+      {
+        code: '01',
+        title: 'Swipe Direction',
+        detail: 'One thumb swipe shifts all unlocked coins cleanly toward any board edge.',
+      },
+      {
+        code: '02',
+        title: 'Contiguous Sum Scan',
+        detail: 'Adjacent coin runs adding up to an official rupee denomination fuse into one coin.',
+      },
+      {
+        code: '03',
+        title: 'Weighted Spawn',
+        detail: 'An open square receives a new ₹1–₹20 coin driven by your highest board tier.',
+      },
+      {
+        code: '04',
+        title: 'Milestone Unlock',
+        detail: 'Reaching a new denomination fires confetti, synthesized chime, and 3D coin flip.',
+      },
+    ],
+    metricsNote:
+      '11 rupee denominations · 5x5 grid (25 cells) · 4 spawn progression tiers · Playable Capacitor Android + Web build.',
+    tools: [
+      'React',
+      'TypeScript',
+      'Capacitor Android',
+      'Web Audio & Haptics',
+      'CSS Grid Motion',
+    ],
+    screenshots: [
+      {
+        src: '/assets/case-studies/rupee-merge/cover.png',
+        caption: 'Rupee Merge · 5x5 portrait and desktop game overview',
+        metricLabel: 'CASE STUDY COVER',
+      },
+      {
+        src: '/assets/case-studies/rupee-merge/02-board-start-mobile.png',
+        caption: 'Clean 5x5 opening felt board on Android portrait',
+        metricLabel: 'OPENING BOARD',
+      },
+      {
+        src: '/assets/case-studies/rupee-merge/03-board-active-mobile.png',
+        caption: 'Mid-game ₹20, ₹10, ₹2, and ₹1 denomination staging',
+        metricLabel: 'ACTIVE GAMEPLAY',
+      },
+      {
+        src: '/assets/case-studies/rupee-merge/04-hint-modal-mobile.png',
+        caption: 'How to Play modal illustrating multi-coin sum combos',
+        metricLabel: 'SUM-MERGE GUIDE',
+      },
+      {
+        src: '/assets/case-studies/rupee-merge/06-milestone-mobile.png',
+        caption: '₹20 denomination unlock overlay with confetti shower',
+        metricLabel: 'MILESTONE UNLOCK',
+      },
+      {
+        src: '/assets/case-studies/rupee-merge/05-desktop-1440x900.png',
+        caption: 'Responsive desktop web layout with score and restart bar',
+        metricLabel: 'DESKTOP LAYOUT',
+      },
+    ],
+    thumbnail: '/assets/portfolio/rupee-merge.png',
+    url: '/rupee-merge/index.html',
+    accentColor: '#10B981',
+    tags: ['Puzzle Game', 'Android', 'Game Systems', 'Educational Math'],
+    isPrimaryFeatured: false,
+    mediaLinks: [
+      {
+        kind: 'external',
+        label: 'Play Live 5x5 Puzzle',
+        url: '/rupee-merge/play/index.html',
+        embedUrl: '/rupee-merge/play/index.html',
+      },
+      {
+        kind: 'external',
+        label: 'Interactive Game Showcase',
+        url: '/rupee-merge/index.html',
+        embedUrl: '/rupee-merge/index.html',
+      },
+      {
+        kind: 'external',
+        label: 'Game & Visual Design Doc',
+        url: '/rupee-merge/design-doc.html',
+        embedUrl: '/rupee-merge/design-doc.html',
+      },
+    ],
+  },
+  {
     id: 'edge-runner',
     slug: 'edge-runner',
     aliases: ['edge-runner.html'],

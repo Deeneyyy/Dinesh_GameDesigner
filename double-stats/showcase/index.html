@@ -1052,11 +1052,6 @@
         <span class="brand-title">Double <span>Stats</span></span>
       </a>
       <div class="rail-controls">
-        <button id="motion-toggle" class="motion-toggle" type="button" aria-pressed="false" title="Toggle live animations (M)">
-          <span class="motion-dot" aria-hidden="true"></span>
-          <span id="motion-label">Live</span>
-          <span class="motion-key">M</span>
-        </button>
         <nav class="page-switcher" aria-label="View Switcher">
           <a href="index.html" class="active">Showcase</a>
           <a href="design-doc.html">Design Doc</a>
@@ -1747,34 +1742,7 @@
         reelHoverPaused: false
       };
 
-      const motionToggleBtn = document.getElementById('motion-toggle');
-      const motionLabelEl = document.getElementById('motion-label');
-
-      function applyMotionClass() {
-        document.body.classList.toggle('motion-paused', state.isPaused);
-        if (motionToggleBtn) {
-          motionToggleBtn.setAttribute('aria-pressed', String(state.isPaused));
-        }
-        if (motionLabelEl) {
-          motionLabelEl.textContent = state.isPaused ? 'Paused' : 'Live';
-        }
-      }
-      applyMotionClass();
-
-      function toggleMotion(forceState) {
-        state.isPaused = typeof forceState === 'boolean' ? forceState : !state.isPaused;
-        applyMotionClass();
-      }
-
-      if (motionToggleBtn) {
-        motionToggleBtn.addEventListener('click', () => toggleMotion());
-      }
-      window.addEventListener('keydown', (e) => {
-        if (e.key !== 'm' && e.key !== 'M') return;
-        const tag = document.activeElement ? document.activeElement.tagName : '';
-        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
-        toggleMotion();
-      });
+      document.body.classList.toggle('motion-paused', state.isPaused);
 
       // 1. Visibility-Aware Registry (rootMargin: '120px')
       const trackedIds = ['hero', 'screen-reel', 'rankings', 'achievements', 'snapshots', 'logging', 'voice', 'momentum', 'summaries', 'chemistry', 'rivalry', 'directory'];
