@@ -23,6 +23,10 @@ import {
   resumeProfile,
   resumeSkills,
 } from '../content/resume';
+import {
+  openProtectedMail,
+  openProtectedTel,
+} from '../utils/contactProtection';
 import { experienceEntries } from '../content/experience';
 import { educationEntries } from '../content/education';
 import { certificationEntries } from '../content/certifications';
@@ -925,16 +929,19 @@ export const PortfolioHUD: React.FC<PortfolioHUDProps> = ({
                       >
                         Contact Number
                       </div>
-                      <a
-                        href={contactDetails.phoneHref}
-                        className={`font-sans text-base sm:text-lg font-extrabold tracking-tight transition-colors ${
+                      <button
+                        type="button"
+                        onClick={() =>
+                          openProtectedTel(contactDetails.phoneDial)
+                        }
+                        className={`text-left cursor-pointer font-sans text-base sm:text-lg font-extrabold tracking-tight transition-colors ${
                           isNightMode
                             ? 'text-[#F8FAFC] hover:text-[#5EEAD4]'
                             : 'text-[#0A2E30] hover:text-[#0D9494]'
                         }`}
                       >
                         {contactDetails.phoneDisplay}
-                      </a>
+                      </button>
                     </div>
                   </div>
                   <div className="flex items-center gap-2">
@@ -969,13 +976,16 @@ export const PortfolioHUD: React.FC<PortfolioHUDProps> = ({
                         </>
                       )}
                     </button>
-                    <a
-                      href={contactDetails.phoneHref}
-                      className="inline-flex items-center gap-1 rounded-lg px-3 py-1.5 bg-[#0D9494] hover:bg-[#0B7A75] text-white type-nav uppercase transition-colors shadow-sm"
+                    <button
+                      type="button"
+                      onClick={() =>
+                        openProtectedTel(contactDetails.phoneDial)
+                      }
+                      className="inline-flex items-center gap-1 rounded-lg px-3 py-1.5 bg-[#0D9494] hover:bg-[#0B7A75] text-white type-nav uppercase transition-colors cursor-pointer shadow-sm"
                     >
                       <span>Call</span>
                       <ArrowUpRight className="w-3.5 h-3.5" />
-                    </a>
+                    </button>
                   </div>
                 </div>
 
@@ -1000,16 +1010,19 @@ export const PortfolioHUD: React.FC<PortfolioHUDProps> = ({
                         >
                           Primary Mail ID
                         </div>
-                        <a
-                          href={contactDetails.emailHref}
-                          className={`block truncate font-sans text-sm sm:text-base font-extrabold transition-colors ${
+                        <button
+                          type="button"
+                          onClick={() =>
+                            openProtectedMail(contactDetails.email)
+                          }
+                          className={`block truncate text-left cursor-pointer font-sans text-sm sm:text-base font-extrabold transition-colors ${
                             isNightMode
                               ? 'text-[#F8FAFC] hover:text-[#5EEAD4]'
                               : 'text-[#0A2E30] hover:text-[#0D9494]'
                           }`}
                         >
                           {contactDetails.email}
-                        </a>
+                        </button>
                       </div>
                     </div>
                     <div className="flex items-center gap-2">
@@ -1044,13 +1057,14 @@ export const PortfolioHUD: React.FC<PortfolioHUDProps> = ({
                           </>
                         )}
                       </button>
-                      <a
-                        href={contactDetails.emailHref}
-                        className="inline-flex items-center gap-1 rounded-lg px-3 py-1.5 bg-[#0D9494] hover:bg-[#0B7A75] text-white type-nav uppercase transition-colors shadow-sm"
+                      <button
+                        type="button"
+                        onClick={() => openProtectedMail(contactDetails.email)}
+                        className="inline-flex items-center gap-1 rounded-lg px-3 py-1.5 bg-[#0D9494] hover:bg-[#0B7A75] text-white type-nav uppercase transition-colors cursor-pointer shadow-sm"
                       >
                         <span>Mail</span>
                         <ArrowUpRight className="w-3.5 h-3.5" />
-                      </a>
+                      </button>
                     </div>
                   </div>
 
@@ -1069,16 +1083,19 @@ export const PortfolioHUD: React.FC<PortfolioHUDProps> = ({
                       >
                         NID Mail:
                       </span>
-                      <a
-                        href={contactDetails.academicEmailHref}
-                        className={`font-sans text-xs sm:text-sm font-bold transition-colors ${
+                      <button
+                        type="button"
+                        onClick={() =>
+                          openProtectedMail(contactDetails.academicEmail)
+                        }
+                        className={`text-left cursor-pointer font-sans text-xs sm:text-sm font-bold transition-colors ${
                           isNightMode
                             ? 'text-[#E6F2F8] hover:text-[#5EEAD4]'
                             : 'text-[#0A2E30] hover:text-[#0D9494]'
                         }`}
                       >
                         {contactDetails.academicEmail}
-                      </a>
+                      </button>
                     </div>
                     <button
                       type="button"

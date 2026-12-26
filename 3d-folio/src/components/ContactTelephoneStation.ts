@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { contactDetails } from '../content/resume';
 import { createContactShadowMesh } from '../utils/materials';
 
 /**
@@ -38,7 +39,7 @@ function createPhoneNumberPlateTexture(
 
   ctx.fillStyle = '#142024';
   ctx.font = '800 36px "IBM Plex Mono", monospace';
-  ctx.fillText('+91 74485 08689', canvas.width / 2, 98);
+  ctx.fillText(contactDetails.phoneDisplay, canvas.width / 2, 98);
 
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
@@ -121,7 +122,7 @@ export type ContactTelephoneStationBuild = {
  * grounded cleanly on the walnut desk at `y = 0`:
  * - Classic sloped Touch-Tone two-tone desk chassis (Warm Studio Ivory + Deep Teal console)
  * - 12 individual raised number keycaps (`1–9, *, 0, #`) with crisp typography
- * - Brass-framed front directory plate displaying `+91 74485 08689 · DIRECT LINE`
+ * - Brass-framed front directory plate displaying the direct studio number & DIRECT LINE badge
  * - Pop-up brass hook-switch plungers inside the cradle notches & pulsing Line LED
  * - Sculpted G-style handset (`PhoneHandsetPivot`) with coiled helical cord (`PhoneCoiledCord`)
  */
@@ -420,7 +421,7 @@ export function buildContactTelephoneStation(
 
   group.add(keypadPlaneGroup);
 
-  // D. Front Directory Plate (+91 74485 08689)
+  // D. Front Directory Plate (contactDetails.phoneDisplay)
   const plateTex = createPhoneNumberPlateTexture(maxAnisotropy);
   const numberPlateGroup = new THREE.Group();
   numberPlateGroup.name = 'PhoneNumberPlate';

@@ -714,3 +714,106 @@ test('mobile renders 2D paper stickers without booting Three.js WebGL', async ()
   );
   assert.equal(getEditorial2DSections(false).length, 11);
 });
+
+test('contact obfuscation protects emails/phones from static scraping and analytics suppresses automated bots', async () => {
+  const { contactDetails } = await import('../content/resume');
+  const { buildMailtoUri, buildTelUri } = await import(
+    '../utils/contactProtection'
+  );
+  assert.equal(contactDetails.phone, '+91-7448508689');
+  assert.equal(contactDetails.phoneDisplay, '+91 74485 08689');
+  assert.equal(contactDetails.email, 'deen.dinesh.mail@gmail.com');
+  assert.equal(contactDetails.academicEmail, 'dinesh_a@nid.edu');
+  assert.equal(
+    buildMailtoUri(contactDetails.email),
+    'mailto:deen.dinesh.mail@gmail.com',
+  );
+  assert.equal(buildTelUri(contactDetails.phoneDial), 'tel:+917448508689');
+
+  // Ensure ContactPage, Editorial2DView, PortfolioHUD, and resume.ts contain zero static mailto:/tel: hrefs or plaintext emails
+  for (const rel of [
+    'src/content/resume.ts',
+    'src/site/ContactPage.tsx',
+    'src/ui/Editorial2DView.tsx',
+    'src/ui/PortfolioHUD.tsx',
+    'src/components/ContactTelephoneStation.ts',
+    'src/config/hobbyStations.ts',
+  ]) {
+    const src = fs.readFileSync(path.join(process.cwd(), rel), 'utf8');
+    assert.ok(
+      !src.includes('deen.dinesh.mail@gmail.com') &&
+        !src.includes('dinesh_a@nid.edu') &&
+        !src.includes('7448508689') &&
+        !src.includes('74485 08689') &&
+        !src.includes('href={contactDetails.emailHref}') &&
+        !src.includes('href={contactDetails.phoneHref}'),
+      `${rel} must not contain plaintext contact credentials or static mailto:/tel: hrefs`,
+    );
+  }
+
+  const analyticsMod = await import('../utils/analytics');
+  assert.equal(
+    analyticsMod.isAutomatedAnalyticsClient({ webdriver: true, userAgent: '' }),
+    true,
+  );
+  assert.equal(
+    analyticsMod.isAutomatedAnalyticsClient({
+      webdriver: false,
+      userAgent:
+        'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 HeadlessChrome/122.0.0.0 Safari/537.36',
+    }),
+    true,
+  );
+  assert.equal(
+    analyticsMod.isAutomatedAnalyticsClient({
+      webdriver: false,
+      userAgent: 'curl/8.5.0',
+    }),
+    true,
+  );
+  assert.equal(
+    analyticsMod.isAutomatedAnalyticsClient({
+      webdriver: false,
+      userAgent:
+        'Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148 Safari/604.1',
+    }),
+    false,
+  );
+
+  // Verify trackAnalyticsEvent skips gtag when navigator.webdriver is true
+  const prevNavDesc = Object.getOwnPropertyDescriptor(globalThis, 'navigator');
+  const prevWin = (globalThis as Record<string, unknown>).window;
+  let gtagCalls = 0;
+  Object.defineProperty(globalThis, 'navigator', {
+    configurable: true,
+    get: () => ({
+      webdriver: true,
+      userAgent: 'Mozilla/5.0',
+    }),
+  });
+  (globalThis as Record<string, unknown>).window = {
+    location: { hostname: 'deendesigns.in', search: '', pathname: '/' },
+    gtag: () => {
+      gtagCalls += 1;
+    },
+  };
+  try {
+    analyticsMod.trackAnalyticsEvent(
+      'page_view',
+      { page_path: '/' },
+      analyticsMod.getLatestAnalyticsContext(),
+    );
+    assert.equal(gtagCalls, 0);
+  } finally {
+    if (prevNavDesc) {
+      Object.defineProperty(globalThis, 'navigator', prevNavDesc);
+    } else {
+      delete (globalThis as Record<string, unknown>).navigator;
+    }
+    if (prevWin === undefined) {
+      delete (globalThis as Record<string, unknown>).window;
+    } else {
+      (globalThis as Record<string, unknown>).window = prevWin;
+    }
+  }
+});

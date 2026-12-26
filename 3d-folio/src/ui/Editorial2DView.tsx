@@ -30,6 +30,10 @@ import {
 } from '../content/behanceProjects';
 import { contactDetails, resumeProfile } from '../content/resume';
 import {
+  openProtectedMail,
+  openProtectedTel,
+} from '../utils/contactProtection';
+import {
   GalleryCollectionId,
   resolveGalleryIdForTarget,
 } from '../content/visualArtsGallery';
@@ -2139,16 +2143,19 @@ export const Editorial2DView: React.FC<Editorial2DViewProps> = ({
                         >
                           Contact Number
                         </div>
-                        <a
-                          href={contactDetails.phoneHref}
-                          className={`font-sans text-sm sm:text-base font-extrabold tracking-tight transition-colors tabular-nums ${
+                        <button
+                          type="button"
+                          onClick={() =>
+                            openProtectedTel(contactDetails.phoneDial)
+                          }
+                          className={`text-left cursor-pointer font-sans text-sm sm:text-base font-extrabold tracking-tight transition-colors tabular-nums ${
                             isNightMode
                               ? 'text-[#F8FAFC] hover:text-[#5EEAD4]'
                               : 'text-[#0A2E30] hover:text-[#0D9494]'
                           }`}
                         >
                           {contactDetails.phoneDisplay}
-                        </a>
+                        </button>
                       </div>
                     </div>
                     <div className="flex items-center gap-1.5">
@@ -2184,13 +2191,16 @@ export const Editorial2DView: React.FC<Editorial2DViewProps> = ({
                           </>
                         )}
                       </button>
-                      <a
-                        href={contactDetails.phoneHref}
-                        className="inline-flex items-center justify-center gap-1 min-h-[44px] sm:min-h-[34px] rounded-lg px-3 py-1.5 sm:py-1 bg-[#0D9494] hover:bg-[#0B7A75] text-white type-nav uppercase transition-colors shadow-sm text-[10px] sm:text-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-[#42C2C9]"
+                      <button
+                        type="button"
+                        onClick={() =>
+                          openProtectedTel(contactDetails.phoneDial)
+                        }
+                        className="inline-flex items-center justify-center gap-1 min-h-[44px] sm:min-h-[34px] rounded-lg px-3 py-1.5 sm:py-1 bg-[#0D9494] hover:bg-[#0B7A75] text-white type-nav uppercase transition-colors cursor-pointer shadow-sm text-[10px] sm:text-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-[#42C2C9]"
                       >
                         <span>Call</span>
                         <ArrowUpRight className="w-3.5 h-3.5" />
-                      </a>
+                      </button>
                     </div>
                   </div>
 
@@ -2215,16 +2225,19 @@ export const Editorial2DView: React.FC<Editorial2DViewProps> = ({
                           >
                             Primary Mail ID
                           </div>
-                          <a
-                            href={contactDetails.emailHref}
-                            className={`block truncate font-sans text-xs sm:text-sm font-extrabold transition-colors ${
+                          <button
+                            type="button"
+                            onClick={() =>
+                              openProtectedMail(contactDetails.email)
+                            }
+                            className={`block truncate text-left cursor-pointer font-sans text-xs sm:text-sm font-extrabold transition-colors ${
                               isNightMode
                                 ? 'text-[#F8FAFC] hover:text-[#5EEAD4]'
                                 : 'text-[#0A2E30] hover:text-[#0D9494]'
                             }`}
                           >
                             {contactDetails.email}
-                          </a>
+                          </button>
                         </div>
                       </div>
                       <div className="flex items-center gap-1.5">
@@ -2260,13 +2273,16 @@ export const Editorial2DView: React.FC<Editorial2DViewProps> = ({
                             </>
                           )}
                         </button>
-                        <a
-                          href={contactDetails.emailHref}
-                          className="inline-flex items-center justify-center gap-1 min-h-[44px] sm:min-h-[34px] rounded-lg px-3 py-1.5 sm:py-1 bg-[#0D9494] hover:bg-[#0B7A75] text-white type-nav uppercase transition-colors shadow-sm text-[10px] sm:text-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-[#42C2C9]"
+                        <button
+                          type="button"
+                          onClick={() =>
+                            openProtectedMail(contactDetails.email)
+                          }
+                          className="inline-flex items-center justify-center gap-1 min-h-[44px] sm:min-h-[34px] rounded-lg px-3 py-1.5 sm:py-1 bg-[#0D9494] hover:bg-[#0B7A75] text-white type-nav uppercase transition-colors cursor-pointer shadow-sm text-[10px] sm:text-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-[#42C2C9]"
                         >
                           <span>Mail</span>
                           <ArrowUpRight className="w-3.5 h-3.5" />
-                        </a>
+                        </button>
                       </div>
                     </div>
 
@@ -2285,16 +2301,19 @@ export const Editorial2DView: React.FC<Editorial2DViewProps> = ({
                         >
                           NID Mail:
                         </span>
-                        <a
-                          href={contactDetails.academicEmailHref}
-                          className={`font-sans text-[11px] sm:text-xs font-bold transition-colors break-all ${
+                        <button
+                          type="button"
+                          onClick={() =>
+                            openProtectedMail(contactDetails.academicEmail)
+                          }
+                          className={`text-left cursor-pointer font-sans text-[11px] sm:text-xs font-bold transition-colors break-all ${
                             isNightMode
                               ? 'text-[#E6F2F8] hover:text-[#5EEAD4]'
                               : 'text-[#0A2E30] hover:text-[#0D9494]'
                           }`}
                         >
                           {contactDetails.academicEmail}
-                        </a>
+                        </button>
                       </div>
                       <button
                         type="button"

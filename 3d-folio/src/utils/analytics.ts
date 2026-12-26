@@ -1,5 +1,6 @@
 import type { PortfolioRoute, WorkspacePersona } from '../routing/portfolioRoutes';
 import type { WorkspaceViewMode } from '../ui/PortfolioHUD';
+import { getMailtoScheme, getTelScheme } from './contactProtection';
 
 export const GA_MEASUREMENT_ID = 'G-MFHRKKN7ZZ';
 
@@ -190,6 +191,28 @@ declare global {
 let hasInitialized = false;
 let hasBoundOutboundListener = false;
 
+const AUTOMATED_CLIENT_UA_RE =
+  /HeadlessChrome|PhantomJS|Playwright|Puppeteer|Selenium|WebDriver|Lighthouse|PTST|\b(bot|crawler|spider|slurp)\b|mediapartners|facebookexternalhit|LinkedInBot|Twitterbot|WhatsApp|Discordbot|Slackbot|curl\/|python-requests|Scrapy/i;
+
+export function isAutomatedAnalyticsClient(env?: {
+  webdriver?: boolean;
+  userAgent?: string;
+}): boolean {
+  const webdriver =
+    env?.webdriver !== undefined
+      ? env.webdriver
+      : typeof navigator !== 'undefined' && navigator.webdriver === true;
+  if (webdriver) return true;
+
+  const ua =
+    env?.userAgent !== undefined
+      ? env.userAgent
+      : typeof navigator !== 'undefined'
+        ? navigator.userAgent || ''
+        : '';
+  return AUTOMATED_CLIENT_UA_RE.test(ua);
+}
+
 export function isLocalAnalyticsHost(hostname?: string): boolean {
   const host = (
     hostname ?? (typeof window !== 'undefined' ? window.location.hostname : '')
@@ -253,6 +276,7 @@ export function trackAnalyticsEvent(
   params: Record<string, unknown>,
   ctx: AnalyticsContext,
 ): void {
+  if (isAutomatedAnalyticsClient()) return;
   const isLocal = isLocalAnalyticsHost();
   sendGtag('event', eventName, {
     ...ctx,
@@ -283,6 +307,7 @@ export function initPortfolioAnalytics(
   webglSupported: boolean,
 ): void {
   syncLatestAnalyticsContext(initialCtx);
+  if (isAutomatedAnalyticsClient()) return;
 
   if (!hasInitialized) {
     hasInitialized = true;
@@ -323,23 +348,25 @@ export function initPortfolioAnalytics(
         const href = anchor.getAttribute('href') || '';
         if (!href) return;
 
-        if (href.startsWith('mailto:')) {
+        const mailScheme = getMailtoScheme();
+        const telScheme = getTelScheme();
+        if (href.startsWith(mailScheme)) {
           trackAnalyticsEvent(
             'contact_action',
             {
               action: 'mail_click',
-              target_id: href.slice('mailto:'.length),
+              target_id: href.slice(mailScheme.length),
             },
             latestContextRef,
           );
           return;
         }
-        if (href.startsWith('tel:')) {
+        if (href.startsWith(telScheme)) {
           trackAnalyticsEvent(
             'contact_action',
             {
               action: 'call_click',
-              target_id: href.slice('tel:'.length),
+              target_id: href.slice(telScheme.length),
             },
             latestContextRef,
           );

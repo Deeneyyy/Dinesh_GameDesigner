@@ -5,7 +5,7 @@ import {
   PORTFOLIO_VISUAL_DESIGN_URL,
   allRepositoryProjects,
 } from '../content/featuredProjects';
-import { stationSkillsMap } from '../content/resume';
+import { contactDetails, stationSkillsMap } from '../content/resume';
 
 export type HobbyId =
   | 'monitor'
@@ -500,7 +500,7 @@ export const HOBBY_STATIONS: HobbyStation[] = [
     featuredProject: {
       title: 'Dinesh A (Deen) | Game Designer & Visual Artist',
       year: '2025',
-      specs: '+91 74485 08689 · deen.dinesh.mail@gmail.com · dinesh_a@nid.edu',
+      specs: `${contactDetails.phoneDisplay} · ${contactDetails.email} · ${contactDetails.academicEmail}`,
       summary:
         'Direct studio contact card, academic & personal mail IDs, and verified social profiles.',
     },

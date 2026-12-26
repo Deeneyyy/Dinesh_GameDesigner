@@ -5,6 +5,10 @@ import {
   getLatestAnalyticsContext,
   trackStudioInteraction,
 } from '../utils/analytics';
+import {
+  openProtectedMail,
+  openProtectedTel,
+} from '../utils/contactProtection';
 import { getSiteTheme } from './themeTokens';
 
 type ContactPageProps = {
@@ -73,12 +77,13 @@ export const ContactPage: React.FC<ContactPageProps> = ({ isNightMode }) => {
                   <div className={`font-mono text-[11px] uppercase tracking-wider ${t.textMuted}`}>
                     Primary Email
                   </div>
-                  <a
-                    href={contactDetails.emailHref}
-                    className={`block break-all font-sans text-sm sm:text-lg font-bold hover:underline ${t.textPrimary}`}
+                  <button
+                    type="button"
+                    onClick={() => openProtectedMail(contactDetails.email)}
+                    className={`block break-all text-left font-sans text-sm sm:text-lg font-bold hover:underline cursor-pointer ${t.textPrimary} ${t.focusRing}`}
                   >
                     {contactDetails.email}
-                  </a>
+                  </button>
                 </div>
               </div>
 
@@ -101,13 +106,14 @@ export const ContactPage: React.FC<ContactPageProps> = ({ isNightMode }) => {
                     </>
                   )}
                 </button>
-                <a
-                  href={contactDetails.emailHref}
-                  className={`inline-flex items-center gap-1.5 min-h-[44px] px-4 rounded-lg border font-mono text-xs uppercase tracking-wider transition-colors ${t.primaryBtn} ${t.focusRing}`}
+                <button
+                  type="button"
+                  onClick={() => openProtectedMail(contactDetails.email)}
+                  className={`inline-flex items-center gap-1.5 min-h-[44px] px-4 rounded-lg border font-mono text-xs uppercase tracking-wider cursor-pointer transition-colors ${t.primaryBtn} ${t.focusRing}`}
                 >
                   <span>Mail</span>
                   <ArrowUpRight className="w-3.5 h-3.5" />
-                </a>
+                </button>
               </div>
             </div>
 
@@ -116,12 +122,13 @@ export const ContactPage: React.FC<ContactPageProps> = ({ isNightMode }) => {
                 <span className={`font-mono text-[11px] uppercase mr-2 ${t.textMuted}`}>
                   NID Academic Mail ·
                 </span>
-                <a
-                  href={contactDetails.academicEmailHref}
-                  className={`font-sans text-sm font-semibold hover:underline break-all ${t.textPrimary}`}
+                <button
+                  type="button"
+                  onClick={() => openProtectedMail(contactDetails.academicEmail)}
+                  className={`font-sans text-sm font-semibold hover:underline break-all cursor-pointer text-left ${t.textPrimary} ${t.focusRing}`}
                 >
                   {contactDetails.academicEmail}
-                </a>
+                </button>
               </div>
               <button
                 type="button"
@@ -153,12 +160,13 @@ export const ContactPage: React.FC<ContactPageProps> = ({ isNightMode }) => {
                   <div className={`font-mono text-[11px] uppercase tracking-wider ${t.textMuted}`}>
                     Phone · {contactDetails.location}
                   </div>
-                  <a
-                    href={contactDetails.phoneHref}
-                    className={`font-sans text-base sm:text-lg font-bold tabular-nums hover:underline ${t.textPrimary}`}
+                  <button
+                    type="button"
+                    onClick={() => openProtectedTel(contactDetails.phoneDial)}
+                    className={`font-sans text-base sm:text-lg font-bold tabular-nums hover:underline cursor-pointer text-left ${t.textPrimary} ${t.focusRing}`}
                   >
                     {contactDetails.phoneDisplay}
-                  </a>
+                  </button>
                 </div>
               </div>
 
@@ -181,13 +189,14 @@ export const ContactPage: React.FC<ContactPageProps> = ({ isNightMode }) => {
                     </>
                   )}
                 </button>
-                <a
-                  href={contactDetails.phoneHref}
-                  className={`inline-flex items-center gap-1.5 min-h-[44px] px-4 rounded-lg border font-mono text-xs uppercase tracking-wider transition-colors ${t.primaryBtn} ${t.focusRing}`}
+                <button
+                  type="button"
+                  onClick={() => openProtectedTel(contactDetails.phoneDial)}
+                  className={`inline-flex items-center gap-1.5 min-h-[44px] px-4 rounded-lg border font-mono text-xs uppercase tracking-wider cursor-pointer transition-colors ${t.primaryBtn} ${t.focusRing}`}
                 >
                   <span>Call</span>
                   <ArrowUpRight className="w-3.5 h-3.5" />
-                </a>
+                </button>
               </div>
             </div>
           </div>

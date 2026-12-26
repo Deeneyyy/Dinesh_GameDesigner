@@ -1,3 +1,12 @@
+import {
+  buildMailtoUri,
+  buildTelUri,
+  getProtectedAcademicEmail,
+  getProtectedPhoneCompact,
+  getProtectedPhoneDial,
+  getProtectedPhoneDisplay,
+  getProtectedPrimaryEmail,
+} from '../utils/contactProtection';
 import { certificationEntries } from './certifications';
 import { educationEntries } from './education';
 import { experienceEntries } from './experience';
@@ -120,13 +129,30 @@ export interface SocialLinkEntry {
 }
 
 export const contactDetails = {
-  phone: '+91-7448508689',
-  phoneDisplay: '+91 74485 08689',
-  phoneHref: 'tel:+917448508689',
-  email: 'deen.dinesh.mail@gmail.com',
-  emailHref: 'mailto:deen.dinesh.mail@gmail.com',
-  academicEmail: 'dinesh_a@nid.edu',
-  academicEmailHref: 'mailto:dinesh_a@nid.edu',
+  get phone(): string {
+    return getProtectedPhoneCompact();
+  },
+  get phoneDisplay(): string {
+    return getProtectedPhoneDisplay();
+  },
+  get phoneDial(): string {
+    return getProtectedPhoneDial();
+  },
+  get phoneHref(): string {
+    return buildTelUri(getProtectedPhoneDial());
+  },
+  get email(): string {
+    return getProtectedPrimaryEmail();
+  },
+  get emailHref(): string {
+    return buildMailtoUri(getProtectedPrimaryEmail());
+  },
+  get academicEmail(): string {
+    return getProtectedAcademicEmail();
+  },
+  get academicEmailHref(): string {
+    return buildMailtoUri(getProtectedAcademicEmail());
+  },
   location: 'Bengaluru / Chennai, India',
   socials: [
     {
