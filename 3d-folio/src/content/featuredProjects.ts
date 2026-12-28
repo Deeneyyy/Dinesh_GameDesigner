@@ -536,6 +536,130 @@ export const secondaryGameDesignProjects: PortfolioProject[] = [
     ],
   },
   {
+    id: 'chromalock',
+    slug: 'chromalock',
+    aliases: ['chromalock.html', 'chromalock/index.html'],
+    discipline: 'game-design',
+    title: 'ChromaLock: Color Mixer',
+    category: 'Systems Puzzle & Color Theory Game · 2026',
+    year: '2026',
+    description:
+      'Three-dial combination lock game teaching subtractive Red, Yellow, and Blue mixing across 13 progressive Primary, Secondary, Tertiary, and Steel levels.',
+    overview:
+      'ChromaLock turns subtractive RYB color mixing into a tactile 3-tumbler puzzle lock. Players click drums or press keys 1, 2, and 3 to spin primary pigments into Secondary oranges, greens, and violets, weighted Tertiary mixes, and the final 3-primary Steel lock without timers or penalty counters.',
+    role: 'Game Designer, Systems Architecture & UI Developer',
+    contribution: [
+      'Designed the 3-tumbler order-independent RYB solver handling single-primary, equal secondary, 2:1 tertiary, and 3-primary Steel targets.',
+      'Structured a 13-level progression ring from pure Primary calibration to mixed neutral Steel without failing timers.',
+      'Built synthesized Web Audio clicks, chord sweeps, subtle mobile haptic taps, and an interactive Spectral Wheel guide.',
+      'Authored a visual showcase, living game design doc, and playable web build staged directly inside the portfolio.',
+    ],
+    designObjectives: [
+      'Teach painters RYB proportion rules through physical dial combinations rather than dry color-wheel charts.',
+      'Make target matching order-independent so 2 parts Red plus 1 part Yellow solves identically regardless of drum position.',
+      'Keep ink legibility strong across bright Yellow, Green, and deep Steel swatches.',
+    ],
+    gameplaySystems: [
+      '3-Tumbler RYB Combination Solver (64 States)',
+      '13-Stage Primary to Steel Progression Queue',
+      '12-Hue Interactive Spectral Wheel Manual',
+      'Synthesized Lock Detent Audio & Haptic Feedback',
+    ],
+    designDecisions: [
+      'Evaluated drum ratios instead of strict slot positions so players focus on pigment quantities rather than memorizing drum indices.',
+      'Auto-advanced solved targets after 1.8 seconds with an emerald unlock wash so players stay in flow without extra confirmation taps.',
+      'Framed brushed hardware drums over clean studio white surfaces so target hues read cleanly side-by-side.',
+    ],
+    systemLoop: [
+      {
+        code: '01',
+        title: 'Inspect Target Shade',
+        detail: 'Check the upper hardware vault swatch and formula tag on the level queue.',
+      },
+      {
+        code: '02',
+        title: 'Rotate 3 Pigment Drums',
+        detail: 'Tap drums or keys 1 to 3 to cycle empty, Red, Yellow, and Blue cylinders.',
+      },
+      {
+        code: '03',
+        title: 'Ratio Solver Check',
+        detail: 'Order-free ratio logic blends active channels and compares directly against the lock.',
+      },
+      {
+        code: '04',
+        title: 'Unlock & Advance',
+        detail: 'Matching mixtures flash emerald, trigger a triad sweep, and step to the next hue.',
+      },
+    ],
+    metricsNote:
+      '13 RYB progression levels · 3 interactive pigment drums · 12-hue Spectral Wheel · Playable React web build.',
+    tools: [
+      'React',
+      'TypeScript',
+      'Tailwind CSS',
+      'Motion',
+      'Web Audio API',
+    ],
+    screenshots: [
+      {
+        src: '/assets/case-studies/chromalock/cover.png',
+        caption: 'ChromaLock · 3-tumbler RYB color mixer overview',
+        metricLabel: 'CASE STUDY COVER',
+      },
+      {
+        src: '/assets/case-studies/chromalock/01-hero-desktop-1440x900.png',
+        caption: 'Desktop lock combinator balancing target swatch against active dial mix',
+        metricLabel: 'DESKTOP COMBINATOR',
+      },
+      {
+        src: '/assets/case-studies/chromalock/02-hero-mobile-390x844.png',
+        caption: 'Portrait mobile layout calibrated for thumb reach on keys 1 to 3',
+        metricLabel: 'MOBILE PORTRAIT',
+      },
+      {
+        src: '/assets/case-studies/chromalock/03-active-mix-violet.png',
+        caption: 'Equal Blue and Red inputs solving Violet secondary mixture',
+        metricLabel: 'SECONDARY MIX',
+      },
+      {
+        src: '/assets/case-studies/chromalock/04-solved-emerald-flash.png',
+        caption: 'Solved state pulsing emerald across brushed zinc housing',
+        metricLabel: 'UNLOCK STATE',
+      },
+      {
+        src: '/assets/case-studies/chromalock/05-spectral-wheel-modal.png',
+        caption: '12-hue Spectral Wheel modal pairing recipes with live wedges',
+        metricLabel: 'SPECTRAL WHEEL',
+      },
+    ],
+    thumbnail: '/assets/portfolio/chromalock.png',
+    url: '/chromalock/index.html',
+    accentColor: '#10B981',
+    tags: ['Puzzle Game', 'Color Theory', 'Web Game', 'Educational Math'],
+    isPrimaryFeatured: false,
+    mediaLinks: [
+      {
+        kind: 'external',
+        label: 'Play Live 3-Dial Puzzle',
+        url: '/chromalock/play/index.html',
+        embedUrl: '/chromalock/play/index.html',
+      },
+      {
+        kind: 'external',
+        label: 'Interactive Game Showcase',
+        url: '/chromalock/index.html',
+        embedUrl: '/chromalock/index.html',
+      },
+      {
+        kind: 'external',
+        label: 'Game & Living Design System',
+        url: '/chromalock/design-doc.html',
+        embedUrl: '/chromalock/design-doc.html',
+      },
+    ],
+  },
+  {
     id: 'edge-runner',
     slug: 'edge-runner',
     aliases: ['edge-runner.html'],
@@ -1525,6 +1649,238 @@ export const visualDesignProjects: PortfolioProject[] = [
     ],
     metricsNote:
       '2 motion films (showcase reel + logo sting at 60fps) · 6 brand colorways · 3 repeating pattern families · NID India.',
+  },
+  {
+    id: 'co-stargaze',
+    slug: 'co-stargaze',
+    aliases: ['co-stargaze.html', 'co-stargaze/index.html'],
+    discipline: 'visual-design',
+    title: 'Co-starGaze (Shared Night Sky)',
+    category: 'UI / UX Case Study & 3D Web App · 2026',
+    year: '2026',
+    description:
+      'Real-time 3D collaborative planetarium pairing astronomical coordinate sync over WebSockets with frosted-glass controls on a true-black sky.',
+    overview:
+      'Co-starGaze gives long-distance friends a shared sky backed by real geometry. When a host opens a 6-character room code and selects a star or constellation, their exact azimuth, altitude, FOV, time warp, location, and Bortle darkness sync live to connected observers.',
+    role: 'Product Designer, UI Systems & Full-Stack Engineer',
+    contribution: [
+      'Designed the true-black planetarium interface with translucent glass sheets, 28px blurs, and tabular astronomical coordinates.',
+      'Built the WebGL sky dome rendering a binary catalogue of 9,110 stars alongside live Milky Way, Moon phase, and twilight stages.',
+      'Architected an Express and WebSocket sync room supporting host camera lock, Show Everyone beacons, and 0x to 3600x time warp.',
+      'Authored the interactive showcase and living design system document detailing glass surfaces, twilight ramps, and auto-hiding HUD timing.',
+    ],
+    designObjectives: [
+      'Keep UI chrome invisible while stargazing so stars, nebula depth, and horizon silhouettes own 90% of the viewport.',
+      'Surface exact sky parity between host and participant devices across desktop browsers and phones.',
+      'Prevent rapid coordinate updates from trembling horizontally using strict tabular numerals.',
+    ],
+    gameplaySystems: [
+      'WebSocket Shared Sky Room Protocol (/ws)',
+      '9,110-Star Binary WebGL Dome & Bortle 1-9 Extinction',
+      'Auto-Hiding Frosted HUD & Show Everyone Beacon',
+      '5 Twilight Atmospheres & 5 Horizon Presets',
+    ],
+    designDecisions: [
+      'Used pure black backgrounds with subtle half-pixel borders and vibrant blue/green sync pills so controls sit cleanly above faint stars.',
+      'Replaced crowded toolbars with a floating compass ribbon and collapsible inspector sheets that fade out when idle.',
+      'Paired host-to-guest viewport illustrations with interactive sync controls in the case study to show multi-device parity at a glance.',
+    ],
+    systemLoop: [
+      {
+        code: 'SKY ENGINE',
+        title: '9,110 Stars & Solar System Math',
+        detail: 'Compute real local alt/az positions from observer latitude, longitude, time warp, and Bortle class.',
+      },
+      {
+        code: 'LIVE SYNC',
+        title: '6-Character WebSocket Room',
+        detail: 'Broadcast host azimuth, altitude, FOV, and selected object to every guest viewport in real time.',
+      },
+      {
+        code: 'BEACON',
+        title: 'Show Everyone Camera Snap',
+        detail: 'Jump connected friends onto a shared target constellation or star card with one tap.',
+      },
+    ],
+    metricsNote:
+      '9,110 stars (164 named) · 8 time warp speeds · Bortle 1 to 9 simulator · Interactive showcase & design system doc.',
+    tools: [
+      'React',
+      'Three.js',
+      'TypeScript',
+      'Tailwind CSS',
+      'WebSockets',
+    ],
+    screenshots: [
+      {
+        src: '/assets/case-studies/co-stargaze/cover.png',
+        caption: 'Co-starGaze · collaborative 3D night sky planetarium',
+        metricLabel: 'CASE STUDY COVER',
+      },
+      {
+        src: '/assets/case-studies/co-stargaze/01-hero-desktop-1440x900.png',
+        caption: 'Full-bleed 3D night sky desktop view with Sirius object card',
+        metricLabel: 'DESKTOP SKY',
+      },
+      {
+        src: '/assets/case-studies/co-stargaze/03-shared-sky-host-desktop.png',
+        caption: 'Host room session framing target constellation and sync badge',
+        metricLabel: 'HOST SYNC',
+      },
+      {
+        src: '/assets/case-studies/co-stargaze/04-shared-sky-guest-mobile.png',
+        caption: 'Connected mobile observer receiving identical sky framing',
+        metricLabel: 'MOBILE GUEST',
+      },
+      {
+        src: '/assets/case-studies/co-stargaze/05-settings-bortle-horizon.png',
+        caption: 'Frosted settings sheet with Bortle darkness slider and horizon selector',
+        metricLabel: 'HUD & BORTLE',
+      },
+      {
+        src: '/assets/case-studies/co-stargaze/07-twilight-civil-palms.png',
+        caption: 'Civil twilight atmospheric gradient paired with horizon silhouette',
+        metricLabel: 'TWILIGHT STATE',
+      },
+    ],
+    thumbnail: '/assets/portfolio/co-stargaze.png',
+    url: '/co-stargaze/index.html',
+    accentColor: '#0A84FF',
+    tags: [
+      'UI/UX Case Study',
+      'Design System',
+      'WebGL / Three.js',
+      'Real-Time Sync',
+    ],
+    isPrimaryFeatured: false,
+    behanceId: 'behance-co-stargaze',
+    mediaLinks: [
+      {
+        kind: 'external',
+        label: 'Interactive Visual Showcase',
+        url: '/co-stargaze/index.html',
+        embedUrl: '/co-stargaze/index.html',
+      },
+      {
+        kind: 'external',
+        label: 'Living Design System Doc',
+        url: '/co-stargaze/design-doc.html',
+        embedUrl: '/co-stargaze/design-doc.html',
+      },
+    ],
+  },
+  {
+    id: 'skygrid',
+    slug: 'skygrid',
+    aliases: ['skygrid.html', 'skygrid/index.html'],
+    discipline: 'visual-design',
+    title: 'SkyGrid · Atmospheric Display',
+    category: 'UI / UX Case Study & Generative System · 2026',
+    year: '2026',
+    description:
+      'Atmospheric display and modular 6x6 / 10x10 color grid translating continuous solar, cloud, and humidity math into ambient UI and mobile widgets.',
+    overview:
+      'SkyGrid rethinks weather interfaces as live ambient light rather than dense rows of icons. Continuous fractal sky fields compress cleanly into discrete color grids, driving an iOS frosted-glass HUD, widget suite, and a 24-hour global city comparator across Chennai, Tokyo, Reykjavik, and more.',
+    role: 'Product Designer, Creative Technologist & Visual System Architect',
+    contribution: [
+      'Designed the two-tier visual pipeline turning continuous procedural sky shaders into crisp 6x6 and 10x10 ambient grid tiles.',
+      'Built an interactive solar-cycle engine covering midnight, dawn, daylight, golden hour, and twilight color transitions.',
+      'Designed an iOS frosted-glass HUD, lock-screen widgets, and minimalist typographic hierarchy on paper surfaces.',
+      'Assembled the interactive 13-stage web showcase and Behance motion sequence covering global cities and system specs.',
+    ],
+    designObjectives: [
+      'Convey weather mood, light quality, and time of day in a single glance without dashboard overload.',
+      'Bridge smooth atmospheric art with structured modular UI tiles across phone widgets and desktop displays.',
+      'Maintain calm paper contrast outside active sky canvases so photography and glass surfaces stay sharp.',
+    ],
+    gameplaySystems: [
+      'Continuous Atmospheric Field Generator',
+      '6x6 & 10x10 Discrete Color Grid Compression',
+      '24-Hour Solar Cycle Color Engine',
+      'iOS Frosted-Glass HUD & Widget Architecture',
+    ],
+    designDecisions: [
+      'Set the documentation shell on warm off-white paper surfaces while reserving saturated atmospheric gradients strictly for live sky frames.',
+      'Compressed live sky shaders into low-resolution color grids so home-screen widgets feel dynamic without visual noise.',
+      'Paired tabular time/latitude readouts with crisp grotesque display headings to balance technical telemetry with warmth.',
+    ],
+    systemLoop: [
+      {
+        code: 'FIELD',
+        title: 'Procedural Sky Generation',
+        detail: 'Compute continuous multi-stop sky luminance and cloud diffusion from solar elevation and humidity.',
+      },
+      {
+        code: 'GRID',
+        title: '6x6 / 10x10 Tile Sampling',
+        detail: 'Sample the active field into balanced discrete cells for structured ambient displays and widgets.',
+      },
+      {
+        code: 'HUD',
+        title: 'Glass Widget & City View',
+        detail: 'Overlay frosted metrics and live city presets across mobile and large-format screens.',
+      },
+    ],
+    metricsNote:
+      '13 editorial visual stages · 8 global city presets · Interactive solar studio + 6x6 / 10x10 grid morph.',
+    tools: [
+      'HTML5 Canvas',
+      'CSS Color Systems',
+      'SVG Vector Architecture',
+      'iOS Widget UI',
+      'Motion Design',
+    ],
+    screenshots: [
+      {
+        src: '/assets/case-studies/skygrid/cover.png',
+        caption: 'SkyGrid · Feel the sky through your screen',
+        metricLabel: 'CASE STUDY COVER',
+      },
+      {
+        src: '/assets/case-studies/skygrid/02-atmospheric-field.png',
+        caption: 'Continuous atmospheric probe sampling elevation, azimuth, and luminance',
+        metricLabel: 'ATMOSPHERIC FIELD',
+      },
+      {
+        src: '/assets/case-studies/skygrid/03-solar-cycle.png',
+        caption: '24-hour solar cycle ribbon from polar night to golden hour',
+        metricLabel: 'SOLAR CYCLE',
+      },
+      {
+        src: '/assets/case-studies/skygrid/05-interactive-skyengine.png',
+        caption: 'Interactive SkyEngine studio pairing live sky preview with parameter controls',
+        metricLabel: 'SKY ENGINE',
+      },
+      {
+        src: '/assets/case-studies/skygrid/06-app-ios-glass-hud.png',
+        caption: 'iOS translucent HUD and layered ambient weather widgets',
+        metricLabel: 'IOS GLASS HUD',
+      },
+      {
+        src: '/assets/case-studies/skygrid/08-global-eight-cities.png',
+        caption: 'Eight-city synchronized atmospheric matrix across time zones',
+        metricLabel: 'GLOBAL MATRIX',
+      },
+    ],
+    thumbnail: '/assets/portfolio/skygrid.png',
+    url: '/skygrid/index.html',
+    accentColor: '#3C80C7',
+    tags: [
+      'UI/UX Case Study',
+      'Generative UI',
+      'Design System',
+      'Ambient Display',
+    ],
+    isPrimaryFeatured: false,
+    behanceId: 'behance-skygrid',
+    mediaLinks: [
+      {
+        kind: 'external',
+        label: 'Interactive SkyGrid Showcase',
+        url: '/skygrid/index.html',
+        embedUrl: '/skygrid/index.html',
+      },
+    ],
   },
   {
     id: 'octapuss',

@@ -1,0 +1,487 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Co-starGaze · Living Design System</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23000000' stroke='%23ffffff' stroke-opacity='0.22' stroke-width='2'/%3E%3Ccircle cx='32' cy='32' r='12' fill='none' stroke='%230a84ff' stroke-width='2.5'/%3E%3Ccircle cx='32' cy='32' r='4' fill='%2330d158'/%3E%3C/svg%3E" />
+  <meta name="description" content="Co-starGaze Living Design System: frosted glass tokens, astronomical coordinate typography, controls, and UX architecture." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./03-tokens/tokens.css" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; background: #000000; color: var(--label); }
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      background: #000000;
+      color: var(--label);
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+    .tnum { font-variant-numeric: tabular-nums; font-feature-settings: "tnum" 1; font-family: var(--font-mono); }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    button { font: inherit; color: inherit; cursor: pointer; }
+    a { color: inherit; text-decoration: none; }
+
+    .top-rail {
+      position: sticky;
+      top: 0;
+      z-index: 60;
+      min-height: 62px;
+      padding: 10px 0;
+      display: flex;
+      align-items: center;
+      background: rgba(14, 14, 16, 0.84);
+      backdrop-filter: blur(28px) saturate(180%);
+      border-bottom: 0.5px solid rgba(255, 255, 255, 0.16);
+    }
+    .top-rail-inner {
+      width: min(1320px, calc(100% - 48px));
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .brand-lockup { display: inline-flex; align-items: center; gap: 10px; font-weight: 700; font-size: 14px; white-space: nowrap; }
+    .brand-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--success); box-shadow: 0 0 8px var(--success); }
+    .rail-links { display: flex; gap: 8px; }
+    .rail-pill {
+      display: inline-flex; align-items: center; min-height: 34px; padding: 6px 14px;
+      border-radius: 999px; border: 0.5px solid var(--glass-border);
+      background: var(--glass-bg); color: var(--label-2); font-size: 12px; font-weight: 600;
+    }
+    .rail-pill.active { background: var(--accent); color: #ffffff; border-color: var(--accent); }
+
+    .doc-shell {
+      width: min(1320px, calc(100% - 48px));
+      margin: 0 auto;
+      padding: 48px 0 96px;
+      display: grid;
+      grid-template-columns: 248px minmax(0, 1fr);
+      gap: 44px;
+      align-items: start;
+    }
+    .side-nav {
+      position: sticky;
+      top: 86px;
+      padding: 16px;
+      border-radius: 22px;
+      background: rgba(28, 28, 30, 0.68);
+      border: 0.5px solid rgba(255, 255, 255, 0.18);
+      backdrop-filter: blur(28px) saturate(180%);
+    }
+    .side-kicker {
+      margin: 10px 0 6px 10px;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--label-2);
+    }
+    .side-kicker:first-child { margin-top: 2px; }
+    .side-link {
+      display: block;
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--label-2);
+      transition: background-color 140ms ease, color 140ms ease;
+    }
+    .side-link:hover { color: var(--label); background: rgba(255, 255, 255, 0.08); }
+    .side-link.active { background: var(--accent); color: #ffffff; }
+
+    .doc-main { display: flex; flex-direction: column; gap: 68px; }
+    .doc-section { scroll-margin-top: 86px; }
+    .kicker {
+      margin: 0 0 6px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+    h1, h2, h3 { margin: 0; font-weight: 700; letter-spacing: -0.025em; line-height: 1.06; }
+    h1 { font-size: clamp(32px, 4vw, 52px); }
+    h2 { font-size: clamp(24px, 3vw, 34px); margin-bottom: 12px; }
+    p.lead { font-size: 16px; color: var(--label-2); max-width: 64ch; margin: 12px 0 0; }
+
+    .lab-card {
+      margin-top: 20px;
+      padding: clamp(22px, 3vw, 34px);
+      border-radius: 26px;
+      background: rgba(28, 28, 30, 0.64);
+      border: 0.5px solid rgba(255, 255, 255, 0.18);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    }
+    .swatch-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+    .swatch-card {
+      padding: 16px;
+      border-radius: 16px;
+      border: 0.5px solid rgba(255, 255, 255, 0.18);
+      min-height: 110px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .surface-stage {
+      position: relative;
+      height: 220px;
+      border-radius: 20px;
+      background: radial-gradient(circle at 25% 35%, #182d55, #02040a 72%);
+      border: 0.5px solid rgba(255, 255, 255, 0.18);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 24px;
+      padding: 24px;
+      overflow: hidden;
+    }
+    .surface-specimen {
+      padding: 18px 22px;
+      border-radius: 20px;
+      max-width: 260px;
+    }
+
+    .type-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 24px;
+      padding: 16px 0;
+      border-bottom: 0.5px solid var(--separator);
+    }
+    .type-row:last-child { border-bottom: 0; }
+
+    .controls-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+    .ios-seg {
+      display: flex;
+      padding: 2px;
+      border-radius: 9px;
+      background: var(--fill-control);
+    }
+    .ios-seg button {
+      flex: 1;
+      border: 0;
+      border-radius: 7px;
+      padding: 7px 12px;
+      background: transparent;
+      color: var(--label-2);
+      font-size: 13px;
+      font-weight: 500;
+    }
+    .ios-seg button.active {
+      background: rgba(255, 255, 255, 0.25);
+      color: #ffffff;
+    }
+    .ios-switch {
+      position: relative;
+      width: 51px;
+      height: 31px;
+      border-radius: 999px;
+      border: 0;
+      background: rgba(255, 255, 255, 0.20);
+      transition: background-color 180ms ease;
+    }
+    .ios-switch.on { background: var(--success); }
+    .ios-switch i {
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 27px;
+      height: 27px;
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+      transition: transform 200ms var(--ease-ios);
+    }
+    .ios-switch.on i { transform: translateX(20px); }
+
+    .pill-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      height: 40px;
+      padding: 0 18px;
+      border-radius: 999px;
+      border: 0.5px solid rgba(255, 255, 255, 0.20);
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .pill-btn:active { transform: scale(0.96); }
+    .pill-primary { background: var(--accent); border-color: var(--accent); color: #ffffff; }
+    .pill-secondary { background: rgba(255, 255, 255, 0.14); color: #ffffff; }
+    .pill-danger { background: rgba(255, 69, 58, 0.18); border-color: rgba(255, 69, 58, 0.35); color: var(--destructive); }
+
+    .motion-track {
+      position: relative;
+      height: 68px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 0.5px solid var(--separator);
+      display: flex;
+      align-items: center;
+      padding: 8px;
+      overflow: hidden;
+    }
+    .motion-puck {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      background: var(--accent);
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 12px;
+      color: #ffffff;
+    }
+
+    .prose-card {
+      margin-top: 18px;
+      padding: clamp(22px, 2.8vw, 32px);
+      border-radius: 22px;
+      background: rgba(28, 28, 30, 0.64);
+      border: 0.5px solid rgba(255, 255, 255, 0.16);
+    }
+    .prose-card p { margin: 0; font-size: 15.5px; color: var(--label-2); line-height: 1.72; }
+    .prose-card p + p { margin-top: 14px; }
+    .hl-blue { padding: 1px 6px; border-radius: 6px; background: rgba(10, 132, 255, 0.18); color: #70b7ff; font-weight: 600; }
+    .hl-green { padding: 1px 6px; border-radius: 6px; background: rgba(48, 209, 88, 0.18); color: #5ce67e; font-weight: 600; }
+
+    @media (max-width: 980px) {
+      .doc-shell { grid-template-columns: 1fr; }
+      .side-nav { position: static; display: flex; flex-wrap: wrap; gap: 6px; }
+      .side-kicker { width: 100%; margin: 6px 0 2px; }
+      .swatch-grid, .controls-grid { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 640px) {
+      .doc-shell, .top-rail-inner { width: calc(100% - 24px); }
+      .swatch-grid, .controls-grid { grid-template-columns: 1fr; }
+      .surface-stage { flex-direction: column; height: auto; }
+      .type-row { flex-direction: column; gap: 6px; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="top-rail">
+    <div class="top-rail-inner">
+      <a class="brand-lockup" href="index.html">
+        <span class="brand-dot"></span>
+        <span>Co-starGaze · Living Design System</span>
+      </a>
+      <nav class="rail-links">
+        <a class="rail-pill" href="index.html">Visual Showcase</a>
+        <a class="rail-pill active" href="design-doc.html">Living Design System</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="doc-shell">
+    <aside class="side-nav" aria-label="Design System Navigation">
+      <p class="side-kicker">Foundations</p>
+      <a class="side-link active" href="#ds-surfaces">Glass Surfaces</a>
+      <a class="side-link" href="#ds-colors">Color &amp; Twilight Engine</a>
+      <a class="side-link" href="#ds-type">Typography &amp; Coordinates</a>
+      <p class="side-kicker">Components &amp; Motion</p>
+      <a class="side-link" href="#ds-controls">Buttons, Segmented &amp; Switches</a>
+      <a class="side-link" href="#ds-motion">Springs &amp; Auto-Hide HUD</a>
+      <p class="side-kicker">UX Decisions</p>
+      <a class="side-link" href="#ds-ux">Why It Works This Way</a>
+    </aside>
+
+    <main class="doc-main">
+      <section class="doc-section" id="ds-surfaces">
+        <p class="kicker">01 · Material Surfaces</p>
+        <h1>Frosted Dark Glass Over True Black</h1>
+        <p class="lead">Controls float cleanly over #000000 space so sheets blur the stars underneath without breaking dark-adapted sight.</p>
+
+        <div class="lab-card">
+          <div class="surface-stage">
+            <div class="surface-specimen glass">
+              <strong style="font-size:15px;">HUD Glass (.glass)</strong>
+              <p style="margin:6px 0 0;font-size:12px;color:var(--label-2);">rgba(120,120,128,.24) · blur(28px) saturate(180%) · 0.5px border</p>
+            </div>
+            <div class="surface-specimen glass-sheet">
+              <strong style="font-size:15px;">Sheet Glass (.glass-sheet)</strong>
+              <p style="margin:6px 0 0;font-size:12px;color:var(--label-2);">rgba(28,28,30,.62) · blur(40px) saturate(180%) · radius 28px</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="doc-section" id="ds-colors">
+        <p class="kicker">02 · Colors</p>
+        <h2>Accents, Labels &amp; Room Status</h2>
+        <div class="lab-card">
+          <div class="swatch-grid">
+            <div class="swatch-card" style="background:#000000;"><strong>Canvas Ground</strong><span class="tnum">#000000</span></div>
+            <div class="swatch-card" style="background:#0a84ff;"><strong>Active Blue</strong><span class="tnum">#0a84ff</span></div>
+            <div class="swatch-card" style="background:#30d158;color:#051d0b;"><strong>Live Room</strong><span class="tnum">#30d158</span></div>
+            <div class="swatch-card" style="background:#ffd60a;color:#241c00;"><strong>Host Badge</strong><span class="tnum">#ffd60a</span></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="doc-section" id="ds-type">
+        <p class="kicker">03 · Typography</p>
+        <h2>Inter Display &amp; Tabular Coordinates</h2>
+        <div class="lab-card">
+          <div class="type-row">
+            <span style="font-size:20px;font-weight:600;letter-spacing:-0.015em;">Sirius · α CMa</span>
+            <span class="tnum" style="font-size:12px;color:var(--label-2);">Object Card Title · 20px / 600</span>
+          </div>
+          <div class="type-row">
+            <span style="font-size:17px;">Milky Way Galaxy</span>
+            <span class="tnum" style="font-size:12px;color:var(--label-2);">Row Label · 17px / 400</span>
+          </div>
+          <div class="type-row">
+            <span class="tnum" style="font-size:28px;font-weight:700;letter-spacing:0.1em;">JHV90L</span>
+            <span class="tnum" style="font-size:12px;color:var(--label-2);">Room Code · 28px Monospace</span>
+          </div>
+          <div class="type-row">
+            <span class="tnum" style="font-size:14px;">Alt +56.4° · Az 146.7° · FOV 65°</span>
+            <span class="tnum" style="font-size:12px;color:var(--label-2);">Tabular Coordinates · 14px</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="doc-section" id="ds-controls">
+        <p class="kicker">04 · Controls</p>
+        <h2>Interactive Control Sandbox</h2>
+        <div class="lab-card">
+          <div class="controls-grid">
+            <div>
+              <div style="font-size:12px;color:var(--label-2);margin-bottom:8px;">Segmented Horizon Picker</div>
+              <div class="ios-seg" id="seg-demo">
+                <button type="button" class="active" data-seg="hills">Hills</button>
+                <button type="button" data-seg="palms">Palms</button>
+                <button type="button" data-seg="sea">Sea</button>
+                <button type="button" data-seg="none">None</button>
+              </div>
+            </div>
+
+            <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border-radius:14px;background:rgba(255,255,255,0.06);">
+              <span style="font-size:14px;">Follow host view (<strong id="follow-state" style="color:var(--success);">Locked</strong>)</span>
+              <button type="button" class="ios-switch on" id="follow-switch" aria-label="Toggle follow host view"><i></i></button>
+            </div>
+          </div>
+
+          <div style="margin-top:20px;display:flex;gap:12px;flex-wrap:wrap;align-items:center;">
+            <button type="button" class="pill-btn pill-primary" id="btn-show-everyone">Show Everyone This</button>
+            <button type="button" class="pill-btn pill-secondary">Center in View</button>
+            <button type="button" class="pill-btn pill-danger">Leave Room</button>
+            <span class="tnum" id="btn-feedback" style="font-size:12px;color:var(--label-2);"></span>
+          </div>
+        </div>
+      </section>
+
+      <section class="doc-section" id="ds-motion">
+        <p class="kicker">05 · Motion Curves</p>
+        <h2>Fast Settle &amp; Spring Motion</h2>
+        <div class="lab-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px;flex-wrap:wrap;">
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="rail-pill active" data-curve="ios">ease-ios · 300ms</button>
+              <button type="button" class="rail-pill" data-curve="card">Object Card Spring</button>
+              <button type="button" class="rail-pill" data-curve="seg">Segmented Spring</button>
+            </div>
+            <button type="button" class="pill-btn pill-primary" id="replay-motion-btn" style="height:34px;font-size:12px;">Replay Motion</button>
+          </div>
+          <div class="motion-track" id="motion-track">
+            <div class="motion-puck" id="motion-puck">AZ</div>
+          </div>
+          <p class="tnum" id="curve-readout" style="margin:12px 0 0;font-size:12px;color:var(--label-2);">cubic-bezier(0.32, 0.72, 0, 1) · HUD auto-hide 3800ms</p>
+        </div>
+      </section>
+
+      <section class="doc-section" id="ds-ux">
+        <p class="kicker">06 · Design Decisions</p>
+        <h2>Built for Two Screens</h2>
+        <div class="prose-card">
+          <p>Most sky maps are built for solo telescope setup, crowded with red-tinted toolbars. Co-starGaze strips controls into light glass pills that fade away after <span class="hl-blue">3.8 seconds of stillness</span>, keeping desktop and mobile screens clear for stars, nebulae, and horizon glow.</p>
+          <p>Because texting "look near the left roof" never works across two cities, <span class="hl-green">Shared Night Sky sends live aim angles, zoom, time speed, and selected stars</span> over `/ws`, letting two distant viewers land on Sirius or Orion together while rounding city coordinates to half a degree for privacy.</p>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    (() => {
+      document.querySelectorAll('#seg-demo button').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('#seg-demo button').forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+        });
+      });
+
+      const sw = document.getElementById('follow-switch');
+      const flSt = document.getElementById('follow-state');
+      sw?.addEventListener('click', () => {
+        const on = sw.classList.toggle('on');
+        if (flSt) {
+          flSt.textContent = on ? 'Locked' : 'Free look';
+          flSt.style.color = on ? 'var(--success)' : 'var(--label-2)';
+        }
+      });
+
+      const fb = document.getElementById('btn-feedback');
+      document.getElementById('btn-show-everyone')?.addEventListener('click', () => {
+        if (fb) fb.textContent = 'Broadcasted { type: "show_everyone", az: 146.7, alt: 56.4 }';
+      });
+
+      const CURVES = {
+        ios: { dur: 300, css: 'cubic-bezier(0.32, 0.72, 0, 1)', text: 'cubic-bezier(0.32, 0.72, 0, 1) · HUD auto-hide 3800ms' },
+        card: { dur: 380, css: 'cubic-bezier(0.18, 1.32, 0.22, 1)', text: 'Spring (stiffness 350, damping 28) · Object Info Card' },
+        seg: { dur: 240, css: 'cubic-bezier(0.2, 1.25, 0.25, 1)', text: 'Spring (stiffness 500, damping 38) · Segmented Control' }
+      };
+      let activeCurve = 'ios';
+      let forward = false;
+      const track = document.getElementById('motion-track');
+      const puck = document.getElementById('motion-puck');
+      const readout = document.getElementById('curve-readout');
+      document.querySelectorAll('[data-curve]').forEach((b) => {
+        b.addEventListener('click', () => {
+          document.querySelectorAll('[data-curve]').forEach((x) => x.classList.remove('active'));
+          b.classList.add('active');
+          activeCurve = b.getAttribute('data-curve');
+          if (readout) readout.textContent = CURVES[activeCurve].text;
+          replay();
+        });
+      });
+      function replay() {
+        if (!track || !puck) return;
+        const maxX = Math.max(0, track.clientWidth - puck.offsetWidth - 16);
+        forward = !forward;
+        const c = CURVES[activeCurve];
+        puck.style.transition = `transform ${c.dur}ms ${c.css}`;
+        puck.style.transform = `translate3d(${forward ? maxX : 0}px, 0, 0)`;
+      }
+      document.getElementById('replay-motion-btn')?.addEventListener('click', replay);
+
+      const links = Array.from(document.querySelectorAll('.side-link'));
+      if ('IntersectionObserver' in window) {
+        const spy = new IntersectionObserver((entries) => {
+          entries.forEach((e) => {
+            if (e.isIntersecting) {
+              links.forEach((l) => l.classList.toggle('active', l.getAttribute('href') === `#${e.target.id}`));
+            }
+          });
+        }, { rootMargin: '-25% 0px -60% 0px' });
+        document.querySelectorAll('.doc-section[id]').forEach((s) => spy.observe(s));
+      }
+    })();
+  </script>
+</body>
+</html>

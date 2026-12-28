@@ -1,0 +1,61 @@
+:root {
+  /* Studio Paper & Metallic Hardware Surfaces */
+  --bg-canvas: #ffffff;
+  --surface-strip: #fafafa;
+  --surface-strip-border: #f4f4f5;
+  --surface-casing-top: #f4f4f5;
+  --surface-casing-bottom: #e4e4e7;
+  --border-casing: #d4d4d8;
+  --surface-drum: #27272a;
+  --border-drum: #3f3f46;
+  --surface-slot: #09090b;
+  --bead-empty: #333333;
+
+  /* Ink Hierarchy */
+  --ink-primary: #18181b;
+  --ink-strong: #27272a;
+  --ink-secondary: #71717a;
+  --ink-muted: #a1a1aa;
+  --ink-drum-label: #52525b;
+
+  /* Semantic & Unlock States */
+  --solve-accent: #10b981;
+  --solve-surface: #ecfdf5;
+  --solve-glow: #a7f3d0;
+
+  /* Core RYB Pigments */
+  --pigment-red: #ef4444;
+  --pigment-blue: #3b82f6;
+  --pigment-yellow: #facc15;
+
+  /* Full 12-Hue Wheel + Complex */
+  --hue-red: #ef4444;
+  --hue-red-orange: #f97316;
+  --hue-orange: #fb923c;
+  --hue-yellow-orange: #fbbf24;
+  --hue-yellow: #facc15;
+  --hue-yellow-green: #bef264;
+  --hue-green: #4ade80;
+  --hue-blue-green: #2dd4bf;
+  --hue-blue: #3b82f6;
+  --hue-blue-violet: #6366f1;
+  --hue-violet: #a855f7;
+  --hue-red-violet: #db2777;
+  --hue-steel: #52525b;
+
+  /* Typography */
+  --font-sans: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  /* Radii & Motion */
+  --r-lock: 40px;
+  --r-modal: 40px;
+  --r-strip: 32px;
+  --r-wheel-well: 24px;
+  --r-target: 19.2px;
+  --r-drum: 16px;
+  --r-slot: 12px;
+  --r-chip: 8px;
+  --r-pill: 9999px;
+  --unlock-ms: 1800ms;
+}

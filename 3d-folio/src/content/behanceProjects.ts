@@ -34,7 +34,7 @@ export interface BehanceFeedTileLayout {
 }
 
 /**
- * Complete catalog of all 22 published visual & Behance showcase projects
+ * Complete catalog of all 24 published visual & Behance showcase projects
  * using local cover thumbnails stored in /public/assets/behance/
  */
 export const BEHANCE_SHOWCASE_PROJECTS: BehanceShowcaseProject[] = [
@@ -61,6 +61,30 @@ export const BEHANCE_SHOWCASE_PROJECTS: BehanceShowcaseProject[] = [
     imagePath: '/assets/behance/digital-game-design-logo.png',
     behanceUrl: '/digital-game-design/index.html',
     accentHex: '#3680FF',
+  },
+  {
+    id: 'behance-co-stargaze',
+    behanceId: 20260402,
+    title: 'Co-starGaze, Shared Night Sky',
+    category: 'UI / UX Case Study & 3D Web App',
+    year: '2026',
+    appreciations: 9,
+    views: 185,
+    imagePath: '/assets/behance/co-stargaze.png',
+    behanceUrl: '/co-stargaze/index.html',
+    accentHex: '#0A84FF',
+  },
+  {
+    id: 'behance-skygrid',
+    behanceId: 20260403,
+    title: 'SkyGrid, Atmospheric Display',
+    category: 'UI / UX Case Study & Generative System',
+    year: '2026',
+    appreciations: 11,
+    views: 215,
+    imagePath: '/assets/behance/skygrid.png',
+    behanceUrl: '/skygrid/index.html',
+    accentHex: '#3C80C7',
   },
   {
     id: 'behance-195796309',
@@ -441,6 +465,8 @@ export function resolveBehanceScreenUV(
 export const BEHANCE_TO_NATIVE_PROJECT_SLUG: Record<string, string> = {
   'behance-double-stats': 'double-stats',
   'behance-184620287': 'digital-game-design',
+  'behance-co-stargaze': 'co-stargaze',
+  'behance-skygrid': 'skygrid',
   'behance-182340095': 'octophase',
   'behance-184691717': 'octapuss',
   'behance-182136195': 'edge-runner',

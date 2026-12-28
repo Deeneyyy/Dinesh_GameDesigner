@@ -1835,12 +1835,14 @@ test('Left wall uses stacked portrait-above-typography identity paired with the 
     BEHANCE_FEED_LAYOUT,
   } = await import('../content/behanceProjects');
 
-  assert.equal(BEHANCE_SHOWCASE_PROJECTS.length, 22);
+  assert.equal(BEHANCE_SHOWCASE_PROJECTS.length, 24);
   for (const p of BEHANCE_SHOWCASE_PROJECTS) {
     assert.ok(
       p.behanceUrl.startsWith('https://www.behance.net/gallery/') ||
         p.behanceUrl.startsWith('/double-stats/') ||
-        p.behanceUrl.startsWith('/digital-game-design/'),
+        p.behanceUrl.startsWith('/digital-game-design/') ||
+        p.behanceUrl.startsWith('/co-stargaze/') ||
+        p.behanceUrl.startsWith('/skygrid/'),
       `Project ${p.title} must link directly to its showcase or Behance gallery URL`,
     );
     const localFile = path.join(process.cwd(), 'public', p.imagePath);

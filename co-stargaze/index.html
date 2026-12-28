@@ -1,0 +1,978 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Co-starGaze · Shared Night Sky</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23000000' stroke='%23ffffff' stroke-opacity='0.22' stroke-width='2'/%3E%3Ccircle cx='32' cy='32' r='12' fill='none' stroke='%230a84ff' stroke-width='2.5'/%3E%3Ccircle cx='32' cy='32' r='4' fill='%2330d158'/%3E%3C/svg%3E" />
+  <meta name="description" content="Co-starGaze: Real-time 3D collaborative planetarium syncing azimuth, altitude, FOV, time, and selected stars across devices." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./assets/tokens.css" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    :root {
+      --frame-gap: clamp(8px, 1.35vw, 20px);
+      --frame-bg: #000000;
+    }
+    html {
+      scroll-behavior: smooth;
+      background: var(--frame-bg);
+      color: var(--label);
+    }
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      background: var(--frame-bg);
+      color: var(--label);
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+    .tnum { font-variant-numeric: tabular-nums; font-feature-settings: "tnum" 1; font-family: var(--font-mono); }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    img { display: block; max-width: 100%; }
+    button { font: inherit; color: inherit; cursor: pointer; }
+    a { color: inherit; text-decoration: none; }
+
+    /* Uniform Perimeter Frame + 0px Vertical Section Gaps */
+    .outer-wrap {
+      padding: var(--frame-gap);
+      background: var(--frame-bg);
+      min-height: 100vh;
+    }
+    .site-frame {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+      border-radius: clamp(18px, 2vw, 28px);
+      overflow: hidden;
+      border: 0.5px solid rgba(255, 255, 255, 0.16);
+      background: #05070c;
+    }
+
+    /* Sticky Compact Top Bar inside Frame */
+    .top-rail {
+      position: sticky;
+      top: 0;
+      z-index: 60;
+      min-height: 58px;
+      display: flex;
+      align-items: center;
+      background: rgba(14, 14, 16, 0.86);
+      backdrop-filter: blur(28px) saturate(180%);
+      -webkit-backdrop-filter: blur(28px) saturate(180%);
+      border-bottom: 0.5px solid rgba(255, 255, 255, 0.14);
+      padding: 10px clamp(16px, 4vw, 56px);
+    }
+    .top-rail-inner {
+      width: 100%;
+      max-width: 1480px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    .brand-lockup {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand-reticle {
+      width: 28px;
+      height: 28px;
+      border-radius: 9px;
+      display: grid;
+      place-items: center;
+      background: var(--glass-bg);
+      border: 0.5px solid var(--glass-border);
+      box-shadow: inset 0 1px 0 var(--glass-highlight);
+    }
+    .brand-reticle i {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--success);
+      box-shadow: 0 0 8px var(--success);
+      display: block;
+    }
+    .brand-name { font-weight: 700; font-size: 14px; letter-spacing: -0.01em; white-space: nowrap; }
+    .brand-name span { color: var(--label-2); font-weight: 500; }
+
+    .rail-links { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .rail-pill {
+      display: inline-flex;
+      align-items: center;
+      min-height: 32px;
+      padding: 5px 13px;
+      border-radius: 999px;
+      border: 0.5px solid var(--glass-border);
+      background: var(--glass-bg);
+      color: var(--label-2);
+      font-size: 12px;
+      font-weight: 600;
+      transition: transform 140ms var(--ease-ios), background-color 140ms ease, color 140ms ease;
+    }
+    .rail-pill:hover { color: var(--label); background: rgba(120, 120, 128, 0.36); }
+    .rail-pill:active { transform: scale(0.96); }
+    .rail-pill.active { background: var(--accent); color: #ffffff; border-color: var(--accent); }
+
+    /* Full-Scale Flush Sections (gap: 0px between sections) */
+    .band {
+      width: 100%;
+      padding: clamp(48px, 6.5vw, 92px) clamp(18px, 4.5vw, 68px);
+      position: relative;
+    }
+    .band--a { background: #05070c; }
+    .band--b { background: #0a0c12; border-top: 0.5px solid rgba(255, 255, 255, 0.08); border-bottom: 0.5px solid rgba(255, 255, 255, 0.08); }
+
+    .band-inner {
+      width: 100%;
+      max-width: 1480px;
+      margin: 0 auto;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 24px;
+      margin-bottom: clamp(22px, 3vw, 34px);
+    }
+    .kicker {
+      margin: 0 0 6px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+    h1, h2, h3 {
+      margin: 0;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.04;
+      color: var(--label);
+    }
+    h1 { font-size: clamp(36px, 5.2vw, 68px); }
+    h2 { font-size: clamp(26px, 3.2vw, 40px); }
+    .meta-note {
+      margin: 0;
+      max-width: 340px;
+      font-size: 12px;
+      font-weight: 500;
+      line-height: 1.45;
+      color: var(--label-2);
+      text-align: right;
+    }
+
+    .glass-panel {
+      border-radius: 22px;
+      padding: clamp(18px, 2.4vw, 28px);
+      background: rgba(28, 28, 30, 0.72);
+      border: 0.5px solid rgba(255, 255, 255, 0.20);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 18px 40px rgba(0, 0, 0, 0.38);
+    }
+
+    /* Hero Stage (Desktop Web Primary + Synced Mobile Frame) */
+    .hero-top-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 24px;
+      flex-wrap: wrap;
+      margin-bottom: clamp(24px, 3vw, 34px);
+    }
+    .hero-tagline {
+      margin: 10px 0 0;
+      font-size: clamp(15px, 1.5vw, 19px);
+      color: var(--label-2);
+      max-width: 54ch;
+    }
+    .room-pill-mockup {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 16px;
+      border-radius: 999px;
+      background: var(--glass-bg);
+      border: 0.5px solid var(--glass-border);
+      box-shadow: inset 0 1px 0 var(--glass-highlight);
+      flex-wrap: wrap;
+    }
+    .live-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--success);
+      box-shadow: 0 0 10px var(--success);
+    }
+    .hero-stage-compose {
+      position: relative;
+      display: grid;
+      grid-template-columns: 1fr;
+      padding-bottom: 18px;
+    }
+    .desktop-frame {
+      width: 100%;
+      max-width: 1140px;
+      padding: 10px;
+      border-radius: 22px;
+      background: #1c1c1e;
+      border: 0.5px solid rgba(255, 255, 255, 0.24);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 30px 64px rgba(0, 0, 0, 0.72);
+    }
+    .desktop-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 10px 10px;
+    }
+    .desktop-dots { display: flex; gap: 6px; }
+    .desktop-dots i { width: 8px; height: 8px; border-radius: 50%; background: rgba(255, 255, 255, 0.22); display: block; }
+    .desktop-screen { border-radius: 13px; overflow: hidden; background: #000000; border: 0.5px solid rgba(255, 255, 255, 0.10); }
+    .desktop-screen img { width: 100%; height: auto; }
+
+    .hero-phone-overlay {
+      position: absolute;
+      right: 0;
+      bottom: 0;
+      width: clamp(190px, 20vw, 272px);
+      z-index: 4;
+    }
+    .phone-frame {
+      width: min(296px, 100%);
+      margin: 0 auto;
+      padding: 8px;
+      border-radius: 34px;
+      background: #1c1c1e;
+      border: 0.5px solid rgba(255, 255, 255, 0.28);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 28px 56px rgba(0, 0, 0, 0.76);
+    }
+    .phone-screen { border-radius: 26px; overflow: hidden; background: #000000; }
+    .phone-screen img { width: 100%; height: auto; }
+
+    /* Concept Strip */
+    .concept-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+    .concept-card {
+      padding: 24px;
+      border-radius: 22px;
+      background: rgba(28, 28, 30, 0.72);
+      border: 0.5px solid rgba(255, 255, 255, 0.18);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .concept-card strong { display: block; font-size: 18px; letter-spacing: -0.01em; margin-top: 6px; }
+    .concept-card p { margin: 8px 0 0; font-size: 13.5px; line-height: 1.5; color: var(--label-2); }
+    .concept-chip {
+      align-self: flex-start;
+      padding: 5px 10px;
+      border-radius: 8px;
+      background: var(--group-bg);
+      border: 0.5px solid var(--separator);
+      font-size: 11px;
+      color: var(--label-2);
+    }
+
+    /* Architecture Diagram */
+    .arch-grid {
+      display: grid;
+      grid-template-columns: 1fr 90px 1fr 90px 1fr;
+      align-items: center;
+      gap: 0;
+    }
+    .arch-node {
+      padding: 20px;
+      border-radius: 20px;
+      background: rgba(28, 28, 30, 0.78);
+      border: 0.5px solid rgba(255, 255, 255, 0.20);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    }
+    .arch-list {
+      margin: 12px 0 0;
+      padding: 0;
+      list-style: none;
+      display: grid;
+      gap: 7px;
+      font-size: 12px;
+      color: var(--label-2);
+    }
+    .arch-list li {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 7px;
+      border-top: 0.5px solid var(--separator);
+    }
+    .arch-link-svg { width: 100%; height: 64px; overflow: visible; }
+
+    /* Shared Sky Sync Showcase */
+    .sync-split {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: clamp(20px, 3vw, 38px);
+      align-items: center;
+    }
+    .device-duo {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 16px;
+      align-items: end;
+    }
+    .preset-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .preset-chip {
+      min-height: 32px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 0.5px solid rgba(255, 255, 255, 0.20);
+      background: var(--glass-bg);
+      color: var(--label-2);
+      font-size: 11px;
+      font-weight: 600;
+      transition: transform 120ms ease, background-color 140ms ease, color 140ms ease;
+    }
+    .preset-chip:active { transform: scale(0.96); }
+    .preset-chip.active { background: var(--accent); color: #ffffff; border-color: var(--accent); }
+
+    .sync-sky-well {
+      position: relative;
+      height: 224px;
+      border-radius: 18px;
+      background: #02040a;
+      border: 0.5px solid rgba(255, 255, 255, 0.16);
+      overflow: hidden;
+    }
+    .ws-payload-box {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 0.5px solid var(--separator);
+      font-size: 11.5px;
+      line-height: 1.5;
+      color: rgba(235, 235, 245, 0.85);
+      white-space: pre-wrap;
+    }
+
+    /* Interface & Glass System */
+    .glass-spec-grid {
+      display: grid;
+      grid-template-columns: 1.08fr 0.92fr;
+      gap: 24px;
+      align-items: center;
+    }
+    .capture-trio {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+    }
+    .capture-card {
+      border-radius: 18px;
+      overflow: hidden;
+      background: #141416;
+      border: 0.5px solid rgba(255, 255, 255, 0.20);
+    }
+    .capture-card img { width: 100%; height: auto; }
+    .capture-cap {
+      padding: 9px 12px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--label-2);
+      border-top: 0.5px solid var(--separator);
+    }
+    .compass-lab {
+      padding: 16px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 0.5px solid var(--separator);
+    }
+    .compass-tape {
+      position: relative;
+      height: 36px;
+      overflow: hidden;
+      margin-top: 10px;
+      border-top: 0.5px solid var(--separator);
+      border-bottom: 0.5px solid var(--separator);
+      display: flex;
+      align-items: center;
+    }
+    .compass-track {
+      display: flex;
+      gap: 26px;
+      white-space: nowrap;
+      will-change: transform;
+      font-size: 11px;
+      color: var(--label-2);
+    }
+
+    /* Sky States */
+    .sky-split {
+      display: grid;
+      grid-template-columns: 1.08fr 0.92fr;
+      gap: 24px;
+      align-items: center;
+    }
+    .sky-preview-canvas {
+      position: relative;
+      height: 248px;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 0.5px solid rgba(255, 255, 255, 0.20);
+    }
+    .twilight-swatches {
+      margin-top: 14px;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+    }
+    .tw-chip {
+      padding: 8px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 0.5px solid var(--separator);
+      text-align: center;
+      font-size: 11px;
+    }
+    .tw-dot {
+      height: 22px;
+      border-radius: 7px;
+      margin-bottom: 6px;
+      border: 0.5px solid rgba(255, 255, 255, 0.18);
+    }
+
+    @media (max-width: 980px) {
+      .sync-split, .glass-spec-grid, .sky-split, .concept-grid { grid-template-columns: 1fr; }
+      .arch-grid { grid-template-columns: 1fr; gap: 12px; }
+      .arch-link-svg { display: none; }
+      .section-head { flex-direction: column; align-items: flex-start; }
+      .meta-note { text-align: left; }
+      .hero-phone-overlay { position: static; width: min(260px, 100%); margin: 18px auto 0; }
+      .device-duo { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 640px) {
+      .brand-name span { display: none; }
+      .rail-pill { padding: 5px 10px; font-size: 11px; }
+      .capture-trio { grid-template-columns: 1fr; }
+      .twilight-swatches { grid-template-columns: repeat(3, 1fr); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      * { transition: none !important; animation: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="outer-wrap">
+    <div class="site-frame">
+      <header class="top-rail">
+        <div class="top-rail-inner">
+          <a class="brand-lockup" href="#hero">
+            <span class="brand-reticle"><i></i></span>
+            <span class="brand-name">Co-starGaze <span>· Shared Night Sky</span></span>
+          </a>
+          <nav class="rail-links">
+            <a class="rail-pill active" href="#hero">Overview</a>
+            <a class="rail-pill" href="#shared-sync">Live Sync</a>
+            <a class="rail-pill" href="#glass-system">Glass UI</a>
+            <a class="rail-pill" href="#sky-states">Sky States</a>
+          </nav>
+        </div>
+      </header>
+
+      <section id="hero" class="band band--a">
+        <div class="band-inner">
+          <div class="hero-top-row">
+            <div>
+              <p class="kicker">3D Night Sky · Three.js + WebSockets</p>
+              <h1>Co-starGaze</h1>
+              <p class="hero-tagline">Because saying 'look up' wasn't precise enough.</p>
+            </div>
+            <div class="room-pill-mockup tnum">
+              <span class="live-dot"></span>
+              <span style="font-size:12px;font-weight:600;color:var(--label);">ROOM JHV90L · 2 OBSERVERS</span>
+              <span style="font-size:11px;color:var(--accent);">ALT +56.4° AZ 146.7°</span>
+            </div>
+          </div>
+
+          <div class="hero-stage-compose">
+            <div class="desktop-frame">
+              <div class="desktop-bar">
+                <div class="desktop-dots"><i></i><i></i><i></i></div>
+                <span class="tnum" style="font-size:10px;color:var(--label-2);">co-stargaze · desktop host</span>
+                <span style="width:24px;"></span>
+              </div>
+              <div class="desktop-screen">
+                <img src="./assets/captures/01-hero-desktop-1440x900.png" alt="Co-starGaze 3D Night Sky Desktop View with Sirius Card" />
+              </div>
+            </div>
+
+            <div class="hero-phone-overlay">
+              <div class="phone-frame">
+                <div class="phone-screen">
+                  <img src="./assets/captures/02-hero-mobile-390x844.png" alt="Co-starGaze Mobile Synced Observer View" />
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="concept" class="band band--b">
+        <div class="band-inner">
+          <div class="section-head">
+            <div>
+              <p class="kicker">02 · Concept &amp; Audience</p>
+              <h2>Looking at the Same Stars</h2>
+            </div>
+            <p class="meta-note">A romantic cliché backed by real sky coordinates.</p>
+          </div>
+
+          <div class="concept-grid">
+            <div class="concept-card">
+              <div>
+                <p class="kicker">The Idea</p>
+                <strong>Share the exact same patch of sky</strong>
+                <p>Turns a vague long-distance text into matching aim angles, zoom, and star selection across screens.</p>
+              </div>
+              <span class="concept-chip tnum">ALT / AZ · RA / DEC · FOV 65°</span>
+            </div>
+
+            <div class="concept-card">
+              <div>
+                <p class="kicker">Who It Is For</p>
+                <strong>Long-distance pairs &amp; stargazers</strong>
+                <p>Friends in different cities share one sky clock and star spotlight right inside the browser.</p>
+              </div>
+              <span class="concept-chip tnum">CHENNAI · LONDON · TOKYO</span>
+            </div>
+
+            <div class="concept-card">
+              <div>
+                <p class="kicker">How It Works</p>
+                <strong>One 6-character room code</strong>
+                <p>Point at a star on Desktop, tap Show Everyone This, and mobile screens snap straight to it.</p>
+              </div>
+              <span class="concept-chip tnum">/WS · SHOW_EVERYONE_TARGET</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="architecture" class="band band--a">
+        <div class="band-inner">
+          <div class="section-head">
+            <div>
+              <p class="kicker">03 · System Flow</p>
+              <h2>Sky Engine to Shared Room</h2>
+            </div>
+            <p class="meta-note">Data from stars_v1.bin flows into live WebSocket rooms.</p>
+          </div>
+
+          <div class="arch-grid">
+            <div class="arch-node">
+              <p class="kicker">Client · Three.js 0.186</p>
+              <h3 style="font-size:19px;">3D Sky Engine</h3>
+              <ul class="arch-list tnum">
+                <li><span>stars_v1.bin</span><strong>9,110 Stars</strong></li>
+                <li><span>Named Stars</span><strong>164 Labels</strong></li>
+                <li><span>Sky Darkness</span><strong>Bortle 1 to 9</strong></li>
+                <li><span>Horizons</span><strong>5 Silhouettes</strong></li>
+              </ul>
+            </div>
+
+            <svg class="arch-link-svg" viewBox="0 0 90 64" fill="none">
+              <line x1="4" y1="32" x2="86" y2="32" stroke="rgba(255,255,255,0.18)" stroke-width="1.5" stroke-dasharray="4 4" />
+              <circle id="arch-pulse-1" cx="45" cy="32" r="5" fill="#0a84ff" />
+            </svg>
+
+            <div class="arch-node" style="border-color: rgba(10, 132, 255, 0.45);">
+              <p class="kicker">Express + ws (/ws)</p>
+              <h3 style="font-size:19px;">Live Room Server</h3>
+              <ul class="arch-list tnum">
+                <li><span>Room Code</span><strong>create / join_room</strong></li>
+                <li><span>View Sync</span><strong>Az · Alt · FOV</strong></li>
+                <li><span>Time Speed</span><strong>0x to 3600x</strong></li>
+                <li><span>Spotlight</span><strong>show_everyone</strong></li>
+              </ul>
+            </div>
+
+            <svg class="arch-link-svg" viewBox="0 0 90 64" fill="none">
+              <line x1="4" y1="32" x2="86" y2="32" stroke="rgba(255,255,255,0.18)" stroke-width="1.5" stroke-dasharray="4 4" />
+              <circle id="arch-pulse-2" cx="45" cy="32" r="5" fill="#30d158" />
+            </svg>
+
+            <div class="arch-node" style="border-color: rgba(48, 209, 88, 0.45);">
+              <p class="kicker">Connected Screens</p>
+              <h3 style="font-size:19px;">Synced Views</h3>
+              <ul class="arch-list tnum">
+                <li><span>Follow Lock</span><strong>Desktop &amp; Mobile</strong></li>
+                <li><span>Alert Pill</span><strong>Show Everyone</strong></li>
+                <li><span>Host Handoff</span><strong>Auto on leave</strong></li>
+                <li><span>HUD Hide</span><strong>After 3.8s</strong></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="shared-sync" class="band band--b">
+        <div class="band-inner">
+          <div class="section-head">
+            <div>
+              <p class="kicker">04 · Live View Sync · Desktop -> Mobile</p>
+              <h2>Shared Sky View</h2>
+            </div>
+            <p class="meta-note">Select a star to watch the host lock and mobile view snap to match.</p>
+          </div>
+
+          <div class="sync-split">
+            <div class="device-duo">
+              <div class="desktop-frame">
+                <div class="desktop-bar"><div class="desktop-dots"><i></i><i></i><i></i></div><span class="tnum" style="font-size:9px;color:var(--label-2);">HOST</span><span></span></div>
+                <div class="desktop-screen">
+                  <img src="./assets/captures/03-shared-sky-host-desktop.png" alt="Shared Night Sky Desktop Host Room JHV90L" />
+                </div>
+              </div>
+              <div class="phone-frame">
+                <div class="phone-screen">
+                  <img src="./assets/captures/04-shared-sky-guest-mobile.png" alt="Shared Night Sky Mobile Participant Room JHV90L" />
+                </div>
+              </div>
+            </div>
+
+            <div class="glass-panel">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px;flex-wrap:wrap;">
+                <strong style="font-size:15px;">Target Broadcast</strong>
+                <div class="preset-row">
+                  <button type="button" class="preset-chip active" data-sync-preset="0">Sirius · CMa</button>
+                  <button type="button" class="preset-chip" data-sync-preset="1">Betelgeuse · Ori</button>
+                  <button type="button" class="preset-chip" data-sync-preset="2">Polaris · UMi</button>
+                </div>
+              </div>
+
+              <div class="sync-sky-well">
+                <svg id="sync-svg" viewBox="0 0 460 224" width="100%" height="100%">
+                  <g id="sync-stars"></g>
+                  <g id="sync-const-lines" stroke="rgba(255,255,255,0.28)" stroke-width="1"></g>
+                  <line id="sync-tether" x1="180" y1="110" x2="310" y2="120" stroke="#0a84ff" stroke-width="1.5" stroke-dasharray="4 4" />
+                  <g id="host-reticle">
+                    <circle r="16" fill="none" stroke="#0a84ff" stroke-width="2" />
+                    <circle r="3" fill="#0a84ff" />
+                  </g>
+                  <g id="guest-reticle">
+                    <circle r="12" fill="none" stroke="#30d158" stroke-width="2" />
+                  </g>
+                </svg>
+                <div id="sync-banner" style="position:absolute;top:12px;left:50%;transform:translateX(-50%);padding:5px 12px;border-radius:999px;background:rgba(120,120,128,0.34);border:0.5px solid rgba(255,255,255,0.24);font-size:11px;white-space:nowrap;">
+                  Host directed view to Sirius
+                </div>
+              </div>
+
+              <pre class="ws-payload-box tnum" id="ws-payload"></pre>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="glass-system" class="band band--a">
+        <div class="band-inner">
+          <div class="section-head">
+            <div>
+              <p class="kicker">05 · Interface &amp; Glass</p>
+              <h2>Frosted Dark Sheets &amp; HUD</h2>
+            </div>
+            <p class="meta-note">Live sheets paired with the Compass HUD and clock speed readout.</p>
+          </div>
+
+          <div class="glass-spec-grid">
+            <div class="capture-trio">
+              <div class="capture-card">
+                <img src="./assets/captures/05-settings-bortle-horizon.png" alt="Settings Sheet with Bortle Scale Slider and Horizon Picker" />
+                <div class="capture-cap">Settings · Bortle Scale &amp; Horizon</div>
+              </div>
+              <div class="capture-card">
+                <img src="./assets/captures/06-location-modal.png" alt="Observer Location Selector Modal" />
+                <div class="capture-cap">Location · City Search &amp; Lat/Lon</div>
+              </div>
+            </div>
+
+            <div class="glass-panel">
+              <div class="compass-lab">
+                <div style="display:flex;justify-content:space-between;align-items:center;">
+                  <span style="font-size:12px;font-weight:600;color:var(--label-2);">COMPASS HUD</span>
+                  <span class="tnum" style="font-size:12px;font-weight:600;color:var(--accent);" id="compass-readout">147° SE · ALT +56°</span>
+                </div>
+                <div class="compass-tape">
+                  <div class="compass-track tnum" id="compass-track">
+                    <span>120°</span><span>SE</span><span>140°</span><strong style="color:#fff;">147°</strong><span>150°</span><span>160°</span><span>S</span><span>190°</span><span>200°</span><span>210°</span><span>SW</span><span>240°</span><span>270° W</span><span>300°</span><span>330°</span><span>N</span>
+                  </div>
+                </div>
+              </div>
+
+              <div style="margin-top:16px;display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+                <div class="compass-lab tnum">
+                  <div style="font-size:10px;color:var(--label-2);">GLASS SURFACE</div>
+                  <strong style="display:block;font-size:13px;margin-top:4px;">rgba(120,120,128,.24)</strong>
+                  <span style="font-size:11px;color:var(--label-2);">blur(28px) saturate(180%)</span>
+                </div>
+                <div class="compass-lab tnum">
+                  <div style="font-size:10px;color:var(--label-2);">CORNER RADII</div>
+                  <strong style="display:block;font-size:13px;margin-top:4px;">28px · 16px · 9px</strong>
+                  <span style="font-size:11px;color:var(--label-2);">ease-ios (0.32, 0.72, 0, 1)</span>
+                </div>
+              </div>
+
+              <div class="compass-lab tnum" style="margin-top:16px;display:flex;justify-content:space-between;align-items:center;">
+                <div>
+                  <div style="font-size:11px;color:var(--label-2);">CLOCK SPEED</div>
+                  <strong style="font-size:15px;" id="warp-readout">23:30:10 IST · 100×</strong>
+                </div>
+                <span style="padding:4px 10px;border-radius:999px;background:rgba(48,209,88,0.18);color:var(--success);font-size:11px;font-weight:700;" id="hud-idle-pill">HUD ACTIVE</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="sky-states" class="band band--b">
+        <div class="band-inner">
+          <div class="section-head">
+            <div>
+              <p class="kicker">06 · Twilight Colors</p>
+              <h2>Five Stages of Twilight</h2>
+            </div>
+            <p class="meta-note">Sky colors shift cleanly from daylight blue into deep night.</p>
+          </div>
+
+          <div class="sky-split">
+            <div class="desktop-frame">
+              <div class="desktop-bar"><div class="desktop-dots"><i></i><i></i><i></i></div><span class="tnum" style="font-size:9px;color:var(--label-2);">CIVIL TWILIGHT</span><span></span></div>
+              <div class="desktop-screen">
+                <img src="./assets/captures/07-twilight-civil-palms.png" alt="Co-starGaze Civil Twilight Sky View" />
+              </div>
+            </div>
+
+            <div class="glass-panel">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+                <strong style="font-size:15px;">Twilight Sky Preview</strong>
+                <span class="tnum" style="font-size:12px;color:var(--accent);" id="twilight-readout">CIVIL · 0° ALT · MAG 0.5</span>
+              </div>
+
+              <div class="sky-preview-canvas" id="sky-dome-box">
+                <svg id="sky-stars-layer" viewBox="0 0 420 248" width="100%" height="100%" style="position:absolute;inset:0;pointer-events:none;transition:opacity 240ms ease;" aria-hidden="true"></svg>
+              </div>
+
+              <div class="twilight-swatches tnum" id="twilight-swatches"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="finale" class="band band--a" style="text-align:center;">
+        <div class="band-inner">
+          <p class="kicker">Desktop &amp; Mobile Synced</p>
+          <h2>Same Sky. Same Second.</h2>
+          <div style="margin-top:26px;display:flex;justify-content:center;gap:12px;flex-wrap:wrap;">
+            <a class="rail-pill active" href="#hero">Back to Top</a>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const clamp01 = (v) => Math.max(0, Math.min(1, v));
+      const easeIos = (p) => 1 - Math.pow(1 - clamp01(p), 3);
+
+      const state = {
+        paused: window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+        masterTime: 0,
+        lastTs: 0,
+        visible: new Set(['architecture', 'shared-sync', 'glass-system', 'sky-states'])
+      };
+
+      const p1 = document.getElementById('arch-pulse-1');
+      const p2 = document.getElementById('arch-pulse-2');
+      function stepArch(tSec) {
+        const t = ((tSec % 4.0) + 4.0) % 4.0;
+        const frac = (t / 2.0) % 1;
+        const x = 6 + frac * 78;
+        if (p1) p1.setAttribute('cx', x.toFixed(1));
+        if (p2) p2.setAttribute('cx', (6 + ((frac + 0.35) % 1) * 78).toFixed(1));
+      }
+
+      const syncStarsEl = document.getElementById('sync-stars');
+      const syncConstEl = document.getElementById('sync-const-lines');
+      const hostRet = document.getElementById('host-reticle');
+      const guestRet = document.getElementById('guest-reticle');
+      const syncTether = document.getElementById('sync-tether');
+      const syncBanner = document.getElementById('sync-banner');
+      const wsPayloadEl = document.getElementById('ws-payload');
+      const syncBtns = Array.from(document.querySelectorAll('[data-sync-preset]'));
+
+      const STARS_BG = [
+        [45, 38], [88, 72], [116, 44], [150, 96], [202, 54], [248, 88], [295, 42], [336, 78], [392, 52], [426, 98],
+        [66, 148], [134, 174], [190, 140], [238, 176], [286, 142], [352, 168], [408, 152], [176, 86], [312, 114]
+      ];
+      if (syncStarsEl) {
+        STARS_BG.forEach(([x, y], i) => {
+          const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+          c.setAttribute('cx', String(x));
+          c.setAttribute('cy', String(y));
+          c.setAttribute('r', i % 4 === 0 ? '2' : '1.2');
+          c.setAttribute('fill', '#ffffff');
+          c.setAttribute('fill-opacity', i % 4 === 0 ? '0.9' : '0.45');
+          syncStarsEl.appendChild(c);
+        });
+      }
+      const CONST_SEGS = [[150,96,202,54],[202,54,248,88],[248,88,190,140],[295,42,336,78],[336,78,352,168]];
+      if (syncConstEl) {
+        CONST_SEGS.forEach(([x1,y1,x2,y2]) => {
+          const l = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+          l.setAttribute('x1', x1); l.setAttribute('y1', y1); l.setAttribute('x2', x2); l.setAttribute('y2', y2);
+          syncConstEl.appendChild(l);
+        });
+      }
+
+      const SYNC_TARGETS = [
+        { name: 'Sirius', hx: 176, hy: 86, gx0: 320, gy0: 158, az: 146.7, alt: 56.4, fov: 65 },
+        { name: 'Betelgeuse', hx: 248, hy: 88, gx0: 112, gy0: 164, az: 162.4, alt: 69.2, fov: 55 },
+        { name: 'Polaris', hx: 336, hy: 78, gx0: 188, gy0: 152, az: 0.4, alt: 11.5, fov: 60 }
+      ];
+      syncBtns.forEach((b) => {
+        b.addEventListener('click', () => {
+          state.masterTime = Number(b.getAttribute('data-sync-preset')) * 2.0 + 1.0;
+          stepSync(state.masterTime);
+        });
+      });
+
+      function stepSync(tSec) {
+        const beat = 2.0;
+        const cycle = beat * 3;
+        const t = ((tSec % cycle) + cycle) % cycle;
+        const idx = Math.floor(t / beat) % 3;
+        const local = (t % beat) / beat;
+        const trg = SYNC_TARGETS[idx];
+
+        syncBtns.forEach((b, i) => b.classList.toggle('active', i === idx));
+        const pSnap = local < 0.28 ? 0 : easeIos(Math.min(1, (local - 0.28) / 0.36));
+        const gx = trg.gx0 + (trg.hx - trg.gx0) * pSnap;
+        const gy = trg.gy0 + (trg.hy - trg.gy0) * pSnap;
+
+        if (hostRet) hostRet.setAttribute('transform', `translate(${trg.hx}, ${trg.hy})`);
+        if (guestRet) guestRet.setAttribute('transform', `translate(${gx.toFixed(1)}, ${gy.toFixed(1)})`);
+        if (syncTether) {
+          syncTether.setAttribute('x1', String(trg.hx));
+          syncTether.setAttribute('y1', String(trg.hy));
+          syncTether.setAttribute('x2', gx.toFixed(1));
+          syncTether.setAttribute('y2', gy.toFixed(1));
+          syncTether.setAttribute('stroke-opacity', (1 - pSnap * 0.7).toFixed(2));
+        }
+        if (syncBanner) syncBanner.textContent = `Host directed view to ${trg.name}`;
+        if (wsPayloadEl) {
+          wsPayloadEl.textContent = JSON.stringify({
+            type: 'show_everyone_target',
+            roomId: 'JHV90L',
+            target: { name: trg.name, az: trg.az, alt: trg.alt, fov: trg.fov }
+          }, null, 2);
+        }
+      }
+
+      const compassTrack = document.getElementById('compass-track');
+      const compassReadout = document.getElementById('compass-readout');
+      const warpReadout = document.getElementById('warp-readout');
+      const hudPill = document.getElementById('hud-idle-pill');
+      const SPEEDS = ['1×', '10×', '100×', '600×'];
+      function stepGlass(tSec) {
+        const t = ((tSec % 4.8) + 4.8) % 4.8;
+        const frac = t / 4.8;
+        const shift = -Math.sin(frac * Math.PI * 2) * 34 - 34;
+        const az = Math.round(147 + Math.sin(frac * Math.PI * 2) * 18);
+        if (compassTrack) compassTrack.style.transform = `translate3d(${shift.toFixed(1)}px, 0, 0)`;
+        if (compassReadout) compassReadout.textContent = `${az}° SE · ALT +56°`;
+        const spd = SPEEDS[Math.floor(frac * 4) % 4];
+        if (warpReadout) warpReadout.textContent = `23:30:10 IST · ${spd}`;
+        if (hudPill) hudPill.textContent = frac > 0.78 ? 'AUTO-HIDE (3.8S)' : 'HUD ACTIVE';
+      }
+
+      const SKY_STAGES = [
+        { name: 'DAY', alt: '40°', zenith: '#3b7ddd', horizon: '#b5d3f2', mag: '-2.5', preset: 'HILLS', path: 'M0,90 L0,62 Q65,42 135,58 T275,54 T420,60 L420,90 Z' },
+        { name: 'CIVIL', alt: '0°', zenith: '#2f5aa8', horizon: '#ffb37c', mag: '0.5', preset: 'PALMS', path: 'M0,90 L0,70 L60,70 L64,42 L50,36 L78,36 L68,42 L72,70 L180,70 L186,46 L172,40 L200,40 L190,46 L194,70 L420,70 L420,90 Z' },
+        { name: 'NAUTICAL', alt: '-6°', zenith: '#182d55', horizon: '#7a6a9a', mag: '2.5', preset: 'SEA', path: 'M0,90 L0,74 L420,74 L420,90 Z' },
+        { name: 'ASTRO', alt: '-12°', zenith: '#09112a', horizon: '#1a2247', mag: '5.0', preset: 'PLAIN', path: 'M0,90 L0,72 L420,72 L420,90 Z' },
+        { name: 'NIGHT', alt: '-18°', zenith: '#02040a', horizon: '#060812', mag: '7.6', preset: 'NONE', path: 'M0,90 L420,90 Z' }
+      ];
+      const swRow = document.getElementById('twilight-swatches');
+      const swCards = [];
+      if (swRow) {
+        SKY_STAGES.forEach((s) => {
+          const d = document.createElement('div');
+          d.className = 'tw-chip';
+          d.innerHTML = `<div class="tw-dot" style="background:linear-gradient(180deg, ${s.zenith}, ${s.horizon});"></div><strong>${s.name}</strong><div style="color:var(--label-2);font-size:10px;">${s.alt}</div>`;
+          swRow.appendChild(d);
+          swCards.push(d);
+        });
+      }
+      const domeBox = document.getElementById('sky-dome-box');
+      const hPath = document.getElementById('horizon-path');
+      const hBadge = document.getElementById('horizon-badge');
+      const twReadout = document.getElementById('twilight-readout');
+      function stepSky(tSec) {
+        const t = ((tSec % 5.0) + 5.0) % 5.0;
+        const idx = Math.floor(t / 1.0) % SKY_STAGES.length;
+        const st = SKY_STAGES[idx];
+        if (domeBox) domeBox.style.background = `linear-gradient(180deg, ${st.zenith}, ${st.horizon})`;
+        if (hPath) hPath.setAttribute('d', st.path);
+        if (hBadge) hBadge.textContent = `HORIZON: ${st.preset}`;
+        if (twReadout) twReadout.textContent = `${st.name} · ${st.alt} ALT · MAG ${st.mag}`;
+        swCards.forEach((el, i) => {
+          el.style.borderColor = i === idx ? '#0a84ff' : 'rgba(255,255,255,0.12)';
+        });
+      }
+
+      if ('IntersectionObserver' in window) {
+        const obs = new IntersectionObserver((entries) => {
+          entries.forEach((e) => {
+            if (e.target.id) {
+              if (e.isIntersecting) state.visible.add(e.target.id);
+              else state.visible.delete(e.target.id);
+            }
+          });
+        }, { rootMargin: '160px' });
+        document.querySelectorAll('section[id]').forEach((s) => obs.observe(s));
+      }
+
+      stepArch(0.5);
+      stepSync(0.95);
+      stepGlass(0);
+      stepSky(1.2);
+
+      function tick(ts) {
+        if (!state.lastTs) state.lastTs = ts;
+        let dt = Math.min((ts - state.lastTs) / 1000, 0.08);
+        state.lastTs = ts;
+        if (document.hidden || state.paused) dt = 0;
+        state.masterTime += dt;
+        if (dt > 0) {
+          if (state.visible.has('architecture')) stepArch(state.masterTime);
+          if (state.visible.has('shared-sync')) stepSync(state.masterTime);
+          if (state.visible.has('glass-system')) stepGlass(state.masterTime);
+          if (state.visible.has('sky-states')) stepSky(state.masterTime);
+        }
+        requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+    })();
+  </script>
+</body>
+</html>

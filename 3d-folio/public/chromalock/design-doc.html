@@ -1,0 +1,454 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ChromaLock · Game Design &amp; Living Design System</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23ffffff' stroke='%23e4e4e7' stroke-width='2'/%3E%3Ccircle cx='22' cy='32' r='7' fill='%23ef4444'/%3E%3Ccircle cx='32' cy='32' r='7' fill='%23facc15'/%3E%3Ccircle cx='42' cy='32' r='7' fill='%233b82f6'/%3E%3C/svg%3E" />
+  <meta name="description" content="ChromaLock Game Design Document and Living Design System: RYB rules, 13-level progression, brushed zinc hardware surfaces, sound feedback, and UI decisions." />
+  <link rel="stylesheet" href="./03-tokens/tokens.css" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; background: #ffffff; color: var(--ink-primary); }
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      background: #ffffff;
+      color: var(--ink-primary);
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+    .tnum { font-variant-numeric: tabular-nums; font-feature-settings: "tnum" 1; font-family: var(--font-mono); }
+    :focus-visible { outline: 2px solid var(--solve-accent); outline-offset: 2px; }
+    button { font: inherit; color: inherit; cursor: pointer; }
+    a { color: inherit; text-decoration: none; }
+
+    .spectrum-bar { height: 4px; width: 100%; display: grid; grid-template-columns: repeat(12, 1fr); }
+    .spectrum-bar i { display: block; height: 100%; }
+
+    .top-rail {
+      position: sticky;
+      top: 0;
+      z-index: 60;
+      min-height: 62px;
+      padding: 10px 0;
+      display: flex;
+      align-items: center;
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid #f4f4f5;
+    }
+    .top-rail-inner {
+      width: min(1320px, calc(100% - 48px));
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .brand-lockup { display: inline-flex; align-items: center; gap: 10px; font-weight: 800; font-style: italic; font-size: 15px; white-space: nowrap; }
+    .ryb-dots { display: inline-flex; gap: 4px; padding: 6px 8px; border-radius: 999px; background: #fafafa; border: 1px solid #e4e4e7; }
+    .ryb-dots i { width: 8px; height: 8px; border-radius: 50%; display: block; }
+    .rail-links { display: flex; gap: 18px; flex-wrap: wrap; }
+    .rail-link {
+      font-size: 12.5px; font-weight: 700; color: var(--ink-secondary);
+      padding: 6px 2px; border-bottom: 2px solid transparent;
+    }
+    .rail-link.active { color: var(--ink-primary); border-bottom-color: var(--solve-accent); }
+
+    .doc-shell {
+      width: min(1320px, calc(100% - 48px));
+      margin: 0 auto;
+      padding: 48px 0 96px;
+      display: grid;
+      grid-template-columns: 248px minmax(0, 1fr);
+      gap: 44px;
+      align-items: start;
+    }
+    .side-nav {
+      position: sticky;
+      top: 86px;
+      padding: 16px;
+      border-radius: 22px;
+      background: #fafafa;
+      border: 1px solid #e4e4e7;
+    }
+    .side-kicker {
+      margin: 10px 0 6px 10px;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--ink-secondary);
+    }
+    .side-kicker:first-child { margin-top: 2px; }
+    .side-link {
+      display: block;
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+    }
+    .side-link:hover { color: var(--ink-primary); background: #f4f4f5; }
+    .side-link.active { background: var(--ink-primary); color: #ffffff; }
+
+    .doc-main { display: flex; flex-direction: column; gap: 68px; }
+    .doc-section { scroll-margin-top: 86px; }
+    .kicker {
+      margin: 0 0 6px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--ink-secondary);
+    }
+    h1, h2, h3 { margin: 0; font-weight: 800; letter-spacing: -0.025em; line-height: 1.06; color: var(--ink-primary); }
+    h1 { font-size: clamp(32px, 4vw, 52px); font-style: italic; }
+    h2 { font-size: clamp(24px, 3vw, 34px); margin-bottom: 12px; }
+    p.lead { font-size: 16px; color: var(--ink-secondary); max-width: 64ch; margin: 12px 0 0; }
+
+    .lab-card {
+      margin-top: 20px;
+      padding: clamp(22px, 3vw, 34px);
+      border-radius: 28px;
+      background: #fafafa;
+      border: 1px solid #f4f4f5;
+    }
+    .loop-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+    }
+    .loop-step {
+      padding: 18px;
+      border-radius: 18px;
+      background: #ffffff;
+      border: 1px solid #e4e4e7;
+    }
+    .loop-step--red { border-top: 3px solid #ef4444; background: #fffafa; }
+    .loop-step--yellow { border-top: 3px solid #facc15; background: #fefdf5; }
+    .loop-step--blue { border-top: 3px solid #3b82f6; background: #f7fbff; }
+    .loop-step--emerald { border-top: 3px solid #10b981; background: #f0fdf4; }
+    .loop-step strong { display: block; font-size: 15px; margin-top: 6px; }
+    .loop-step p { margin: 6px 0 0; font-size: 13px; color: var(--ink-secondary); line-height: 1.5; }
+
+    .swatch-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 12px;
+    }
+    .swatch-grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+    .swatch-tile {
+      padding: 14px;
+      border-radius: 16px;
+      min-height: 98px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      border: 1px solid rgba(0, 0, 0, 0.08);
+      color: #ffffff;
+    }
+
+    .surface-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+    .surface-box {
+      padding: 20px;
+      border-radius: 20px;
+      min-height: 128px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .type-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 20px;
+      padding: 14px 0;
+      border-bottom: 1px solid #e4e4e7;
+    }
+    .type-row:last-child { border-bottom: 0; }
+
+    .audio-row {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .pill-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      height: 40px;
+      padding: 0 18px;
+      border-radius: 999px;
+      border: 1px solid #d4d4d8;
+      background: #ffffff;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink-primary);
+    }
+    .pill-btn:active { transform: scale(0.96); }
+    .pill-dark { background: #27272a; color: #ffffff; border-color: #27272a; }
+    .pill-emerald { background: var(--solve-accent); color: #ffffff; border-color: var(--solve-accent); }
+
+    .prose-card {
+      margin-top: 18px;
+      padding: clamp(22px, 2.8vw, 32px);
+      border-radius: 24px;
+      background: #fafafa;
+      border: 1px solid #e4e4e7;
+    }
+    .prose-card p { margin: 0; font-size: 15.5px; color: #52525b; line-height: 1.72; }
+    .prose-card p + p { margin-top: 14px; }
+    .hl-red { padding: 1px 6px; border-radius: 6px; background: #fee2e2; color: #b91c1c; font-weight: 600; }
+    .hl-emerald { padding: 1px 6px; border-radius: 6px; background: #d1fae5; color: #065f46; font-weight: 600; }
+
+    @media (max-width: 980px) {
+      .doc-shell { grid-template-columns: 1fr; }
+      .side-nav { position: static; display: flex; flex-wrap: wrap; gap: 6px; }
+      .side-kicker { width: 100%; margin: 6px 0 2px; }
+      .loop-grid, .swatch-grid, .swatch-grid-4, .surface-row { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 640px) {
+      .doc-shell, .top-rail-inner { width: calc(100% - 24px); }
+      .brand-lockup { font-size: 13px; white-space: normal; }
+      .loop-grid, .swatch-grid, .swatch-grid-4, .surface-row { grid-template-columns: 1fr; }
+      .type-row { flex-direction: column; gap: 6px; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="spectrum-bar" aria-hidden="true">
+    <i style="background:#ef4444;"></i><i style="background:#f97316;"></i><i style="background:#fb923c;"></i><i style="background:#fbbf24;"></i>
+    <i style="background:#facc15;"></i><i style="background:#bef264;"></i><i style="background:#4ade80;"></i><i style="background:#2dd4bf;"></i>
+    <i style="background:#3b82f6;"></i><i style="background:#6366f1;"></i><i style="background:#a855f7;"></i><i style="background:#db2777;"></i>
+  </div>
+
+  <header class="top-rail">
+    <div class="top-rail-inner">
+      <a class="brand-lockup" href="index.html">
+        <span class="ryb-dots"><i style="background:#ef4444;"></i><i style="background:#facc15;"></i><i style="background:#3b82f6;"></i></span>
+        <span>CHROMALOCK · Game &amp; Design Doc</span>
+      </a>
+      <nav class="rail-links">
+        <a class="rail-link" href="index.html">Visual Showcase</a>
+        <a class="rail-link active" href="design-doc.html">Game &amp; Design System</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="doc-shell">
+    <aside class="side-nav" aria-label="Document Navigation">
+      <p class="side-kicker">Game Design Doc</p>
+      <a class="side-link active" href="#gdd-loop">Core Lock Loop</a>
+      <a class="side-link" href="#gdd-progression">13-Hue RYB Curve</a>
+      <a class="side-link" href="#gdd-audio">Sound &amp; Unlock Feel</a>
+      <p class="side-kicker">Visual Design System</p>
+      <a class="side-link" href="#ds-surfaces">Studio &amp; Hardware</a>
+      <a class="side-link" href="#ds-colors">13-Shade Swatches</a>
+      <a class="side-link" href="#ds-type">Typography &amp; Radii</a>
+      <p class="side-kicker">UX Decisions</p>
+      <a class="side-link" href="#ds-ux">Why It Plays This Way</a>
+    </aside>
+
+    <main class="doc-main">
+      <!-- PART A: GAME DESIGN DOC -->
+      <section class="doc-section" id="gdd-loop">
+        <p class="kicker">Game Design · Core Motive</p>
+        <h1>Gamifying RYB Color Theory</h1>
+        <p class="lead">ChromaLock turns pigment mixing fundamentals into a tactile puzzle game, teaching color relationships through safe hands-on experimentation.</p>
+
+        <div class="lab-card">
+          <div class="loop-grid">
+            <div class="loop-step loop-step--red">
+              <span class="kicker" style="color:#dc2626;">Inspect</span>
+              <strong>Read Target Tile</strong>
+              <p>Top queue strip shows the active shade plus four upcoming levels so players anticipate difficulty shifts.</p>
+            </div>
+            <div class="loop-step loop-step--yellow">
+              <span class="kicker" style="color:#b45309;">Turn</span>
+              <strong>Rotate 3 Drums</strong>
+              <p>Up/down chevrons cycle Empty, Red, Blue, and Yellow beads inside recessed metallic tumbler slots.</p>
+            </div>
+            <div class="loop-step loop-step--blue">
+              <span class="kicker" style="color:#2563eb;">Blend</span>
+              <strong>Live Mix Readout</strong>
+              <p>The result orb updates live with the mix name, tier tag, and ratio badge (such as 2R + 1Y).</p>
+            </div>
+            <div class="loop-step loop-step--emerald">
+              <span class="kicker" style="color:#059669;">Unlock</span>
+              <strong>1.8s Emerald Advance</strong>
+              <p>Exact hex match flashes green, plays an ascending chime, fills the progress bar, and moves forward.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="doc-section" id="gdd-progression">
+        <p class="kicker">Game Design · Progression</p>
+        <h2>Clockwise RYB Mastery</h2>
+        <div class="lab-card">
+          <p style="margin:0 0 16px;font-size:14.5px;color:#52525b;">Levels follow the 12-wedge wheel clockwise before culminating in Steel, which requires one bead of every primary pigment at once (1R + 1B + 1Y).</p>
+          <div class="swatch-grid tnum">
+            <div class="swatch-tile" style="background:#ef4444;"><strong>1 · Red</strong><span>1R</span></div>
+            <div class="swatch-tile" style="background:#f97316;"><strong>2 · Red-Orange</strong><span>2R + 1Y</span></div>
+            <div class="swatch-tile" style="background:#fb923c;color:#18181b;"><strong>3 · Orange</strong><span>1R + 1Y</span></div>
+            <div class="swatch-tile" style="background:#fbbf24;color:#18181b;"><strong>4 · Yellow-Orange</strong><span>1R + 2Y</span></div>
+            <div class="swatch-tile" style="background:#facc15;color:#18181b;"><strong>5 · Yellow</strong><span>1Y</span></div>
+            <div class="swatch-tile" style="background:#bef264;color:#18181b;"><strong>6 · Yellow-Green</strong><span>2Y + 1B</span></div>
+            <div class="swatch-tile" style="background:#4ade80;color:#18181b;"><strong>7 · Green</strong><span>1Y + 1B</span></div>
+            <div class="swatch-tile" style="background:#2dd4bf;color:#18181b;"><strong>8 · Blue-Green</strong><span>1Y + 2B</span></div>
+            <div class="swatch-tile" style="background:#3b82f6;"><strong>9 · Blue</strong><span>1B</span></div>
+            <div class="swatch-tile" style="background:#6366f1;"><strong>10 · Blue-Violet</strong><span>2B + 1R</span></div>
+            <div class="swatch-tile" style="background:#a855f7;"><strong>11 · Violet</strong><span>1B + 1R</span></div>
+            <div class="swatch-tile" style="background:#db2777;"><strong>12 · Red-Violet</strong><span>1B + 2R</span></div>
+            <div class="swatch-tile" style="background:#52525b;"><strong>13 · Steel</strong><span>1R + 1B + 1Y</span></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="doc-section" id="gdd-audio">
+        <p class="kicker">Sensory Feedback</p>
+        <h2>Web Audio &amp; Haptic Detents</h2>
+        <div class="lab-card">
+          <div class="audio-row">
+            <button type="button" class="pill-btn pill-dark" id="play-click-btn">Play Dial Detent (150Hz)</button>
+            <button type="button" class="pill-btn pill-emerald" id="play-solve-btn">Play Unlock Chime (523 -> 880Hz)</button>
+            <span class="tnum" id="audio-status" style="font-size:12px;color:var(--ink-secondary);">Ready · Web Audio API</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- PART B: LIVING VISUAL DESIGN SYSTEM -->
+      <section class="doc-section" id="ds-surfaces">
+        <p class="kicker">Surfaces</p>
+        <h2>Studio Paper Meets Machined Zinc</h2>
+        <div class="lab-card">
+          <div class="surface-row tnum">
+            <div class="surface-box" style="background:#ffffff;border:1px solid #e4e4e7;">
+              <strong>Studio Canvas</strong>
+              <span style="font-size:12px;color:#71717a;">#ffffff · High-key daylight base</span>
+            </div>
+            <div class="surface-box" style="background:linear-gradient(180deg,#f4f4f5,#e4e4e7);border:2px solid #d4d4d8;">
+              <strong>Lock Casing</strong>
+              <span style="font-size:12px;color:#52525b;">40px radius · Brushed zinc</span>
+            </div>
+            <div class="surface-box" style="background:#27272a;border:2px solid #3f3f46;color:#ffffff;">
+              <strong>Tumbler Drum &amp; Slot</strong>
+              <span style="font-size:12px;color:#a1a1aa;">#27272a over #09090b recessed well</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="doc-section" id="ds-colors">
+        <p class="kicker">Tokens</p>
+        <h2>Primary Pigments &amp; Solve State</h2>
+        <div class="lab-card">
+          <div class="swatch-grid-4 tnum">
+            <div class="swatch-tile" style="background:#ef4444;"><strong>Red Pigment</strong><span>#ef4444</span></div>
+            <div class="swatch-tile" style="background:#facc15;color:#18181b;"><strong>Yellow Pigment</strong><span>#facc15</span></div>
+            <div class="swatch-tile" style="background:#3b82f6;"><strong>Blue Pigment</strong><span>#3b82f6</span></div>
+            <div class="swatch-tile" style="background:#10b981;"><strong>Unlock Emerald</strong><span>#10b981</span></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="doc-section" id="ds-type">
+        <p class="kicker">Typography &amp; Radii</p>
+        <h2>Compact Scale &amp; Nested Radii</h2>
+        <div class="lab-card">
+          <div class="type-row">
+            <span style="font-size:24px;font-weight:800;font-style:italic;letter-spacing:-0.025em;">CHROMALOCK</span>
+            <span class="tnum" style="font-size:12px;color:var(--ink-secondary);">App Title · 24px / 800 Italic</span>
+          </div>
+          <div class="type-row">
+            <span style="font-size:12px;font-weight:500;letter-spacing:0.1em;color:var(--ink-secondary);">SPECTRAL CALIBRATION</span>
+            <span class="tnum" style="font-size:12px;color:var(--ink-secondary);">Eyebrow · 12px / 500 Uppercase</span>
+          </div>
+          <div class="type-row">
+            <span class="tnum" style="font-size:11px;font-weight:700;padding:2px 8px;background:#f4f4f5;border-radius:6px;">2R + 1Y · TERTIARY</span>
+            <span class="tnum" style="font-size:12px;color:var(--ink-secondary);">Formula Chip · Mono Tabular</span>
+          </div>
+          <div class="type-row">
+            <span class="tnum" style="font-size:13px;">40px casing -> 32px strip -> 24px wheel -> 16px drum -> 12px slot</span>
+            <span class="tnum" style="font-size:12px;color:var(--ink-secondary);">Concentric Radius Ladder</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="doc-section" id="ds-ux">
+        <p class="kicker">Learning Through Play</p>
+        <h2>Why Gamify Color Theory This Way</h2>
+        <div class="prose-card">
+          <p>Color theory is easy to forget when taught with static charts or decimal sliders. Placing three <span class="hl-red">discrete mechanical dials</span> inside dark charcoal wells turns color relationships into clear visual ratios: two parts Red plus one part Yellow clicks together before learners ever have to memorize the word Tertiary.</p>
+          <p>Keeping the surrounding canvas <span class="hl-emerald">pure studio white</span> stops nearby dark UI from distorting shade perception, while zero timers and the gentle 1.8-second emerald unlock window reward exploration until every shade around the twelve-part wheel feels intuitive.</p>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    (() => {
+      const statusEl = document.getElementById('audio-status');
+      function playTone(mode) {
+        try {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) { if (statusEl) statusEl.textContent = 'Web Audio unavailable'; return; }
+          const ctx = new AC();
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          if (mode === 'solve') {
+            osc.frequency.setValueAtTime(523.25, ctx.currentTime);
+            osc.frequency.exponentialRampToValueAtTime(880, ctx.currentTime + 0.1);
+            gain.gain.setValueAtTime(0.1, ctx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.4);
+            osc.connect(gain); gain.connect(ctx.destination);
+            osc.start(); osc.stop(ctx.currentTime + 0.4);
+            if (statusEl) statusEl.textContent = 'Played unlock chime (523Hz -> 880Hz, 400ms)';
+          } else {
+            osc.frequency.setValueAtTime(150, ctx.currentTime);
+            gain.gain.setValueAtTime(0.05, ctx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.1);
+            osc.connect(gain); gain.connect(ctx.destination);
+            osc.start(); osc.stop(ctx.currentTime + 0.1);
+            if (statusEl) statusEl.textContent = 'Played dial detent (150Hz, 100ms)';
+          }
+        } catch (e) {
+          if (statusEl) statusEl.textContent = 'Audio blocked until interaction';
+        }
+      }
+
+      document.getElementById('play-click-btn')?.addEventListener('click', () => playTone('tap'));
+      document.getElementById('play-solve-btn')?.addEventListener('click', () => playTone('solve'));
+
+      const sideLinks = Array.from(document.querySelectorAll('.side-link'));
+      if ('IntersectionObserver' in window) {
+        const obs = new IntersectionObserver((entries) => {
+          entries.forEach((e) => {
+            if (e.isIntersecting) {
+              const href = `#${e.target.id}`;
+              sideLinks.forEach((a) => a.classList.toggle('active', a.getAttribute('href') === href));
+            }
+          });
+        }, { rootMargin: '-20% 0px -65% 0px' });
+        document.querySelectorAll('.doc-section').forEach((s) => obs.observe(s));
+      }
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,46 @@
+:root {
+  /* Palette (Exact App Tokens from src/index.css) */
+  --cs-canvas: #000000;
+  --cs-night-zenith: #02040a;
+  --cs-night-horizon: #060812;
+  --cs-astro-zenith: #09112a;
+  --cs-nautical-zenith: #182d55;
+  --cs-civil-horizon: #ffb37c;
+  --cs-day-zenith: #3b7ddd;
+
+  /* Frosted Glass Materials */
+  --glass-bg: rgba(120, 120, 128, 0.24);
+  --glass-border: rgba(255, 255, 255, 0.22);
+  --glass-highlight: rgba(255, 255, 255, 0.38);
+  --glass-shadow: 0 8px 32px rgba(0, 0, 0, 0.22);
+  --glass-blur: blur(28px) saturate(180%);
+
+  /* Sheet & Group Surfaces */
+  --sheet-bg: rgba(28, 28, 30, 0.62);
+  --sheet-blur: blur(40px) saturate(180%);
+  --group-bg: rgba(255, 255, 255, 0.08);
+  --fill-control: rgba(118, 118, 128, 0.24);
+
+  /* Ink & Separators */
+  --label: rgba(255, 255, 255, 0.96);
+  --label-2: rgba(235, 235, 245, 0.6);
+  --label-3: rgba(235, 235, 245, 0.3);
+  --separator: rgba(255, 255, 255, 0.12);
+
+  /* Functional Accents */
+  --accent: #0a84ff;
+  --success: #30d158;
+  --host-crown: #ffd60a;
+  --destructive: #ff453a;
+
+  /* Radii & Motion */
+  --r-sheet: 28px;
+  --r-card: 20px;
+  --r-group: 16px;
+  --r-segment: 9px;
+  --ease-ios: cubic-bezier(0.32, 0.72, 0, 1);
+
+  /* Font Stacks */
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", system-ui, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+}

@@ -1,0 +1,3551 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>SkyGrid · Feel the Sky Through Your Screen</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%232e4a7d'/%3E%3Cstop offset='100%25' stop-color='%23d47f45'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='18' fill='url(%23g)'/%3E%3Ccircle cx='32' cy='40' r='8' fill='%23fff4df' fill-opacity='0.9'/%3E%3C/svg%3E" />
+<meta name="description" content="SkyGrid UI/UX Case Study: Ambient atmospheric display translating live weather, solar elevation, and climate baselines into a living procedural field." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+<style>
+  /* ==========================================================================
+     SKYGRID DESIGN TOKENS & GALLERY SYSTEM
+     ========================================================================== */
+  :root {
+    /* Gallery editorial surfaces */
+    --paper: #f7f6f2;
+    --paper-elevated: #ffffff;
+    --paper-card: rgba(255, 255, 255, 0.68);
+    --ink: #10141b;
+    --ink-soft: #434b59;
+    --muted: #6f7785;
+    --line: rgba(16, 20, 27, 0.10);
+    --line-strong: rgba(16, 20, 27, 0.18);
+
+    /* Dark atmospheric stages */
+    --stage-deep: #091021;
+    --stage-obsidian: #0c1018;
+    --stage-panel: #121824;
+    --stage-border: rgba(255, 255, 255, 0.11);
+
+    /* SkyGrid Solar Anchor Palette */
+    --sky-night: #091021;
+    --sky-blue: #3c80c7;
+    --sky-atmo: #a8dce7;
+    --sky-sun: #f3a35b;
+    --sky-coral: #e65a48;
+    --sky-twilight: #51467b;
+    --sky-cloud: #dfe7e2;
+
+    /* iOS Glass UI Tokens (from SkyGrid src/index.css) */
+    --glass-bg: rgba(120, 120, 128, 0.24);
+    --glass-border: rgba(255, 255, 255, 0.22);
+    --glass-highlight: rgba(255, 255, 255, 0.36);
+    --sheet-bg: rgba(24, 26, 32, 0.72);
+    --ios-accent: #0a84ff;
+
+    /* Motion & Layout */
+    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+    --ease-ios: cubic-bezier(0.32, 0.72, 0, 1);
+    --max: 1240px;
+    --r-stage: 32px;
+    --r-card: 24px;
+    --r-control: 14px;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+
+  html {
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", system-ui, sans-serif;
+    line-height: 1.5;
+    overflow-x: hidden;
+  }
+
+  img, canvas { display: block; max-width: 100%; }
+  button, input, select { font: inherit; color: inherit; }
+  a { color: inherit; text-decoration: none; }
+
+  .tnum { font-variant-numeric: tabular-nums; }
+  .container { width: min(var(--max), calc(100% - 56px)); margin: 0 auto; }
+
+  /* Focus ring */
+  :focus-visible {
+    outline: 2px solid var(--sky-blue);
+    outline-offset: 2px;
+  }
+
+  /* ==========================================================================
+     SCROLL REVEAL CHOREOGRAPHY (GPU-composited only)
+     ========================================================================== */
+  .reveal {
+    opacity: 0;
+    transform: translate3d(0, 22px, 0);
+    transition: opacity 700ms var(--ease-out), transform 700ms var(--ease-out);
+  }
+  .reveal.in-view {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+  .reveal-delay-1 { transition-delay: 80ms; }
+  .reveal-delay-2 { transition-delay: 160ms; }
+  .reveal-delay-3 { transition-delay: 240ms; }
+
+  /* ==========================================================================
+     TYPOGRAPHY
+     ========================================================================== */
+  h1, h2, h3, p { margin-top: 0; }
+
+  .kicker {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  h1 {
+    font-size: clamp(46px, 8.2vw, 122px);
+    line-height: 0.89;
+    letter-spacing: -0.068em;
+    font-weight: 540;
+    margin-bottom: 20px;
+  }
+
+  h2 {
+    font-size: clamp(32px, 4.6vw, 66px);
+    line-height: 0.94;
+    letter-spacing: -0.055em;
+    font-weight: 550;
+    margin-bottom: 0;
+  }
+
+  h3 {
+    font-size: 19px;
+    line-height: 1.15;
+    letter-spacing: -0.025em;
+    font-weight: 600;
+  }
+
+  .section-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 24px;
+    margin-bottom: 34px;
+    flex-wrap: wrap;
+  }
+
+  .section-head .meta-note {
+    font-size: 12px;
+    color: var(--muted);
+    letter-spacing: 0.02em;
+    max-width: 300px;
+    text-align: right;
+  }
+
+  section { padding: 88px 0; }
+
+  /* ==========================================================================
+     STICKY GALLERY BAR
+     ========================================================================== */
+  .sticky-nav {
+    position: fixed;
+    bottom: 18px;
+    left: 50%;
+    transform: translate3d(-50%, 18px, 0);
+    z-index: 60;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 8px 6px 14px;
+    border-radius: 999px;
+    background: rgba(16, 20, 27, 0.78);
+    backdrop-filter: blur(22px) saturate(180%);
+    -webkit-backdrop-filter: blur(22px) saturate(180%);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    box-shadow: 0 12px 36px rgba(0, 0, 0, 0.24);
+    color: rgba(255, 255, 255, 0.92);
+    font-size: 11px;
+    letter-spacing: 0.04em;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 280ms var(--ease-out), transform 280ms var(--ease-out);
+  }
+  .sticky-nav.visible {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translate3d(-50%, 0, 0);
+  }
+  .sticky-brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    font-size: 10px;
+    padding-right: 10px;
+    border-right: 1px solid rgba(255, 255, 255, 0.14);
+  }
+  .live-orb {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--sky-sun);
+    box-shadow: 0 0 12px var(--sky-sun);
+    animation: orbPulse 3.2s ease-in-out infinite;
+  }
+  @keyframes orbPulse {
+    0%, 100% { transform: scale(1); opacity: 0.9; }
+    50% { transform: scale(1.28); opacity: 1; }
+  }
+  .sticky-links {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+  }
+  .sticky-links a {
+    padding: 6px 10px;
+    border-radius: 999px;
+    color: rgba(255, 255, 255, 0.68);
+    transition: color 160ms ease, background 160ms ease;
+    white-space: nowrap;
+  }
+  .sticky-links a:hover {
+    color: #fff;
+    background: rgba(255, 255, 255, 0.10);
+  }
+  .motion-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 11px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    background: rgba(255, 255, 255, 0.08);
+    color: #fff;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.09em;
+    cursor: pointer;
+    transition: transform 120ms var(--ease-out), background 160ms ease;
+    white-space: nowrap;
+  }
+  .motion-pill:hover { background: rgba(255, 255, 255, 0.16); }
+  .motion-pill:active { transform: scale(0.96); }
+  .motion-pill .dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #30d158;
+  }
+  body.motion-paused .motion-pill .dot { background: #ff9f0a; }
+
+  /* ==========================================================================
+     HERO · FULL-BLEED LIVING ATMOSPHERE
+     ========================================================================== */
+  .hero {
+    min-height: 100svh;
+    padding: 20px 0 36px;
+    display: flex;
+    flex-direction: column;
+  }
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    padding-bottom: 16px;
+  }
+  .topbar-sub {
+    text-align: right;
+    white-space: nowrap;
+  }
+  .brand {
+    font-weight: 800;
+    color: var(--ink);
+    letter-spacing: 0.08em;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+  }
+  .brand-mark {
+    width: 18px;
+    height: 18px;
+    border-radius: 5px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.5px;
+    padding: 2px;
+    background: var(--ink);
+  }
+  .brand-mark span { border-radius: 1px; }
+
+  .hero-stage {
+    position: relative;
+    flex: 1;
+    min-height: min(78vh, 780px);
+    border-radius: var(--r-stage);
+    overflow: hidden;
+    background: var(--stage-deep);
+    box-shadow: 0 36px 90px rgba(9, 16, 33, 0.18);
+    isolation: isolate;
+  }
+  .hero-stage canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .hero-scrim {
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(180deg, rgba(6, 10, 22, 0.12) 0%, transparent 38%, rgba(6, 10, 22, 0.42) 100%);
+    pointer-events: none;
+  }
+  .hero-grain {
+    position: absolute;
+    inset: 0;
+    opacity: 0.065;
+    mix-blend-mode: overlay;
+    pointer-events: none;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.55'/%3E%3C/svg%3E");
+  }
+
+  .hero-top-pills {
+    position: absolute;
+    top: 26px;
+    left: 28px;
+    right: 28px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    z-index: 3;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .glass-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 14px;
+    border-radius: 999px;
+    background: rgba(15, 19, 30, 0.28);
+    backdrop-filter: blur(18px) saturate(170%);
+    -webkit-backdrop-filter: blur(18px) saturate(170%);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    color: rgba(255, 255, 255, 0.94);
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background 180ms ease, transform 120ms var(--ease-out);
+  }
+  .glass-chip:hover { background: rgba(15, 19, 30, 0.44); }
+  .glass-chip:active { transform: scale(0.97); }
+
+  .hero-copy {
+    position: absolute;
+    left: clamp(28px, 5.5vw, 76px);
+    right: clamp(28px, 5.5vw, 76px);
+    bottom: clamp(30px, 6vw, 74px);
+    z-index: 3;
+    color: #ffffff;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 32px;
+    flex-wrap: wrap;
+  }
+  .hero-copy .kicker {
+    color: rgba(255, 255, 255, 0.78);
+    margin-bottom: 18px;
+  }
+  .hero-copy h1 {
+    margin-bottom: 0;
+    text-shadow: 0 12px 42px rgba(6, 10, 22, 0.22);
+  }
+  .hero-sub-cluster {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 14px;
+  }
+  .hero-meta {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+  .pill {
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    color: rgba(255, 255, 255, 0.95);
+    padding: 8px 13px;
+    border-radius: 999px;
+    font-size: 10px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.11em;
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    background: rgba(255, 255, 255, 0.08);
+  }
+
+  /* Hero staggered entrance */
+  .hero-anim {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0);
+    animation: heroRise 900ms var(--ease-out) forwards;
+  }
+  .hero-anim-1 { animation-delay: 80ms; }
+  .hero-anim-2 { animation-delay: 180ms; }
+  .hero-anim-3 { animation-delay: 300ms; }
+  @keyframes heroRise {
+    to { opacity: 1; transform: translate3d(0, 0, 0); }
+  }
+
+  /* ==========================================================================
+     01 · THE FIELD (TRIPTYCH + LIVE CURSOR PROBE)
+     ========================================================================== */
+  .field-triptych {
+    display: grid;
+    grid-template-columns: 1.45fr 1fr;
+    gap: 14px;
+  }
+  .sky-plate {
+    position: relative;
+    border-radius: 28px;
+    overflow: hidden;
+    background: var(--stage-deep);
+    box-shadow: 0 24px 60px rgba(9, 16, 33, 0.10);
+  }
+  .sky-plate.tall { min-height: 600px; cursor: crosshair; }
+  .sky-plate.stacked-top,
+  .sky-plate.stacked-bottom { min-height: 293px; }
+  .plate-stack {
+    display: grid;
+    grid-template-rows: 1fr 1fr;
+    gap: 14px;
+  }
+  .sky-plate canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .plate-overlay {
+    position: absolute;
+    inset: 0;
+    padding: 22px 24px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    pointer-events: none;
+    color: #fff;
+    background: linear-gradient(180deg, rgba(5, 8, 18, 0.16) 0%, transparent 28%, transparent 72%, rgba(5, 8, 18, 0.30) 100%);
+  }
+  .plate-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    align-self: flex-start;
+    padding: 6px 11px;
+    border-radius: 999px;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    background: rgba(0, 0, 0, 0.24);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    backdrop-filter: blur(12px);
+  }
+  .plate-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    font-size: 10px;
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.88);
+  }
+  .probe-ring {
+    position: absolute;
+    width: 24px;
+    height: 24px;
+    margin: -12px 0 0 -12px;
+    border-radius: 50%;
+    border: 1.5px solid rgba(255, 255, 255, 0.92);
+    box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.14);
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 180ms ease;
+    z-index: 4;
+  }
+  .probe-ring::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 4px;
+    height: 4px;
+    margin: -2px 0 0 -2px;
+    border-radius: 50%;
+    background: #fff;
+  }
+
+  /* ==========================================================================
+     02 · SOLAR CYCLE (INTERACTIVE 8-PHASE RIBBON + HORIZON STAGE)
+     ========================================================================== */
+  .cycle-ribbon {
+    display: flex;
+    gap: 6px;
+    height: 360px;
+    border-radius: 28px;
+    padding: 6px;
+    background: var(--stage-obsidian);
+    box-shadow: 0 24px 64px rgba(9, 16, 33, 0.12);
+  }
+  .cycle-slice {
+    flex: 1 1 0;
+    position: relative;
+    border-radius: 20px;
+    overflow: hidden;
+    cursor: pointer;
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    transition: flex 420ms var(--ease-out), transform 220ms var(--ease-out), border-color 220ms ease;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: 18px 14px;
+    color: #fff;
+    min-width: 0;
+  }
+  .cycle-slice:hover,
+  .cycle-slice.active {
+    flex: 2.35 1 0;
+    border-color: rgba(255, 255, 255, 0.42);
+  }
+  .cycle-slice .slice-time {
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    opacity: 0.72;
+    margin-bottom: 4px;
+    white-space: nowrap;
+  }
+  .cycle-slice .slice-name {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .cycle-slice .slice-elev {
+    font-size: 10px;
+    opacity: 0;
+    transform: translateY(6px);
+    transition: opacity 240ms ease, transform 240ms var(--ease-out);
+    margin-top: 6px;
+    color: rgba(255, 255, 255, 0.85);
+    white-space: nowrap;
+  }
+  .cycle-slice:hover .slice-elev,
+  .cycle-slice.active .slice-elev {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .cycle-horizon-preview {
+    margin-top: 14px;
+    height: 190px;
+    border-radius: 24px;
+    position: relative;
+    overflow: hidden;
+    background: var(--stage-deep);
+  }
+  .cycle-horizon-preview canvas {
+    width: 100%;
+    height: 100%;
+  }
+  .horizon-hud {
+    position: absolute;
+    inset: 18px 24px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    pointer-events: none;
+    color: #fff;
+  }
+  .horizon-phase-title {
+    font-size: clamp(22px, 3vw, 34px);
+    font-weight: 550;
+    letter-spacing: -0.04em;
+    line-height: 1;
+  }
+  .horizon-swatches {
+    display: flex;
+    gap: 6px;
+  }
+  .horizon-swatch {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    border: 1.5px solid rgba(255, 255, 255, 0.35);
+    transition: background 300ms ease;
+  }
+
+  /* ==========================================================================
+     03 · FIELD → GRID MORPH (SYNCHRONIZED LIVE RESOLUTIONS)
+     ========================================================================== */
+  .morph-stage {
+    background: var(--stage-obsidian);
+    border-radius: var(--r-stage);
+    padding: 28px;
+    color: #fff;
+    box-shadow: 0 32px 80px rgba(9, 16, 33, 0.16);
+  }
+  .morph-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 22px;
+    flex-wrap: wrap;
+  }
+  .seg-dark {
+    display: inline-flex;
+    padding: 4px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    gap: 4px;
+  }
+  .seg-dark button {
+    border: 0;
+    background: transparent;
+    color: rgba(255, 255, 255, 0.65);
+    padding: 7px 14px;
+    border-radius: 9px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background 180ms ease, color 180ms ease, transform 100ms ease;
+  }
+  .seg-dark button:active { transform: scale(0.96); }
+  .seg-dark button.active {
+    background: #fff;
+    color: var(--ink);
+  }
+
+  .morph-trio {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+  }
+  .morph-card {
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    border-radius: 22px;
+    padding: 12px;
+  }
+  .morph-viewport {
+    aspect-ratio: 1 / 1;
+    border-radius: 15px;
+    overflow: hidden;
+    background: #060a14;
+    position: relative;
+  }
+  .morph-viewport canvas {
+    width: 100%;
+    height: 100%;
+  }
+  .sky-grid-matrix {
+    width: 100%;
+    height: 100%;
+    display: grid;
+    gap: 2px;
+    background: #050811;
+  }
+  .sky-grid-matrix .cell {
+    border-radius: 3px;
+    transition: background 220ms ease-out;
+  }
+  .morph-label {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 6px 4px;
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.68);
+  }
+  .morph-label strong { color: #fff; font-weight: 600; }
+
+  /* ==========================================================================
+     04 · INTERACTIVE SKYENGINE STUDIO
+     ========================================================================== */
+  .studio-shell {
+    background: var(--stage-obsidian);
+    border-radius: var(--r-stage);
+    padding: 20px;
+    color: #fff;
+    box-shadow: 0 36px 90px rgba(9, 16, 33, 0.18);
+  }
+  .city-strip {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding-bottom: 14px;
+    scrollbar-width: none;
+  }
+  .city-strip::-webkit-scrollbar { display: none; }
+  .city-pill {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 15px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: rgba(255, 255, 255, 0.04);
+    color: rgba(255, 255, 255, 0.78);
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 180ms ease, color 180ms ease, border-color 180ms ease, transform 100ms ease;
+  }
+  .city-pill:hover { background: rgba(255, 255, 255, 0.10); color: #fff; }
+  .city-pill:active { transform: scale(0.97); }
+  .city-pill.active {
+    background: #ffffff;
+    color: var(--ink);
+    border-color: #ffffff;
+    font-weight: 600;
+  }
+  .city-pill .temp { opacity: 0.65; font-size: 11px; }
+
+  .studio-stage {
+    position: relative;
+    height: min(68vh, 660px);
+    min-height: 460px;
+    border-radius: 24px;
+    overflow: hidden;
+    background: #060a14;
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    cursor: crosshair;
+  }
+  .studio-stage canvas,
+  .studio-stage .studio-grid-view {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .studio-grid-view {
+    display: grid;
+    gap: 3px;
+    padding: 4px;
+    background: #050811;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 280ms var(--ease-out);
+  }
+  .studio-stage.mode-grid .studio-grid-view {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .studio-stage.mode-grid canvas { opacity: 0; }
+  .studio-grid-view .cell {
+    border-radius: 4px;
+    transition: transform 200ms var(--ease-out), filter 200ms ease;
+  }
+  .studio-grid-view .cell:hover {
+    transform: scale(1.04);
+    filter: brightness(1.12);
+    z-index: 2;
+  }
+
+  .studio-grid-lines {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 260ms ease;
+    z-index: 3;
+  }
+  .studio-grid-lines.visible { opacity: 1; }
+  .studio-grid-lines span {
+    border-right: 1px solid rgba(255, 255, 255, 0.14);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+  }
+
+  .studio-hud-top {
+    position: absolute;
+    top: 18px;
+    left: 18px;
+    right: 18px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    z-index: 5;
+    pointer-events: none;
+  }
+  .studio-pills {
+    display: flex;
+    gap: 7px;
+    flex-wrap: wrap;
+  }
+  .hud-pill {
+    padding: 7px 12px;
+    border-radius: 999px;
+    background: rgba(8, 12, 22, 0.36);
+    border: 1px solid rgba(255, 255, 255, 0.20);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.10em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.92);
+    white-space: nowrap;
+  }
+  .studio-fs-btn {
+    pointer-events: auto;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    background: rgba(10, 14, 24, 0.36);
+    backdrop-filter: blur(14px);
+    color: #fff;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    transition: background 180ms ease, transform 120ms var(--ease-out);
+  }
+  .studio-fs-btn:hover { background: rgba(255, 255, 255, 0.18); }
+  .studio-fs-btn:active { transform: scale(0.94); }
+
+  .studio-probe-badge {
+    position: absolute;
+    bottom: 18px;
+    left: 18px;
+    right: 18px;
+    width: fit-content;
+    max-width: calc(100% - 36px);
+    z-index: 5;
+    padding: 8px 14px;
+    border-radius: 14px;
+    background: rgba(8, 12, 22, 0.48);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    backdrop-filter: blur(16px);
+    font-size: 11px;
+    color: rgba(255, 255, 255, 0.92);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    pointer-events: none;
+    min-height: 36px;
+    white-space: nowrap;
+    overflow: hidden;
+  }
+  #studioProbeText {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .probe-swatch {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.45);
+    flex-shrink: 0;
+  }
+
+  .studio-controls {
+    display: grid;
+    grid-template-columns: 1.35fr 1fr 1fr 1fr 1fr;
+    gap: 10px;
+    margin-top: 12px;
+  }
+  .ctrl-card {
+    background: #141a26;
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    border-radius: 16px;
+    padding: 13px 14px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .ctrl-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #8b95a7;
+  }
+  .ctrl-head output {
+    color: #fff;
+    font-size: 11px;
+    letter-spacing: 0.04em;
+  }
+
+  input[type="range"].sky-slider {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 22px;
+    background: transparent;
+    cursor: pointer;
+    margin: 0;
+  }
+  input[type="range"].sky-slider::-webkit-slider-runnable-track {
+    height: 4px;
+    border-radius: 99px;
+    background: rgba(255, 255, 255, 0.18);
+  }
+  input[type="range"].sky-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: #fff;
+    margin-top: -6px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+    transition: transform 120ms ease;
+  }
+  input[type="range"].sky-slider:active::-webkit-slider-thumb { transform: scale(1.16); }
+
+  .mini-seg {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
+    gap: 4px;
+    background: rgba(255, 255, 255, 0.05);
+    padding: 3px;
+    border-radius: 10px;
+  }
+  .mini-seg button {
+    border: 0;
+    border-radius: 7px;
+    padding: 6px 4px;
+    font-size: 10px;
+    font-weight: 600;
+    background: transparent;
+    color: #939eb0;
+    cursor: pointer;
+    transition: background 150ms ease, color 150ms ease;
+  }
+  .mini-seg button.active {
+    background: #f2f5f9;
+    color: #10141b;
+  }
+
+  .palette-dots {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+  }
+  .pal-btn {
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 9px;
+    padding: 6px 4px;
+    background: rgba(255, 255, 255, 0.04);
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    font-size: 9px;
+    color: rgba(255, 255, 255, 0.72);
+    transition: border-color 160ms ease, background 160ms ease;
+  }
+  .pal-btn.active {
+    border-color: rgba(255, 255, 255, 0.65);
+    background: rgba(255, 255, 255, 0.14);
+    color: #fff;
+  }
+  .pal-swatch {
+    width: 100%;
+    height: 10px;
+    border-radius: 99px;
+  }
+
+  /* ==========================================================================
+     05 · INTERACTIVE APP SHOWCASE (IPHONE + REAL SKYGRID GLASS UI)
+     ========================================================================== */
+  .app-showcase {
+    display: grid;
+    grid-template-columns: 1.05fr 0.95fr;
+    gap: 36px;
+    align-items: center;
+  }
+  .phone-stage {
+    background: #0b0f18;
+    border-radius: var(--r-stage);
+    padding: 46px 24px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 32px 84px rgba(9, 16, 33, 0.16);
+  }
+  .phone-ambient-glow {
+    position: absolute;
+    width: 420px;
+    height: 420px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(243, 163, 91, 0.22), rgba(60, 128, 199, 0.14) 50%, transparent 72%);
+    filter: blur(36px);
+    pointer-events: none;
+  }
+  .iphone-bezel {
+    position: relative;
+    z-index: 2;
+    width: min(334px, 100%);
+    aspect-ratio: 9 / 19.3;
+    border-radius: 48px;
+    padding: 11px;
+    background: linear-gradient(145deg, #272c37, #11141a);
+    box-shadow:
+      0 32px 72px rgba(0, 0, 0, 0.55),
+      inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+  }
+  .iphone-screen {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    border-radius: 38px;
+    overflow: hidden;
+    background: #050811;
+    cursor: pointer;
+    user-select: none;
+  }
+  .iphone-screen canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .dynamic-island {
+    position: absolute;
+    top: 12px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 96px;
+    height: 26px;
+    border-radius: 999px;
+    background: #000;
+    z-index: 12;
+  }
+  .ios-top-actions {
+    position: absolute;
+    top: 48px;
+    right: 14px;
+    display: flex;
+    gap: 8px;
+    z-index: 10;
+    transition: opacity 280ms var(--ease-ios), transform 280ms var(--ease-ios);
+  }
+  .ios-glass-btn {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: rgba(120, 120, 128, 0.28);
+    backdrop-filter: blur(20px) saturate(180%);
+    -webkit-backdrop-filter: blur(20px) saturate(180%);
+    border: 0.5px solid rgba(255, 255, 255, 0.26);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 6px 18px rgba(0, 0, 0, 0.22);
+    color: #fff;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    transition: transform 120ms ease, background 160ms ease;
+  }
+  .ios-glass-btn:active { transform: scale(0.92); }
+
+  /* WeatherHUD inside iPhone */
+  .ios-hud {
+    position: absolute;
+    left: 12px;
+    right: 12px;
+    bottom: 14px;
+    z-index: 10;
+    border-radius: 26px;
+    background: rgba(16, 18, 26, 0.48);
+    backdrop-filter: blur(28px) saturate(180%);
+    -webkit-backdrop-filter: blur(28px) saturate(180%);
+    border: 0.5px solid rgba(255, 255, 255, 0.22);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 18px 42px rgba(0, 0, 0, 0.36);
+    color: #fff;
+    padding: 10px 14px 14px;
+    transition: opacity 320ms var(--ease-ios), transform 320ms var(--ease-ios);
+  }
+  .iphone-screen.hud-hidden .ios-hud,
+  .iphone-screen.hud-hidden .ios-top-actions {
+    opacity: 0;
+    transform: translateY(14px);
+    pointer-events: none;
+  }
+  .iphone-screen.hud-hidden .ios-top-actions {
+    transform: translateY(-10px);
+  }
+  .hud-grabber {
+    width: 34px;
+    height: 3.5px;
+    border-radius: 99px;
+    background: rgba(255, 255, 255, 0.28);
+    margin: 0 auto 10px;
+  }
+  .hud-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+  }
+  .hud-city { font-size: 15px; font-weight: 700; letter-spacing: -0.02em; }
+  .hud-sub { font-size: 10px; color: rgba(235, 235, 245, 0.65); }
+  .hud-phase-badge {
+    padding: 4px 9px;
+    border-radius: 99px;
+    background: rgba(255, 255, 255, 0.12);
+    border: 0.5px solid rgba(255, 255, 255, 0.18);
+    font-size: 9px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+  .hud-temp-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin: 10px 0;
+  }
+  .hud-temp {
+    font-size: 38px;
+    font-weight: 700;
+    letter-spacing: -0.05em;
+    line-height: 1;
+  }
+  .hud-cond { font-size: 11px; color: rgba(255, 255, 255, 0.85); text-align: right; }
+  .hud-hourly {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 4px;
+    background: rgba(255, 255, 255, 0.07);
+    border: 0.5px solid rgba(255, 255, 255, 0.10);
+    border-radius: 14px;
+    padding: 8px 6px;
+    text-align: center;
+    font-size: 10px;
+  }
+  .hud-hourly .hr-col { display: flex; flex-direction: column; gap: 4px; align-items: center; }
+  .hud-hourly .hr-col.now { background: rgba(255, 255, 255, 0.14); border-radius: 9px; padding: 3px 0; }
+  .hud-hourly .hr-t { color: rgba(255, 255, 255, 0.62); font-size: 9px; }
+  .hud-hourly .hr-v { font-weight: 700; }
+
+  .hud-metrics {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    margin-top: 8px;
+  }
+  .hud-metric {
+    background: rgba(255, 255, 255, 0.06);
+    border-radius: 12px;
+    padding: 7px 8px;
+    font-size: 9px;
+    color: rgba(235, 235, 245, 0.65);
+  }
+  .hud-metric strong { display: block; color: #fff; font-size: 12px; margin-top: 2px; }
+
+  .ios-hud.compact .hud-hourly,
+  .ios-hud.compact .hud-metrics { display: none; }
+  .ios-hud.compact .hud-temp-row { margin: 6px 0 2px; }
+  .ios-hud.compact .hud-temp { font-size: 28px; }
+
+  /* Settings Sheet Slide-In inside iPhone */
+  .ios-sheet {
+    position: absolute;
+    inset: 44px 8px 8px 8px;
+    z-index: 11;
+    border-radius: 28px;
+    background: rgba(24, 24, 28, 0.78);
+    backdrop-filter: blur(36px) saturate(180%);
+    -webkit-backdrop-filter: blur(36px) saturate(180%);
+    border: 0.5px solid rgba(255, 255, 255, 0.22);
+    color: #fff;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    transform: translateY(108%);
+    transition: transform 380ms var(--ease-ios);
+  }
+  .iphone-screen.sheet-open .ios-sheet { transform: translateY(0); }
+  .sheet-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 8px;
+    border-bottom: 0.5px solid rgba(255, 255, 255, 0.12);
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .sheet-group {
+    background: rgba(255, 255, 255, 0.08);
+    border-radius: 14px;
+    padding: 10px 12px;
+    font-size: 11px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .sheet-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: rgba(255, 255, 255, 0.88);
+  }
+  .sheet-row span.val { color: rgba(235, 235, 245, 0.6); }
+
+  .app-controls-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .interaction-tile {
+    border: 1px solid var(--line);
+    background: var(--paper-card);
+    border-radius: 22px;
+    padding: 20px 22px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    cursor: pointer;
+    transition: transform 180ms var(--ease-out), border-color 180ms ease, background 180ms ease;
+    text-align: left;
+  }
+  .interaction-tile:hover {
+    transform: translateY(-2px);
+    border-color: var(--line-strong);
+    background: #fff;
+  }
+  .interaction-tile:active { transform: scale(0.985); }
+  .interaction-tile.active {
+    border-color: var(--ink);
+    background: #fff;
+  }
+  .interaction-tile small {
+    display: block;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+  .interaction-tile strong {
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+  .tile-pill {
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: rgba(16, 20, 27, 0.06);
+    font-size: 10px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    flex-shrink: 0;
+  }
+  .interaction-tile.active .tile-pill {
+    background: var(--ink);
+    color: #fff;
+  }
+
+  /* ==========================================================================
+     06 · WIDGETS & MULTI-SURFACE GALLERY
+     ========================================================================== */
+  .surfaces-grid {
+    display: grid;
+    grid-template-columns: 1.05fr 1.2fr;
+    gap: 16px;
+  }
+  .widgets-showcase-card {
+    background: #0d121c;
+    border-radius: 28px;
+    padding: 28px;
+    color: #fff;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 24px;
+  }
+  .widget-trio {
+    display: grid;
+    grid-template-columns: 156px 1fr;
+    gap: 14px;
+    align-items: start;
+  }
+  .ios-widget {
+    border-radius: 24px;
+    background: rgba(18, 22, 32, 0.78);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    padding: 11px;
+    box-shadow: 0 20px 44px rgba(0, 0, 0, 0.35);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .widget-top {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 0 2px;
+  }
+  .widget-top span.sub { color: rgba(255, 255, 255, 0.6); font-weight: 500; }
+  .widget-canvas-box {
+    border-radius: 15px;
+    overflow: hidden;
+    position: relative;
+    background: #050811;
+  }
+  .widget-canvas-box.square { aspect-ratio: 1 / 1; }
+  .widget-canvas-box.wide { aspect-ratio: 16 / 9; }
+  .widget-canvas-box canvas { width: 100%; height: 100%; }
+  .widget-foot {
+    display: flex;
+    justify-content: space-between;
+    font-size: 9px;
+    color: rgba(255, 255, 255, 0.55);
+    padding: 0 2px;
+  }
+
+  .desktop-ambient-card {
+    background: #0d121c;
+    border-radius: 28px;
+    padding: 28px;
+    color: #fff;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 20px;
+  }
+  .mac-frame {
+    border-radius: 20px;
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    background: #050811;
+    aspect-ratio: 16 / 10;
+    position: relative;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+  }
+  .mac-frame canvas { width: 100%; height: 100%; }
+  .mac-menubar {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 24px;
+    background: rgba(10, 14, 24, 0.34);
+    backdrop-filter: blur(12px);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 12px;
+    font-size: 9px;
+    color: rgba(255, 255, 255, 0.85);
+    letter-spacing: 0.06em;
+  }
+  .mac-floating-pill {
+    position: absolute;
+    bottom: 16px;
+    left: 16px;
+    padding: 8px 13px;
+    border-radius: 999px;
+    background: rgba(16, 20, 30, 0.42);
+    backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    font-size: 11px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  /* ==========================================================================
+     07 · GLOBAL 8-CITY ATMOSPHERIC MATRIX + CLIMATE BASELINE
+     ========================================================================== */
+  .matrix-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+  }
+  .chip-group {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .light-chip {
+    border: 1px solid var(--line);
+    background: var(--paper-card);
+    color: var(--ink-soft);
+    padding: 7px 13px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 160ms ease, color 160ms ease, border-color 160ms ease, transform 100ms ease;
+  }
+  .light-chip:hover { background: #fff; border-color: var(--line-strong); }
+  .light-chip:active { transform: scale(0.96); }
+  .light-chip.active {
+    background: var(--ink);
+    color: #fff;
+    border-color: var(--ink);
+  }
+
+  .cities-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+  }
+  .city-tile {
+    position: relative;
+    aspect-ratio: 4 / 5;
+    border-radius: 24px;
+    overflow: hidden;
+    background: var(--stage-deep);
+    box-shadow: 0 18px 42px rgba(9, 16, 33, 0.10);
+    transition: transform 280ms var(--ease-out), box-shadow 280ms var(--ease-out);
+  }
+  .city-tile:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 28px 60px rgba(9, 16, 33, 0.16);
+  }
+  .city-tile canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .city-tile-overlay {
+    position: absolute;
+    inset: 0;
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    color: #fff;
+    background: linear-gradient(180deg, rgba(6, 10, 22, 0.18) 0%, transparent 32%, transparent 60%, rgba(6, 10, 22, 0.48) 100%);
+  }
+  .city-tile-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.85);
+  }
+  .city-tile-bottom h3 {
+    margin: 0 0 4px;
+    font-size: 20px;
+    color: #fff;
+  }
+  .city-tile-bottom .city-meta {
+    font-size: 11px;
+    color: rgba(255, 255, 255, 0.78);
+    display: flex;
+    justify-content: space-between;
+  }
+
+  /* ==========================================================================
+     08 · BOTTOM SECTION — SYSTEM ARCHITECTURE, SETTINGS & BRAND SPECIFICATION
+     (All detailed explanatory copy lives here as requested)
+     ========================================================================== */
+  .docs-divider {
+    border-top: 1px solid var(--line);
+    padding-top: 96px;
+  }
+  .docs-intro {
+    display: grid;
+    grid-template-columns: 1fr 1.35fr;
+    gap: 64px;
+    margin-bottom: 64px;
+  }
+  .docs-intro .statement {
+    font-size: clamp(26px, 3.2vw, 44px);
+    line-height: 1.06;
+    letter-spacing: -0.04em;
+    font-weight: 540;
+    color: var(--ink);
+  }
+  .docs-intro p {
+    font-size: 15px;
+    line-height: 1.65;
+    color: var(--ink-soft);
+    max-width: 620px;
+    margin-bottom: 16px;
+  }
+
+  .arch-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1px;
+    background: var(--line);
+    border: 1px solid var(--line);
+    border-radius: 22px;
+    overflow: hidden;
+    margin-bottom: 48px;
+  }
+  .arch-cell {
+    background: var(--paper);
+    padding: 26px 24px;
+  }
+  .arch-cell b {
+    display: block;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    margin-bottom: 14px;
+  }
+  .arch-cell p {
+    font-size: 13.5px;
+    line-height: 1.6;
+    color: var(--ink-soft);
+    margin: 0;
+  }
+
+  .settings-doc {
+    background: #10141c;
+    color: #fff;
+    border-radius: 30px;
+    padding: 48px;
+    margin-bottom: 24px;
+  }
+  .settings-doc .kicker { color: #9aa3b2; margin-bottom: 14px; }
+  .settings-doc h2 { color: #fff; max-width: 680px; margin-bottom: 14px; }
+  .settings-doc > p { color: #aeb7c4; font-size: 15px; max-width: 560px; margin-bottom: 32px; }
+  .settings-spec-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+  .spec-item {
+    border: 1px solid rgba(255, 255, 255, 0.11);
+    background: rgba(255, 255, 255, 0.04);
+    border-radius: 16px;
+    padding: 18px 20px;
+  }
+  .spec-item small {
+    display: block;
+    color: #8b95a5;
+    font-size: 9px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+  .spec-item strong {
+    display: block;
+    margin-top: 6px;
+    font-size: 14px;
+    font-weight: 500;
+  }
+
+  .brand-doc {
+    background: #10141c;
+    color: #f6f4ee;
+    border-radius: 30px;
+    padding: 52px 48px;
+  }
+  .brand-doc .kicker { color: #9ba5b2; margin-bottom: 12px; }
+  .brand-doc-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+    margin-top: 32px;
+  }
+  .brand-card {
+    border: 1px solid rgba(255, 255, 255, 0.11);
+    border-radius: 18px;
+    background: rgba(255, 255, 255, 0.035);
+    padding: 24px;
+  }
+  .brand-card small {
+    display: block;
+    color: #8892a1;
+    font-size: 9px;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    margin-bottom: 8px;
+  }
+  .brand-card h3 { margin-bottom: 8px; color: #fff; }
+  .brand-card p { font-size: 14px; color: #b4bcc8; margin: 0; line-height: 1.55; }
+
+  .token-row {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 8px;
+    margin-top: 24px;
+  }
+  .token-swatch {
+    aspect-ratio: 1 / 1.25;
+    border-radius: 14px;
+    padding: 12px;
+    display: flex;
+    align-items: flex-end;
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #fff;
+  }
+
+  .type-specimen {
+    margin-top: 20px;
+    padding: 24px;
+    border-radius: 18px;
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 24px;
+    flex-wrap: wrap;
+  }
+  .type-xl {
+    font-size: clamp(36px, 4.5vw, 64px);
+    line-height: 0.92;
+    letter-spacing: -0.06em;
+    font-weight: 540;
+  }
+  .brand-rules {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-top: 14px;
+  }
+  .brand-rule {
+    padding: 18px;
+    border-radius: 15px;
+    background: rgba(255, 255, 255, 0.05);
+    font-size: 12.5px;
+    line-height: 1.55;
+    color: #c6ccd5;
+  }
+  .brand-rule strong { display: block; color: #fff; margin-bottom: 6px; font-size: 12px; }
+
+  .closing-quote {
+    padding: 120px 0 96px;
+    text-align: center;
+  }
+  .closing-quote p {
+    margin: 18px auto 0;
+    font-size: clamp(34px, 5.4vw, 76px);
+    line-height: 0.98;
+    letter-spacing: -0.06em;
+    font-weight: 540;
+    max-width: 960px;
+    color: var(--ink);
+  }
+
+  .footer {
+    border-top: 1px solid var(--line);
+    padding: 28px 0 56px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    color: var(--muted);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    flex-wrap: wrap;
+  }
+
+  /* ==========================================================================
+     GLOBAL PAUSE & REDUCED MOTION
+     ========================================================================== */
+  body.motion-paused *,
+  body.motion-paused *::before,
+  body.motion-paused *::after {
+    animation-play-state: paused !important;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .reveal { opacity: 1; transform: none; transition: none; }
+    .hero-anim { opacity: 1; transform: none; animation: none; }
+    * { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+  }
+
+  /* ==========================================================================
+     RESPONSIVE BREAKPOINTS
+     ========================================================================== */
+  @media (max-width: 1024px) {
+    .studio-controls { grid-template-columns: repeat(2, 1fr); }
+    .cities-grid { grid-template-columns: repeat(2, 1fr); }
+    .app-showcase, .surfaces-grid { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 820px) {
+    .container { width: min(var(--max), calc(100% - 32px)); }
+    section { padding: 64px 0; }
+    .sticky-links { display: none; }
+    .field-triptych, .morph-trio, .docs-intro { grid-template-columns: 1fr; }
+    .sky-plate.tall { min-height: 420px; }
+    .cycle-ribbon { height: 260px; }
+    .arch-grid { grid-template-columns: 1fr 1fr; }
+    .settings-spec-grid, .brand-doc-grid, .brand-rules { grid-template-columns: 1fr; }
+    .token-row { grid-template-columns: repeat(4, 1fr); }
+    .settings-doc, .brand-doc { padding: 32px 24px; }
+    .hero-sub-cluster { align-items: flex-start; }
+    .hero-meta { justify-content: flex-start; }
+  }
+  @media (max-width: 560px) {
+    .topbar { font-size: 9.5px; letter-spacing: 0.09em; }
+    .cycle-ribbon {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      grid-template-rows: repeat(2, 1fr);
+      height: 280px;
+    }
+    .cycle-slice { padding: 12px 8px; }
+    .cycle-slice .slice-name { font-size: 9px; letter-spacing: 0.03em; }
+    .studio-controls, .arch-grid { grid-template-columns: 1fr; }
+    .widget-trio { grid-template-columns: 1fr; }
+    .cities-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+    .token-row { grid-template-columns: repeat(3, 1fr); }
+  }
+</style>
+</head>
+<body>
+
+  <!-- Floating Sticky Navigation -->
+  <nav class="sticky-nav" id="stickyNav" aria-label="Case study sections">
+    <div class="sticky-brand">
+      <span class="live-orb" id="navOrb"></span>
+      <span>SkyGrid</span>
+    </div>
+    <div class="sticky-links">
+      <a href="#field">Field</a>
+      <a href="#cycle">Cycle</a>
+      <a href="#resolution">Grid</a>
+      <a href="#studio">Live System</a>
+      <a href="#interface">App UI</a>
+      <a href="#architecture">Specs</a>
+    </div>
+    <button type="button" class="motion-pill" id="globalMotionBtn" title="Toggle motion (M)">
+      <span class="dot"></span>
+      <span id="globalMotionLabel">Live</span>
+    </button>
+  </nav>
+
+  <!-- ========================================================================
+       HERO · FULL-BLEED LIVING ATMOSPHERE
+       ======================================================================== -->
+  <header class="hero container">
+    <div class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <span style="background:#3c80c7"></span>
+          <span style="background:#a8dce7"></span>
+          <span style="background:#f3a35b"></span>
+          <span style="background:#69a8ca"></span>
+          <span style="background:#f4d3a4"></span>
+          <span style="background:#e65a48"></span>
+          <span style="background:#51467b"></span>
+          <span style="background:#394d82"></span>
+          <span style="background:#091021"></span>
+        </div>
+        <span>SKYGRID</span>
+      </div>
+      <div class="topbar-sub">Atmospheric Display · 2026</div>
+    </div>
+
+    <div class="hero-stage" id="heroStage">
+      <canvas id="heroCanvas"></canvas>
+      <div class="hero-scrim"></div>
+      <div class="hero-grain"></div>
+
+      <div class="hero-top-pills">
+        <button type="button" class="glass-chip tnum" id="heroCycleBtn" title="Click to cycle live city">
+          <span class="live-orb" style="width:6px;height:6px;"></span>
+          <span id="heroCityReadout">Chennai · 17:45 · Golden Hour</span>
+        </button>
+        <div class="glass-chip" style="cursor:default;">fBm Procedural Field · Real-Time</div>
+      </div>
+
+      <div class="hero-copy">
+        <div>
+          <div class="kicker hero-anim hero-anim-1">Generative Atmosphere</div>
+          <h1 class="hero-anim hero-anim-2">Feel the sky<br>through your screen.</h1>
+        </div>
+        <div class="hero-sub-cluster hero-anim hero-anim-3">
+          <div class="hero-meta">
+            <span class="pill">Continuous Field</span>
+            <span class="pill">6×6 / 10×10</span>
+            <span class="pill">Live · Hybrid · Climate</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+
+    <!-- ======================================================================
+         01 · THE FIELD (TRIPTYCH + INTERACTIVE CURSOR PROBE)
+         ====================================================================== -->
+    <section id="field">
+      <div class="container">
+        <div class="section-head reveal">
+          <div>
+            <div class="kicker">01 / Atmospheric Field</div>
+            <h2>No drawn clouds.</h2>
+          </div>
+          <div class="meta-note">Move cursor across the field to probe density and solar luminance.</div>
+        </div>
+
+        <div class="field-triptych reveal reveal-delay-1">
+          <div class="sky-plate tall" id="probePlate">
+            <canvas id="triptychMain"></canvas>
+            <div class="probe-ring" id="triptychProbe"></div>
+            <div class="plate-overlay">
+              <span class="plate-tag tnum" id="triptychReadout">Tokyo · 08:30 · Open Zenith Sky</span>
+              <div class="plate-footer">
+                <span>Continuous Gradient Field</span>
+                <span class="tnum" id="triptychCoords">Hover to sample</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="plate-stack">
+            <div class="sky-plate stacked-top">
+              <canvas id="triptychGolden"></canvas>
+              <div class="plate-overlay">
+                <span class="plate-tag">Madurai · 17:40</span>
+                <div class="plate-footer">
+                  <span>Golden Hour</span>
+                  <span>Warm Advection</span>
+                </div>
+              </div>
+            </div>
+            <div class="sky-plate stacked-bottom">
+              <canvas id="triptychNight"></canvas>
+              <div class="plate-overlay">
+                <span class="plate-tag">Reykjavik · 23:20</span>
+                <div class="plate-footer">
+                  <span>Subpolar Night</span>
+                  <span>Glacial Clarity</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         02 · THE SOLAR CYCLE (8 CONTINUOUS PHASES)
+         ====================================================================== -->
+    <section id="cycle">
+      <div class="container">
+        <div class="section-head reveal">
+          <div>
+            <div class="kicker">02 / The Solar Cycle</div>
+            <h2>Time becomes colour.</h2>
+          </div>
+          <div class="meta-note">Select or hover any solar phase to shift the horizon.</div>
+        </div>
+
+        <div class="cycle-ribbon reveal reveal-delay-1" id="cycleRibbon"></div>
+
+        <div class="cycle-horizon-preview reveal reveal-delay-2">
+          <canvas id="cycleHorizonCanvas"></canvas>
+          <div class="horizon-hud">
+            <div>
+              <div class="kicker" style="color:rgba(255,255,255,0.72);margin-bottom:6px;" id="horizonSolarMeta">17:30 · Elevation +14°</div>
+              <div class="horizon-phase-title" id="horizonPhaseTitle">Golden Hour</div>
+            </div>
+            <div class="horizon-swatches" id="horizonSwatches">
+              <span class="horizon-swatch"></span>
+              <span class="horizon-swatch"></span>
+              <span class="horizon-swatch"></span>
+              <span class="horizon-swatch"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         03 · GRADIENT FIRST. GRID SECOND. (SYNCHRONIZED RESOLUTIONS)
+         ====================================================================== -->
+    <section id="resolution">
+      <div class="container">
+        <div class="section-head reveal">
+          <div>
+            <div class="kicker">03 / Rendering Surface</div>
+            <h2>One field. Any grid.</h2>
+          </div>
+          <div class="meta-note">All three surfaces sample the same live fBm sky simultaneously.</div>
+        </div>
+
+        <div class="morph-stage reveal reveal-delay-1">
+          <div class="morph-toolbar">
+            <div class="kicker" style="color:rgba(255,255,255,0.65);">Synchronized Resolution Proof</div>
+            <div class="seg-dark" id="cellShadingToggle" role="group" aria-label="Cell shading style">
+              <button type="button" data-cellstyle="solid" class="active">Solid Tiles</button>
+              <button type="button" data-cellstyle="gradient">Cell Gradient</button>
+            </div>
+          </div>
+
+          <div class="morph-trio">
+            <div class="morph-card">
+              <div class="morph-viewport">
+                <canvas id="morphContinuous"></canvas>
+              </div>
+              <div class="morph-label">
+                <strong>Continuous</strong>
+                <span>Fluid fBm</span>
+              </div>
+            </div>
+
+            <div class="morph-card">
+              <div class="morph-viewport">
+                <div class="sky-grid-matrix" id="morphGrid10"></div>
+              </div>
+              <div class="morph-label">
+                <strong>10 × 10</strong>
+                <span>100 Cells</span>
+              </div>
+            </div>
+
+            <div class="morph-card">
+              <div class="morph-viewport">
+                <div class="sky-grid-matrix" id="morphGrid6"></div>
+              </div>
+              <div class="morph-label">
+                <strong>6 × 6</strong>
+                <span>36 Cells</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         04 · LIVE SKYENGINE STUDIO (INTERACTIVE PROTOTYPE)
+         ====================================================================== -->
+    <section id="studio">
+      <div class="container">
+        <div class="section-head reveal">
+          <div>
+            <div class="kicker">04 / Interactive SkyEngine</div>
+            <h2>Shape the atmosphere.</h2>
+          </div>
+          <div class="meta-note">Real-time simulation from the SkyGrid engine.</div>
+        </div>
+
+        <div class="studio-shell reveal reveal-delay-1">
+          <div class="city-strip" id="studioCityStrip"></div>
+
+          <div class="studio-stage" id="studioStage">
+            <canvas id="studioCanvas"></canvas>
+            <div class="studio-grid-view" id="studioGridView"></div>
+            <div class="studio-grid-lines" id="studioGridLines"></div>
+
+            <div class="studio-hud-top">
+              <div class="studio-pills">
+                <span class="hud-pill tnum" id="studioCityPill">Chennai · 29°C</span>
+                <span class="hud-pill tnum" id="studioPhasePill">Golden Hour · 17:45</span>
+                <span class="hud-pill tnum" id="studioModePill">Hybrid · Natural</span>
+              </div>
+              <button type="button" class="studio-fs-btn" id="studioFsBtn" aria-label="Toggle fullscreen">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+              </button>
+            </div>
+
+            <div class="studio-probe-badge tnum" id="studioProbeBadge">
+              <span class="probe-swatch" id="studioProbeSwatch" style="background:#f3a35b"></span>
+              <span id="studioProbeText">Inspect any point on the sky</span>
+            </div>
+          </div>
+
+          <div class="studio-controls">
+            <div class="ctrl-card">
+              <div class="ctrl-head">
+                <span>Solar Hour</span>
+                <output class="tnum" id="ctrlTimeOut">17:45</output>
+              </div>
+              <input type="range" class="sky-slider" id="ctrlSolar" min="0" max="23.95" step="0.05" value="17.75" aria-label="Solar hour" />
+            </div>
+
+            <div class="ctrl-card">
+              <div class="ctrl-head">
+                <span>Surface</span>
+                <output id="ctrlRenderOut">Gradient</output>
+              </div>
+              <div class="mini-seg" id="ctrlRenderSeg">
+                <button type="button" data-render="gradient" class="active">Fluid</button>
+                <button type="button" data-render="6">6×6</button>
+                <button type="button" data-render="10">10×10</button>
+                <button type="button" data-render="12x8">12×8</button>
+              </div>
+            </div>
+
+            <div class="ctrl-card">
+              <div class="ctrl-head">
+                <span>Climate Mode</span>
+                <output id="ctrlModeOut">Hybrid</output>
+              </div>
+              <div class="mini-seg" id="ctrlModeSeg">
+                <button type="button" data-mode="live">Live</button>
+                <button type="button" data-mode="hybrid" class="active">Hybrid</button>
+                <button type="button" data-mode="climate">Climate</button>
+              </div>
+            </div>
+
+            <div class="ctrl-card">
+              <div class="ctrl-head">
+                <span>Cloud Bias</span>
+                <output class="tnum" id="ctrlCloudOut">0.00</output>
+              </div>
+              <input type="range" class="sky-slider" id="ctrlCloud" min="-0.4" max="0.4" step="0.05" value="0" aria-label="Cloud density bias" />
+            </div>
+
+            <div class="ctrl-card">
+              <div class="ctrl-head">
+                <span>Palette</span>
+                <output id="ctrlPalOut">Natural</output>
+              </div>
+              <div class="palette-dots" id="ctrlPalSeg">
+                <button type="button" class="pal-btn active" data-pal="natural">
+                  <span class="pal-swatch" style="background:linear-gradient(90deg,#285994,#6da2d8,#f3a35b)"></span>
+                  <span>Nat</span>
+                </button>
+                <button type="button" class="pal-btn" data-pal="muted">
+                  <span class="pal-swatch" style="background:linear-gradient(90deg,#3e4856,#69788d,#d6dde6)"></span>
+                  <span>Mute</span>
+                </button>
+                <button type="button" class="pal-btn" data-pal="vibrant">
+                  <span class="pal-swatch" style="background:linear-gradient(90deg,#1e40af,#06b6d4,#f59e0b)"></span>
+                  <span>Vib</span>
+                </button>
+                <button type="button" class="pal-btn" data-pal="monochrome">
+                  <span class="pal-swatch" style="background:linear-gradient(90deg,#1c1c1e,#5a5a5e,#ffffff)"></span>
+                  <span>Mono</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         05 · INTERACTIVE APP INTERFACE (IPHONE GLASS HUD & SETTINGS)
+         ====================================================================== -->
+    <section id="interface">
+      <div class="container">
+        <div class="section-head reveal">
+          <div>
+            <div class="kicker">05 / App Experience</div>
+            <h2>Look. Notice. Continue.</h2>
+          </div>
+          <div class="meta-note">Controls float in glass and vanish when untouched.</div>
+        </div>
+
+        <div class="app-showcase reveal reveal-delay-1">
+          <div class="phone-stage">
+            <div class="phone-ambient-glow"></div>
+            <div class="iphone-bezel">
+              <div class="iphone-screen" id="iphoneScreen">
+                <canvas id="phoneCanvas"></canvas>
+                <div class="dynamic-island"></div>
+
+                <div class="ios-top-actions">
+                  <button type="button" class="ios-glass-btn" id="phoneFullscreenIcon" aria-label="Fullscreen preview">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+                  </button>
+                  <button type="button" class="ios-glass-btn" id="phoneSheetToggleBtn" aria-label="Toggle settings sheet">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
+                  </button>
+                </div>
+
+                <!-- WeatherHUD (mirrors src/components/WeatherHUD.tsx) -->
+                <div class="ios-hud" id="iosHud">
+                  <div class="hud-grabber"></div>
+                  <div class="hud-header">
+                    <div>
+                      <div class="hud-city">Chennai</div>
+                      <div class="hud-sub tnum">India · 17:45</div>
+                    </div>
+                    <div class="hud-phase-badge">Golden Hour</div>
+                  </div>
+                  <div class="hud-temp-row">
+                    <div class="hud-temp tnum">29°</div>
+                    <div class="hud-cond">Partly Cloudy<br><span style="opacity:.6;">H:33° L:25°</span></div>
+                  </div>
+                  <div class="hud-hourly tnum">
+                    <div class="hr-col now"><span class="hr-t">Now</span><span class="hr-v">29°</span></div>
+                    <div class="hr-col"><span class="hr-t">19:00</span><span class="hr-v">28°</span></div>
+                    <div class="hr-col"><span class="hr-t">20:00</span><span class="hr-v">27°</span></div>
+                    <div class="hr-col"><span class="hr-t">21:00</span><span class="hr-v">26°</span></div>
+                    <div class="hr-col"><span class="hr-t">22:00</span><span class="hr-v">26°</span></div>
+                  </div>
+                  <div class="hud-metrics tnum">
+                    <div class="hud-metric">Humidity<strong>78%</strong></div>
+                    <div class="hud-metric">Wind<strong>15 km/h</strong></div>
+                    <div class="hud-metric">UV Index<strong>8.2</strong></div>
+                  </div>
+                </div>
+
+                <!-- SettingsSheet (mirrors src/components/SettingsSheet.tsx) -->
+                <div class="ios-sheet" id="iosSheet">
+                  <div class="sheet-head">
+                    <span>Settings</span>
+                    <button type="button" id="closeIosSheet" style="background:rgba(255,255,255,.12);border:0;color:#fff;width:24px;height:24px;border-radius:50%;cursor:pointer;">×</button>
+                  </div>
+                  <div class="sheet-group">
+                    <div class="sheet-row"><span>Location</span><span class="val">Chennai · 29°C</span></div>
+                    <div class="sheet-row"><span>Operating Mode</span><span class="val">Hybrid</span></div>
+                    <div class="sheet-row"><span>Display Style</span><span class="val">Gradient / 10×10</span></div>
+                  </div>
+                  <div class="sheet-group">
+                    <div class="sheet-row"><span>Palette Theme</span><span class="val">Natural</span></div>
+                    <div class="sheet-row"><span>Refresh Interval</span><span class="val">10 min</span></div>
+                    <div class="sheet-row"><span>Climate Baseline</span><span class="val">2024 · Sep</span></div>
+                  </div>
+                  <div class="sheet-group" style="background:rgba(10,132,255,0.22);border:0.5px solid rgba(10,132,255,0.45);text-align:center;font-weight:600;">
+                    Share This Procedural Sky
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="app-controls-panel">
+            <button type="button" class="interaction-tile active" id="tileHudFull">
+              <div>
+                <small>State 01 · Glass Overlay</small>
+                <strong>Atmospheric Weather HUD</strong>
+              </div>
+              <span class="tile-pill">Active</span>
+            </button>
+
+            <button type="button" class="interaction-tile" id="tileHudCompact">
+              <div>
+                <small>State 02 · Minimal Glance</small>
+                <strong>Compact Forecast Pill</strong>
+              </div>
+              <span class="tile-pill">Switch</span>
+            </button>
+
+            <button type="button" class="interaction-tile" id="tileHudHidden">
+              <div>
+                <small>State 03 · Auto-Hide Chrome</small>
+                <strong>Pure Edge-to-Edge Sky</strong>
+              </div>
+              <span class="tile-pill">Switch</span>
+            </button>
+
+            <button type="button" class="interaction-tile" id="tileSheetOpen">
+              <div>
+                <small>State 04 · Depth Sheet</small>
+                <strong>iOS Settings &amp; Share Sheet</strong>
+              </div>
+              <span class="tile-pill">Open</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         06 · WIDGET STUDIO & AMBIENT SURFACES
+         ====================================================================== -->
+    <section id="surfaces">
+      <div class="container">
+        <div class="section-head reveal">
+          <div>
+            <div class="kicker">06 / Surfaces &amp; Widgets</div>
+            <h2>Across every screen.</h2>
+          </div>
+          <div class="meta-note">Live widgets rendered directly from WidgetPreview.</div>
+        </div>
+
+        <div class="surfaces-grid reveal reveal-delay-1">
+          <div class="widgets-showcase-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <span class="kicker" style="color:rgba(255,255,255,0.65);">iOS Widget Studio</span>
+              <span class="kicker" style="color:rgba(255,255,255,0.45);">6×6 · 10×10 · Fluid</span>
+            </div>
+
+            <div class="widget-trio">
+              <!-- Small 6x6 Widget -->
+              <div class="ios-widget">
+                <div class="widget-top">
+                  <span>Chennai</span>
+                  <span class="sub tnum">29°</span>
+                </div>
+                <div class="widget-canvas-box square">
+                  <div class="sky-grid-matrix" id="widgetGrid6" style="padding:3px;"></div>
+                </div>
+                <div class="widget-foot tnum">
+                  <span>17:45</span>
+                  <span>10m</span>
+                </div>
+              </div>
+
+              <!-- Medium 10x10 & Fluid Widgets -->
+              <div style="display:grid;gap:14px;">
+                <div class="ios-widget">
+                  <div class="widget-top">
+                    <span>Tokyo · Clear Azure</span>
+                    <span class="sub tnum">19°</span>
+                  </div>
+                  <div class="widget-canvas-box wide">
+                    <div class="sky-grid-matrix" id="widgetGrid10" style="padding:3px;"></div>
+                  </div>
+                  <div class="widget-foot tnum">
+                    <span>Solar 08:30</span>
+                    <span>10 × 10</span>
+                  </div>
+                </div>
+
+                <div class="ios-widget">
+                  <div class="widget-top">
+                    <span>Reykjavik</span>
+                    <span class="sub tnum">5°C</span>
+                  </div>
+                  <div class="widget-canvas-box wide">
+                    <canvas id="widgetFluidCanvas"></canvas>
+                  </div>
+                  <div class="widget-foot">
+                    <span>Live atmosphere</span>
+                    <span>Fluid Gradient</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="desktop-ambient-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <span class="kicker" style="color:rgba(255,255,255,0.65);">Desktop / Fullscreen Display</span>
+              <span class="kicker" style="color:rgba(255,255,255,0.45);">16 : 10 Expanded Field</span>
+            </div>
+            <div class="mac-frame">
+              <canvas id="macDisplayCanvas"></canvas>
+              <div class="mac-menubar tnum">
+                <span>SKYGRID</span>
+                <span>Sunset · 19:05 · New York</span>
+              </div>
+              <div class="mac-floating-pill tnum">
+                <strong>New York</strong>
+                <span style="opacity:.7;">21°C · Scattered Cumulus</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         07 · GLOBAL 8-CITY MATRIX & PALETTES
+         ====================================================================== -->
+    <section id="cities">
+      <div class="container">
+        <div class="section-head reveal">
+          <div>
+            <div class="kicker">07 / Global Field</div>
+            <h2>Eight climates. Live.</h2>
+          </div>
+          <div class="meta-note">Filter colour personality or historical climate baseline (2021–2026).</div>
+        </div>
+
+        <div class="matrix-toolbar reveal">
+          <div class="chip-group" id="matrixPalGroup" role="group" aria-label="Palette theme">
+            <button type="button" class="light-chip active" data-mpal="natural">Natural</button>
+            <button type="button" class="light-chip" data-mpal="muted">Muted</button>
+            <button type="button" class="light-chip" data-mpal="vibrant">Vibrant</button>
+            <button type="button" class="light-chip" data-mpal="monochrome">Monochrome</button>
+          </div>
+          <div class="chip-group" id="matrixYearGroup" role="group" aria-label="Climate baseline year">
+            <button type="button" class="light-chip" data-myear="2021">2021</button>
+            <button type="button" class="light-chip" data-myear="2022">2022</button>
+            <button type="button" class="light-chip" data-myear="2023">2023</button>
+            <button type="button" class="light-chip active" data-myear="2024">2024</button>
+            <button type="button" class="light-chip" data-myear="2025">2025</button>
+            <button type="button" class="light-chip" data-myear="2026">2026</button>
+          </div>
+        </div>
+
+        <div class="cities-grid reveal reveal-delay-1" id="citiesMatrix"></div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         08 · BOTTOM SECTION: ARCHITECTURE, SETTINGS & BRAND DOCUMENTATION
+         (Detailed text intentionally consolidated at the bottom)
+         ====================================================================== -->
+    <section id="architecture" class="docs-divider">
+      <div class="container">
+        <div class="docs-intro reveal">
+          <div>
+            <div class="kicker" style="margin-bottom:12px;">08 / System &amp; Premise</div>
+            <div class="statement">Information becomes atmosphere.</div>
+          </div>
+          <div>
+            <p>The sky changes continuously—light shifts, clouds gather and dissolve, colour temperature deepens and fades. Most weather applications flatten that phenomenon into dense tables, icons, and numeric forecasts.</p>
+            <p>SkyGrid translates live meteorological telemetry, solar elevation, and 2021–2026 historical climate baselines into a single continuous procedural field. Cloud presence is never drawn as separate objects; it emerges through fractional Brownian motion (fBm) advection, opacity modulation, and atmospheric haze.</p>
+          </div>
+        </div>
+
+        <div class="arch-grid reveal">
+          <div class="arch-cell">
+            <b>01 · Data Refresh</b>
+            <p>Fetches live environmental telemetry (cloud cover, humidity, precipitation, visibility, solar radiation, wind vector) on a 1m to 60m polling cadence.</p>
+          </div>
+          <div class="arch-cell">
+            <b>02 · Atmospheric Model</b>
+            <p>Synthesizes an 8-phase solar palette from elevation angles and blends live weather with historical climate baselines in Live, Hybrid, or Climate mode.</p>
+          </div>
+          <div class="arch-cell">
+            <b>03 · Visual Simulation</b>
+            <p>Evaluates 3-octave Simplex fBm noise advected along wind direction, attenuating sunlight and haze smoothly across every frame.</p>
+          </div>
+          <div class="arch-cell">
+            <b>04 · Surface Renderer</b>
+            <p>Resolves the identical underlying field into an edge-to-edge fluid gradient canvas or a discrete 6×6 / 10×10 / 12×8 atmospheric grid.</p>
+          </div>
+        </div>
+
+        <div class="settings-doc reveal">
+          <div class="kicker">09 / Settings Architecture</div>
+          <h2>The screen stays quiet.<br>The system stays behind it.</h2>
+          <p>All configuration lives inside an iOS-style frosted sheet so the primary visual canvas remains unobstructed.</p>
+          <div class="settings-spec-grid">
+            <div class="spec-item"><small>Display Style</small><strong>Fluid Gradient / Grid (3×3 to 16×16 · Solid or Cell Gradient)</strong></div>
+            <div class="spec-item"><small>Operating Mode</small><strong>Live · Hybrid (60/40 blend) · Climate Baseline</strong></div>
+            <div class="spec-item"><small>Data Polling</small><strong>1m / 5m / 10m / 30m / 60m + Manual Refresh</strong></div>
+            <div class="spec-item"><small>Motion &amp; Cloud Bias</small><strong>Animation Speed (0.2×–2.5×) · Cloud Bias (-0.4 to +0.4)</strong></div>
+            <div class="spec-item"><small>Colour Personality</small><strong>Natural · Muted · Vibrant · Monochrome</strong></div>
+            <div class="spec-item"><small>Solar Time Scrubber</small><strong>Live Local Solar Time or Manual 24h Phase Scrubbing</strong></div>
+            <div class="spec-item"><small>Climate History</small><strong>2021–2026 Monthly Baselines across 8 Global Cities</strong></div>
+            <div class="spec-item"><small>Share Procedural Sky</small><strong>Deterministic URL Snapshots (Location, Solar Hour, Seed)</strong></div>
+          </div>
+        </div>
+
+        <div class="brand-doc reveal">
+          <div class="kicker">10 / Brand Guide &amp; Design System</div>
+          <h2>SkyGrid, defined.</h2>
+
+          <div class="brand-doc-grid">
+            <div class="brand-card">
+              <small>Positioning</small>
+              <h3>Ambient Atmospheric Display</h3>
+              <p>SkyGrid brings the visual rhythm of the sky into everyday digital spaces as a calm, living window.</p>
+            </div>
+            <div class="brand-card">
+              <small>Core Rule</small>
+              <h3>Gradient first. Grid second.</h3>
+              <p>The continuous atmospheric field is the artwork; the grid is an architectural viewport over that same field.</p>
+            </div>
+          </div>
+
+          <div class="token-row">
+            <div class="token-swatch" style="background:#091021">Night<br>#091021</div>
+            <div class="token-swatch" style="background:#3C80C7">Sky<br>#3C80C7</div>
+            <div class="token-swatch" style="background:#A8DCE7;color:#141b24">Atmosphere<br>#A8DCE7</div>
+            <div class="token-swatch" style="background:#F3A35B">Sunlight<br>#F3A35B</div>
+            <div class="token-swatch" style="background:#E65A48">Sunset<br>#E65A48</div>
+            <div class="token-swatch" style="background:#51467B">Twilight<br>#51467B</div>
+            <div class="token-swatch" style="background:#DFE7E2;color:#1d252e">Cloud Light<br>#DFE7E2</div>
+          </div>
+
+          <div class="type-specimen">
+            <div>
+              <div class="kicker" style="color:#8b95a5;margin-bottom:8px;">Typography Specimen</div>
+              <div class="type-xl">Feel the sky.</div>
+            </div>
+            <div style="font-size:13px;color:#aeb7c4;max-width:420px;line-height:1.6;">
+              Inter / SF Pro · Tight negative tracking (-0.06em) for editorial display · Tabular numerals for solar telemetry · Quiet uppercase micro-labels.
+            </div>
+          </div>
+
+          <div class="brand-rules">
+            <div class="brand-rule"><strong>01 · Atmosphere</strong>Express clouds, haze, and depth through continuous tonal fields—never literal illustrated cloud shapes.</div>
+            <div class="brand-rule"><strong>02 · Motion</strong>Environmental drift moves slowly with wind advection; glass UI responds with crisp iOS spring curves.</div>
+            <div class="brand-rule"><strong>03 · Interface</strong>Keep controls translucent, auto-hiding, and secondary to the living sky surface.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="closing-quote">
+      <div class="container reveal">
+        <div class="kicker">The Product in One Sentence</div>
+        <p>The sky is always changing.<br>Now your screen can change with it.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="container footer">
+    <div>SkyGrid · Ambient Atmospheric Display</div>
+    <div>Press M to pause / resume motion · 2026</div>
+  </footer>
+
+  <!-- ========================================================================
+       SKYENGINE PROCEDURAL ATMOSPHERE + INTERACTIVE SHOWCASE CONTROLLER
+       Faithful port of src/utils/noise.ts, src/data/weatherData.ts & src/utils/skyEngine.ts
+       ======================================================================== -->
+  <script>
+  (() => {
+    'use strict';
+
+    // ------------------------------------------------------------------------
+    // 1. NOISE & COLOR MATH (from src/utils/noise.ts)
+    // ------------------------------------------------------------------------
+    const clamp = (v, min = 0, max = 1) => Math.max(min, Math.min(max, v));
+    const lerp = (a, b, t) => a + (b - a) * t;
+    const lerpColor = (c1, c2, t) => [
+      Math.round(lerp(c1[0], c2[0], t)),
+      Math.round(lerp(c1[1], c2[1], t)),
+      Math.round(lerp(c1[2], c2[2], t)),
+    ];
+    const rgbToHex = ([r, g, b]) =>
+      '#' + [r, g, b].map((x) => clamp(Math.round(x), 0, 255).toString(16).padStart(2, '0')).join('');
+
+    function createRng(seed) {
+      let s = seed | 0;
+      return function () {
+        s = (s + 0x6d2b79f5) | 0;
+        let t = Math.imul(s ^ (s >>> 15), 1 | s);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    function stringToSeed(str) {
+      let hash = 0;
+      for (let i = 0; i < str.length; i++) {
+        hash = (hash << 5) - hash + str.charCodeAt(i);
+        hash |= 0;
+      }
+      return Math.abs(hash) || 1337;
+    }
+
+    class SimplexNoise2D {
+      constructor(seed = 42) {
+        const rng = createRng(seed);
+        const p = new Uint8Array(256);
+        for (let i = 0; i < 256; i++) p[i] = i;
+        for (let i = 255; i > 0; i--) {
+          const j = Math.floor(rng() * (i + 1));
+          const temp = p[i]; p[i] = p[j]; p[j] = temp;
+        }
+        this.perm = new Uint8Array(512);
+        for (let i = 0; i < 512; i++) this.perm[i] = p[i & 255];
+      }
+      fade(t) { return t * t * t * (t * (t * 6 - 15) + 10); }
+      grad(hash, x, y) {
+        const h = hash & 7;
+        const u = h < 4 ? x : y;
+        const v = h < 4 ? y : x;
+        return ((h & 1) === 0 ? u : -u) + ((h & 2) === 0 ? v : -v);
+      }
+      noise2D(x, y) {
+        const X = Math.floor(x) & 255;
+        const Y = Math.floor(y) & 255;
+        const xf = x - Math.floor(x);
+        const yf = y - Math.floor(y);
+        const u = this.fade(xf);
+        const v = this.fade(yf);
+        const p = this.perm;
+        const aa = p[p[X] + Y];
+        const ab = p[p[X] + Y + 1];
+        const ba = p[p[X + 1] + Y];
+        const bb = p[p[X + 1] + Y + 1];
+        const x1 = lerp(this.grad(aa, xf, yf), this.grad(ba, xf - 1, yf), u);
+        const x2 = lerp(this.grad(ab, xf, yf - 1), this.grad(bb, xf - 1, yf - 1), u);
+        return clamp((lerp(x1, x2, v) + 1) * 0.5, 0, 1);
+      }
+      fbm2D(x, y, octaves = 3, lacunarity = 2.0, gain = 0.52) {
+        let sum = 0, amp = 1.0, freq = 1.0, max = 0;
+        for (let i = 0; i < octaves; i++) {
+          sum += this.noise2D(x * freq, y * freq) * amp;
+          max += amp;
+          freq *= lacunarity;
+          amp *= gain;
+        }
+        return sum / max;
+      }
+    }
+
+    const noiseCache = new Map();
+    const getNoise = (seed) => {
+      if (!noiseCache.has(seed)) noiseCache.set(seed, new SimplexNoise2D(seed));
+      return noiseCache.get(seed);
+    };
+
+    function rgbToHsl(r, g, b) {
+      r /= 255; g /= 255; b /= 255;
+      const max = Math.max(r, g, b), min = Math.min(r, g, b);
+      let h = 0, s = 0, l = (max + min) / 2;
+      if (max !== min) {
+        const d = max - min;
+        s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+        if (max === r) h = (g - b) / d + (g < b ? 6 : 0);
+        else if (max === g) h = (b - r) / d + 2;
+        else h = (r - g) / d + 4;
+        h /= 6;
+      }
+      return [h, s, l];
+    }
+
+    function hslToRgb(h, s, l) {
+      if (s === 0) { const v = Math.round(l * 255); return [v, v, v]; }
+      const hue2rgb = (p, q, t) => {
+        if (t < 0) t += 1; if (t > 1) t -= 1;
+        if (t < 1 / 6) return p + (q - p) * 6 * t;
+        if (t < 1 / 2) return q;
+        if (t < 2 / 3) return p + (q - p) * (2 / 3 - t) * 6;
+        return p;
+      };
+      const q = l < 0.5 ? l * (1 + s) : l + s - l * s;
+      const p = 2 * l - q;
+      return [
+        Math.round(hue2rgb(p, q, h + 1 / 3) * 255),
+        Math.round(hue2rgb(p, q, h) * 255),
+        Math.round(hue2rgb(p, q, h - 1 / 3) * 255),
+      ];
+    }
+
+    function applyPaletteTheme(rgb, theme) {
+      if (theme === 'natural') return rgb;
+      if (theme === 'monochrome') {
+        const g = Math.round(rgb[0] * 0.299 + rgb[1] * 0.587 + rgb[2] * 0.114);
+        return [clamp(Math.round(g * 0.94), 0, 255), clamp(Math.round(g * 0.98), 0, 255), clamp(Math.round(g * 1.05), 0, 255)];
+      }
+      const [h, s, l] = rgbToHsl(rgb[0], rgb[1], rgb[2]);
+      if (theme === 'muted') return hslToRgb(h, s * 0.45, l * 0.95 + 0.02);
+      if (theme === 'vibrant') return hslToRgb(h, Math.min(1, s * 1.35 + 0.15), l);
+      return rgb;
+    }
+
+    // ------------------------------------------------------------------------
+    // 2. WEATHER & CLIMATE DATA (from src/data/weatherData.ts)
+    // ------------------------------------------------------------------------
+    const CITIES = [
+      { id: 'chennai', name: 'Chennai', country: 'India', solar: 17.75, env: { cloudCover: 46, humidity: 78, precipitation: 0, temperature: 29.4, visibilityKm: 28, solarRadiation: 0.72, conditionName: 'Partly Cloudy · Sea Breeze', windSpeedKmh: 14.5, windDirectionDeg: 110 } },
+      { id: 'tokyo', name: 'Tokyo', country: 'Japan', solar: 8.5, env: { cloudCover: 25, humidity: 54, precipitation: 0, temperature: 18.6, visibilityKm: 42, solarRadiation: 0.65, conditionName: 'Clear Azure · High Cirrus', windSpeedKmh: 11.2, windDirectionDeg: 330 } },
+      { id: 'london', name: 'London', country: 'UK', solar: 15.2, env: { cloudCover: 82, humidity: 86, precipitation: 0.4, temperature: 14.2, visibilityKm: 16, solarRadiation: 0.28, conditionName: 'Overcast · Atlantic Drizzle', windSpeedKmh: 21.0, windDirectionDeg: 240 } },
+      { id: 'reykjavik', name: 'Reykjavik', country: 'Iceland', solar: 23.2, env: { cloudCover: 68, humidity: 72, precipitation: 0, temperature: 4.8, visibilityKm: 50, solarRadiation: 0.38, conditionName: 'Subpolar · Glacial Clarity', windSpeedKmh: 28.4, windDirectionDeg: 190 } },
+      { id: 'new-york', name: 'New York', country: 'USA', solar: 19.05, env: { cloudCover: 35, humidity: 58, precipitation: 0, temperature: 21.2, visibilityKm: 36, solarRadiation: 0.68, conditionName: 'Scattered Cumulus', windSpeedKmh: 16.0, windDirectionDeg: 280 } },
+      { id: 'singapore', name: 'Singapore', country: 'Singapore', solar: 16.6, env: { cloudCover: 74, humidity: 89, precipitation: 2.2, temperature: 28.8, visibilityKm: 18, solarRadiation: 0.55, conditionName: 'Convective Nimbus · Rain', windSpeedKmh: 8.5, windDirectionDeg: 60 } },
+      { id: 'dubai', name: 'Dubai', country: 'UAE', solar: 12.8, env: { cloudCover: 8, humidity: 32, precipitation: 0, temperature: 36.8, visibilityKm: 24, solarRadiation: 0.94, conditionName: 'Radiant Desert', windSpeedKmh: 18.2, windDirectionDeg: 310 } },
+      { id: 'madurai', name: 'Madurai', country: 'India', solar: 5.7, env: { cloudCover: 32, humidity: 62, precipitation: 0, temperature: 32.8, visibilityKm: 35, solarRadiation: 0.88, conditionName: 'Sunny · Warm Breeze', windSpeedKmh: 13.5, windDirectionDeg: 140 } },
+    ];
+
+    const YEAR_DELTAS = {
+      2021: { temp: -0.2, cloud: 3, hum: 2 },
+      2022: { temp: 0.4, cloud: -5, hum: -3 },
+      2023: { temp: 0.7, cloud: 6, hum: 4 },
+      2024: { temp: 0.5, cloud: 0, hum: 0 },
+      2025: { temp: 0.2, cloud: -2, hum: -1 },
+      2026: { temp: 0.4, cloud: 2, hum: 1 },
+    };
+
+    const ANCHORS = {
+      night: { zenith: [9, 14, 30], horizon: [18, 26, 48], cloudHigh: [42, 54, 76], cloudShadow: [14, 20, 36], haze: [20, 28, 45] },
+      dawn: { zenith: [38, 44, 78], horizon: [188, 126, 110], cloudHigh: [235, 178, 160], cloudShadow: [75, 68, 92], haze: [160, 115, 125] },
+      morning: { zenith: [64, 128, 196], horizon: [160, 208, 234], cloudHigh: [248, 250, 255], cloudShadow: [168, 188, 208], haze: [185, 215, 230] },
+      noon: { zenith: [42, 118, 218], horizon: [136, 194, 240], cloudHigh: [255, 255, 255], cloudShadow: [178, 195, 215], haze: [195, 222, 245] },
+      afternoon: { zenith: [36, 106, 204], horizon: [128, 186, 232], cloudHigh: [254, 250, 242], cloudShadow: [172, 186, 206], haze: [190, 216, 238] },
+      golden_hour: { zenith: [45, 88, 165], horizon: [245, 158, 62], cloudHigh: [255, 202, 128], cloudShadow: [138, 98, 120], haze: [230, 165, 110] },
+      sunset: { zenith: [48, 42, 108], horizon: [228, 78, 56], cloudHigh: [248, 134, 108], cloudShadow: [88, 56, 92], haze: [195, 88, 95] },
+      twilight: { zenith: [22, 25, 62], horizon: [72, 58, 112], cloudHigh: [86, 80, 128], cloudShadow: [32, 34, 60], haze: [55, 50, 85] },
+    };
+
+    const PHASE_ORDER = ['night', 'dawn', 'morning', 'noon', 'afternoon', 'golden_hour', 'sunset', 'twilight', 'night'];
+    const PHASE_LABELS = {
+      dawn: 'Dawn', morning: 'Morning', noon: 'Noon', afternoon: 'Afternoon',
+      golden_hour: 'Golden Hour', sunset: 'Sunset', twilight: 'Twilight', night: 'Night'
+    };
+
+    function getSolarPhase(solarHour) {
+      const angleRad = ((solarHour - 6) / 12) * Math.PI;
+      const solarElevation = Math.sin(angleRad) * 90;
+      if (solarHour >= 4.75 && solarHour < 6.5) return { phase: 'dawn', solarElevation, phaseProgress: (solarHour - 4.75) / 1.75 };
+      if (solarHour >= 6.5 && solarHour < 11.0) return { phase: 'morning', solarElevation, phaseProgress: (solarHour - 6.5) / 4.5 };
+      if (solarHour >= 11.0 && solarHour < 13.5) return { phase: 'noon', solarElevation, phaseProgress: (solarHour - 11.0) / 2.5 };
+      if (solarHour >= 13.5 && solarHour < 17.0) return { phase: 'afternoon', solarElevation, phaseProgress: (solarHour - 13.5) / 3.5 };
+      if (solarHour >= 17.0 && solarHour < 18.75) return { phase: 'golden_hour', solarElevation, phaseProgress: (solarHour - 17.0) / 1.75 };
+      if (solarHour >= 18.75 && solarHour < 20.0) return { phase: 'sunset', solarElevation, phaseProgress: (solarHour - 18.75) / 1.25 };
+      if (solarHour >= 20.0 && solarHour < 21.75) return { phase: 'twilight', solarElevation, phaseProgress: (solarHour - 20.0) / 1.75 };
+      const norm = solarHour >= 21.75 ? (solarHour - 21.75) / 7.0 : (solarHour + 2.25) / 7.0;
+      return { phase: 'night', solarElevation, phaseProgress: clamp(norm, 0, 1) };
+    }
+
+    function synthesizeSkyPalette(solarHour, env) {
+      const { phase, phaseProgress } = getSolarPhase(solarHour);
+      const rainFactor = clamp((env.precipitation || 0) / 3.0, 0, 1);
+      const overcastFactor = clamp((env.cloudCover - 50) / 45, 0, 1);
+      const humidityFactor = env.humidity / 100;
+
+      const idx = PHASE_ORDER.indexOf(phase);
+      const a1 = ANCHORS[phase];
+      const a2 = ANCHORS[PHASE_ORDER[(idx + 1) % PHASE_ORDER.length]];
+
+      let zenith = lerpColor(a1.zenith, a2.zenith, phaseProgress);
+      let horizon = lerpColor(a1.horizon, a2.horizon, phaseProgress);
+      let cloudHigh = lerpColor(a1.cloudHigh, a2.cloudHigh, phaseProgress);
+      let cloudShadow = lerpColor(a1.cloudShadow, a2.cloudShadow, phaseProgress);
+      let haze = lerpColor(a1.haze, a2.haze, phaseProgress);
+
+      if (overcastFactor > 0) {
+        zenith = lerpColor(zenith, [135, 148, 160], overcastFactor * 0.72);
+        horizon = lerpColor(horizon, [165, 175, 184], overcastFactor * 0.72);
+        cloudHigh = lerpColor(cloudHigh, [215, 222, 228], overcastFactor * 0.62);
+        cloudShadow = lerpColor(cloudShadow, [118, 128, 138], overcastFactor * 0.68);
+      }
+      if (rainFactor > 0) {
+        zenith = lerpColor(zenith, [45, 58, 72], rainFactor * 0.78);
+        horizon = lerpColor(horizon, [70, 84, 98], rainFactor * 0.78);
+        cloudHigh = lerpColor(cloudHigh, [125, 138, 150], rainFactor * 0.82);
+        cloudShadow = lerpColor(cloudShadow, [36, 44, 54], rainFactor * 0.82);
+      }
+      const cloudBaseOpacity = clamp(0.35 + humidityFactor * 0.35 + (env.cloudCover / 100) * 0.3, 0.25, 0.96);
+      return { skyZenith: zenith, skyHorizon: horizon, cloudHighlight: cloudHigh, cloudShadow, ambientHaze: haze, cloudBaseOpacity };
+    }
+
+    function computeAtmosphereAtPoint(nx, ny, params) {
+      const { locationId, env, solarHour, driftTime, cloudDensityBias = 0, paletteTheme = 'natural', animationSpeed = 1, spatialScale = 2.0 } = params;
+      const palette = synthesizeSkyPalette(solarHour, env);
+      const noiseGen = getNoise(stringToSeed(locationId));
+
+      let baseSkyColor = ny <= 0.68
+        ? lerpColor(palette.skyZenith, palette.skyHorizon, ny / 0.68)
+        : lerpColor(palette.skyHorizon, palette.ambientHaze, (ny - 0.68) / 0.32);
+
+      const sunAngle = ((solarHour - 6) / 12) * Math.PI;
+      const isDay = solarHour >= 5.5 && solarHour <= 19.5;
+      if (isDay && env.solarRadiation > 0.05) {
+        const sunNormX = 0.5 - Math.cos(sunAngle) * 0.38;
+        const sunNormY = 0.85 - Math.sin(sunAngle) * 0.65;
+        const dist = Math.hypot(nx - sunNormX, ny - sunNormY);
+        const glowRadius = 0.75;
+        if (dist < glowRadius) {
+          const sunAlpha = 0.28 * env.solarRadiation * (1 - (env.cloudCover / 100) * 0.65) * (1 - dist / glowRadius);
+          baseSkyColor = lerpColor(baseSkyColor, palette.cloudHighlight, Math.max(0, sunAlpha));
+        }
+      }
+
+      const windRad = (((env.windDirectionDeg || 180) - 90) * Math.PI) / 180;
+      const speed = ((env.windSpeedKmh || 14) / 35.0) * 0.035 * animationSpeed;
+      const sampleX = nx * spatialScale + Math.cos(windRad) * speed * driftTime;
+      const sampleY = ny * spatialScale + Math.sin(windRad) * speed * driftTime;
+
+      const rawNoise = noiseGen.fbm2D(sampleX, sampleY, 3, 2.0, 0.52);
+      const cloudCoverNorm = env.cloudCover / 100;
+      const humidityNorm = env.humidity / 100;
+
+      let cloudDensity = clamp((rawNoise - (1.0 - cloudCoverNorm) * 0.8) / 0.6 + cloudDensityBias * 0.75, 0, 1);
+      if (cloudCoverNorm < 0.12) cloudDensity *= cloudCoverNorm / 0.12;
+
+      const atmosphericHaze = clamp(clamp((1.0 - (env.visibilityKm || 25) / 50.0) * 0.45 + humidityNorm * 0.25, 0, 0.7) + ny * 0.15, 0, 0.85);
+      const cellSunlight = clamp(env.solarRadiation * (1.0 - cloudDensity * 0.65) * (0.85 + (1 - ny) * 0.3), 0, 1);
+      const cloudShading = clamp(cellSunlight * 0.65 + (1.0 - cloudDensity * 0.45) * 0.35, 0, 1);
+      const cloudColor = lerpColor(palette.cloudShadow, palette.cloudHighlight, cloudShading);
+      const effectiveCloudOpacity = clamp(cloudDensity * palette.cloudBaseOpacity * (0.8 + humidityNorm * 0.3), 0, 0.98);
+
+      let finalRgb = lerpColor(baseSkyColor, cloudColor, effectiveCloudOpacity);
+      if (atmosphericHaze > 0.05) finalRgb = lerpColor(finalRgb, palette.ambientHaze, atmosphericHaze * 0.55);
+      finalRgb = applyPaletteTheme(finalRgb, paletteTheme);
+
+      let phenomenon = 'Open Zenith Sky';
+      if (cloudDensity > 0.75) phenomenon = env.precipitation > 0 ? 'Convective Nimbus Cell' : 'Dense Cumulus Mass';
+      else if (cloudDensity > 0.45) phenomenon = 'Stratocumulus Layer';
+      else if (cloudDensity > 0.15) phenomenon = cellSunlight > 0.6 ? 'Illuminated Cloud Fringe' : 'Diffuse Cirrus Veil';
+      else if (atmosphericHaze > 0.45) phenomenon = 'Atmospheric Moisture Haze';
+      else if (ny > 0.7) phenomenon = 'Horizon Gradient Band';
+
+      return { finalRgb, cloudDensity, atmosphericHaze, cellSunlight, phenomenon, hex: rgbToHex(finalRgb) };
+    }
+
+    function renderGradientSky(ctx, width, height, params, offscreen) {
+      const { locationId, env, solarHour, driftTime, cloudDensityBias = 0, paletteTheme = 'natural', animationSpeed = 1, pointer = null } = params;
+      const palette = synthesizeSkyPalette(solarHour, env);
+      const noiseGen = getNoise(stringToSeed(locationId));
+
+      const skyGrad = ctx.createLinearGradient(0, 0, 0, height);
+      skyGrad.addColorStop(0, rgbToHex(applyPaletteTheme(palette.skyZenith, paletteTheme)));
+      skyGrad.addColorStop(0.68, rgbToHex(applyPaletteTheme(palette.skyHorizon, paletteTheme)));
+      skyGrad.addColorStop(1, rgbToHex(applyPaletteTheme(palette.ambientHaze, paletteTheme)));
+      ctx.fillStyle = skyGrad;
+      ctx.fillRect(0, 0, width, height);
+
+      const sunAngle = ((solarHour - 6) / 12) * Math.PI;
+      const isDay = solarHour >= 5.5 && solarHour <= 19.5;
+      if (isDay && env.solarRadiation > 0.05) {
+        const pxShift = pointer ? (pointer.x - 0.5) * width * 0.08 : 0;
+        const pyShift = pointer ? (pointer.y - 0.5) * height * 0.06 : 0;
+        const sunX = width * 0.5 - Math.cos(sunAngle) * (width * 0.38) + pxShift;
+        const sunY = height * 0.85 - Math.sin(sunAngle) * (height * 0.65) + pyShift;
+        const glowRadius = Math.max(width, height) * 0.78;
+        const sunGlow = ctx.createRadialGradient(sunX, sunY, 0, sunX, sunY, glowRadius);
+        const hi = applyPaletteTheme(palette.cloudHighlight, paletteTheme);
+        const sunAlpha = 0.32 * env.solarRadiation * (1 - (env.cloudCover / 100) * 0.62);
+        sunGlow.addColorStop(0, `rgba(${hi[0]},${hi[1]},${hi[2]},${sunAlpha})`);
+        sunGlow.addColorStop(0.35, `rgba(${hi[0]},${hi[1]},${hi[2]},${sunAlpha * 0.4})`);
+        sunGlow.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = sunGlow;
+        ctx.fillRect(0, 0, width, height);
+      }
+
+      const baseSize = 46;
+      const aspect = Math.max(0.2, width / Math.max(1, height));
+      const bw = aspect >= 1 ? baseSize : Math.max(18, Math.round(baseSize * aspect));
+      const bh = aspect >= 1 ? Math.max(18, Math.round(baseSize / aspect)) : baseSize;
+
+      if (offscreen.width !== bw || offscreen.height !== bh) {
+        offscreen.width = bw; offscreen.height = bh;
+      }
+      const octx = offscreen.getContext('2d');
+      const imgData = octx.createImageData(bw, bh);
+      const data = imgData.data;
+
+      const windRad = (((env.windDirectionDeg || 180) - 90) * Math.PI) / 180;
+      const speed = ((env.windSpeedKmh || 14) / 35.0) * 0.035 * animationSpeed;
+      const flowX = Math.cos(windRad) * speed * driftTime;
+      const flowY = Math.sin(windRad) * speed * driftTime;
+      const cloudNorm = env.cloudCover / 100;
+      const humNorm = env.humidity / 100;
+      const cloudHi = applyPaletteTheme(palette.cloudHighlight, paletteTheme);
+      const cloudLo = applyPaletteTheme(palette.cloudShadow, paletteTheme);
+
+      for (let py = 0; py < bh; py++) {
+        const ny = py / (bh - 1 || 1);
+        for (let px = 0; px < bw; px++) {
+          const nx = px / (bw - 1 || 1);
+          const idx = (py * bw + px) * 4;
+          const raw = noiseGen.fbm2D(nx * 2.0 * aspect + flowX, ny * 2.0 + flowY, 3, 2.0, 0.52);
+          let dens = clamp((raw - (1.0 - cloudNorm) * 0.8) / 0.6 + cloudDensityBias * 0.75, 0, 1);
+          if (cloudNorm < 0.12) dens *= cloudNorm / 0.12;
+          const sunLit = clamp(env.solarRadiation * (1.0 - dens * 0.65) * (0.85 + (1 - ny) * 0.3), 0, 1);
+          const shade = clamp(sunLit * 0.65 + (1.0 - dens * 0.45) * 0.35, 0, 1);
+          const c = lerpColor(cloudLo, cloudHi, shade);
+          const alpha = clamp(dens * palette.cloudBaseOpacity * (0.8 + humNorm * 0.3), 0, 0.96);
+          data[idx] = c[0];
+          data[idx + 1] = c[1];
+          data[idx + 2] = c[2];
+          data[idx + 3] = Math.round(alpha * 255);
+        }
+      }
+      octx.putImageData(imgData, 0, 0);
+      ctx.save();
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(offscreen, 0, 0, width, height);
+      ctx.restore();
+    }
+
+    const formatHour = (h) => {
+      const norm = ((h % 24) + 24) % 24;
+      const hh = Math.floor(norm);
+      const mm = Math.floor((norm - hh) * 60);
+      return `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}`;
+    };
+
+    // ------------------------------------------------------------------------
+    // 3. VISIBILITY-AWARE CANVAS REGISTRY & ANIMATION LOOP
+    // ------------------------------------------------------------------------
+    let globalPaused = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const activeCanvases = new Map();
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        const item = activeCanvases.get(entry.target);
+        if (item) item.visible = entry.isIntersecting;
+      });
+    }, { rootMargin: '120px' });
+
+    function registerCanvas(canvasEl, getParams) {
+      if (!canvasEl) return;
+      const offscreen = document.createElement('canvas');
+      const state = { el: canvasEl, offscreen, visible: true, getParams, pointer: null };
+      activeCanvases.set(canvasEl, state);
+      observer.observe(canvasEl);
+      return state;
+    }
+
+    function ensureCanvasSize(canvas) {
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return null;
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      const w = Math.round(rect.width * dpr);
+      const h = Math.round(rect.height * dpr);
+      if (canvas.width !== w || canvas.height !== h) {
+        canvas.width = w; canvas.height = h;
+      }
+      return { w: rect.width, h: rect.height, dpr };
+    }
+
+    // ------------------------------------------------------------------------
+    // 4. GRID RENDERER HELPER
+    // ------------------------------------------------------------------------
+    function buildGridDOM(container, cols, rows) {
+      container.innerHTML = '';
+      container.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
+      container.style.gridTemplateRows = `repeat(${rows}, 1fr)`;
+      const cells = [];
+      for (let y = 0; y < rows; y++) {
+        for (let x = 0; x < cols; x++) {
+          const div = document.createElement('div');
+          div.className = 'cell';
+          div.dataset.x = x;
+          div.dataset.y = y;
+          container.appendChild(div);
+          cells.push(div);
+        }
+      }
+      return cells;
+    }
+
+    function paintGridCells(cells, cols, rows, params, cellStyle = 'solid') {
+      const spatialScale = Math.max(1.4, Math.min(2.6, (cols + rows) * 0.12));
+      const cellSpanY = rows > 1 ? 0.5 / (rows - 1) : 0.2;
+      let idx = 0;
+      for (let y = 0; y < rows; y++) {
+        const ny = rows <= 1 ? 0.5 : y / (rows - 1);
+        for (let x = 0; x < cols; x++) {
+          const nx = cols <= 1 ? 0.5 : x / (cols - 1);
+          const el = cells[idx++];
+          if (!el) continue;
+          if (cellStyle === 'gradient') {
+            const top = computeAtmosphereAtPoint(nx, clamp(ny - cellSpanY, 0, 1), { ...params, spatialScale });
+            const bot = computeAtmosphereAtPoint(nx, clamp(ny + cellSpanY, 0, 1), { ...params, spatialScale });
+            el.style.background = `linear-gradient(180deg, ${top.hex} 0%, ${bot.hex} 100%)`;
+          } else {
+            const pt = computeAtmosphereAtPoint(nx, ny, { ...params, spatialScale });
+            el.style.background = pt.hex;
+          }
+        }
+      }
+    }
+
+    // ------------------------------------------------------------------------
+    // 5. HERO STAGE & POINTER PARALLAX
+    // ------------------------------------------------------------------------
+    let heroCityIdx = 0;
+    const heroCanvas = document.getElementById('heroCanvas');
+    const heroStage = document.getElementById('heroStage');
+    const heroCityReadout = document.getElementById('heroCityReadout');
+    const heroCycleBtn = document.getElementById('heroCycleBtn');
+    const heroState = registerCanvas(heroCanvas, () => {
+      const c = CITIES[heroCityIdx];
+      return { locationId: c.id, env: c.env, solarHour: c.solar, cloudDensityBias: 0.04, paletteTheme: 'natural', animationSpeed: 1.15 };
+    });
+
+    heroStage.addEventListener('pointermove', (e) => {
+      const r = heroStage.getBoundingClientRect();
+      heroState.pointer = { x: clamp((e.clientX - r.left) / r.width), y: clamp((e.clientY - r.top) / r.height) };
+    });
+    heroStage.addEventListener('pointerleave', () => { heroState.pointer = null; });
+
+    heroCycleBtn.addEventListener('click', () => {
+      heroCityIdx = (heroCityIdx + 1) % CITIES.length;
+      const c = CITIES[heroCityIdx];
+      const { phase } = getSolarPhase(c.solar);
+      heroCityReadout.textContent = `${c.name} · ${formatHour(c.solar)} · ${PHASE_LABELS[phase]}`;
+    });
+
+    // ------------------------------------------------------------------------
+    // 6. SECTION 01: TRIPTYCH + LIVE CURSOR PROBE
+    // ------------------------------------------------------------------------
+    const tokyo = CITIES[1];
+    const madurai = CITIES[7];
+    const reykjavik = CITIES[3];
+
+    registerCanvas(document.getElementById('triptychMain'), () => ({
+      locationId: tokyo.id, env: tokyo.env, solarHour: 8.5, cloudDensityBias: 0.05, paletteTheme: 'natural', animationSpeed: 1.0
+    }));
+    registerCanvas(document.getElementById('triptychGolden'), () => ({
+      locationId: madurai.id, env: { ...madurai.env, cloudCover: 42 }, solarHour: 17.65, cloudDensityBias: 0.08, paletteTheme: 'natural', animationSpeed: 1.1
+    }));
+    registerCanvas(document.getElementById('triptychNight'), () => ({
+      locationId: reykjavik.id, env: reykjavik.env, solarHour: 23.3, cloudDensityBias: -0.05, paletteTheme: 'natural', animationSpeed: 0.9
+    }));
+
+    const probePlate = document.getElementById('probePlate');
+    const triptychProbe = document.getElementById('triptychProbe');
+    const triptychReadout = document.getElementById('triptychReadout');
+    const triptychCoords = document.getElementById('triptychCoords');
+
+    probePlate.addEventListener('pointermove', (e) => {
+      const r = probePlate.getBoundingClientRect();
+      const nx = clamp((e.clientX - r.left) / r.width);
+      const ny = clamp((e.clientY - r.top) / r.height);
+      triptychProbe.style.left = `${nx * 100}%`;
+      triptychProbe.style.top = `${ny * 100}%`;
+      triptychProbe.style.opacity = '1';
+      const sample = computeAtmosphereAtPoint(nx, ny, {
+        locationId: tokyo.id, env: tokyo.env, solarHour: 8.5, driftTime, cloudDensityBias: 0.05, paletteTheme: 'natural', animationSpeed: 1.0
+      });
+      triptychReadout.textContent = `Tokyo · 08:30 · ${sample.phenomenon}`;
+      triptychCoords.textContent = `Cloud ${Math.round(sample.cloudDensity * 100)}% · Light ${Math.round(sample.cellSunlight * 100)}%`;
+    });
+    probePlate.addEventListener('pointerleave', () => {
+      triptychProbe.style.opacity = '0';
+      triptychCoords.textContent = 'Hover to sample';
+    });
+
+    // ------------------------------------------------------------------------
+    // 7. SECTION 02: 8-PHASE SOLAR CYCLE RIBBON
+    // ------------------------------------------------------------------------
+    const SOLAR_PHASES = [
+      { id: 'dawn', label: 'Dawn', hour: 5.5 },
+      { id: 'morning', label: 'Morning', hour: 8.5 },
+      { id: 'noon', label: 'Noon', hour: 12.0 },
+      { id: 'afternoon', label: 'Afternoon', hour: 15.0 },
+      { id: 'golden_hour', label: 'Golden', hour: 17.5 },
+      { id: 'sunset', label: 'Sunset', hour: 19.0 },
+      { id: 'twilight', label: 'Twilight', hour: 20.5 },
+      { id: 'night', label: 'Night', hour: 23.0 },
+    ];
+    let selectedCycleHour = 17.5;
+    let targetCycleHour = 17.5;
+
+    const cycleRibbon = document.getElementById('cycleRibbon');
+    const horizonMeta = document.getElementById('horizonSolarMeta');
+    const horizonTitle = document.getElementById('horizonPhaseTitle');
+    const horizonSwatches = document.getElementById('horizonSwatches').children;
+
+    SOLAR_PHASES.forEach((p) => {
+      const pal = synthesizeSkyPalette(p.hour, CITIES[0].env);
+      const { solarElevation } = getSolarPhase(p.hour);
+      const slice = document.createElement('button');
+      slice.type = 'button';
+      slice.className = 'cycle-slice' + (p.hour === selectedCycleHour ? ' active' : '');
+      slice.style.background = `linear-gradient(180deg, ${rgbToHex(pal.skyZenith)} 0%, ${rgbToHex(pal.skyHorizon)} 68%, ${rgbToHex(pal.ambientHaze)} 100%)`;
+      slice.innerHTML = `
+        <span class="slice-time tnum">${formatHour(p.hour)}</span>
+        <span class="slice-name">${p.label}</span>
+        <span class="slice-elev tnum">Sun ${solarElevation >= 0 ? '+' : ''}${Math.round(solarElevation)}°</span>
+      `;
+      const activate = () => {
+        targetCycleHour = p.hour;
+        cycleRibbon.querySelectorAll('.cycle-slice').forEach((s) => s.classList.remove('active'));
+        slice.classList.add('active');
+      };
+      slice.addEventListener('click', activate);
+      slice.addEventListener('mouseenter', activate);
+      cycleRibbon.appendChild(slice);
+    });
+
+    registerCanvas(document.getElementById('cycleHorizonCanvas'), () => ({
+      locationId: 'chennai', env: CITIES[0].env, solarHour: selectedCycleHour, cloudDensityBias: 0.02, paletteTheme: 'natural', animationSpeed: 1.0
+    }));
+
+    function updateHorizonHud() {
+      const { phase, solarElevation } = getSolarPhase(selectedCycleHour);
+      horizonMeta.textContent = `${formatHour(selectedCycleHour)} · Elevation ${solarElevation >= 0 ? '+' : ''}${Math.round(solarElevation)}°`;
+      horizonTitle.textContent = PHASE_LABELS[phase];
+      const pal = synthesizeSkyPalette(selectedCycleHour, CITIES[0].env);
+      const stops = [pal.skyZenith, pal.skyHorizon, pal.cloudHighlight, pal.ambientHaze];
+      for (let i = 0; i < 4; i++) horizonSwatches[i].style.background = rgbToHex(stops[i]);
+    }
+
+    // ------------------------------------------------------------------------
+    // 8. SECTION 03: FIELD → GRID MORPH (CONTINUOUS / 10×10 / 6×6)
+    // ------------------------------------------------------------------------
+    let morphCellStyle = 'solid';
+    const morphContinuous = document.getElementById('morphContinuous');
+    registerCanvas(morphContinuous, () => ({
+      locationId: 'chennai', env: CITIES[0].env, solarHour: 17.75, cloudDensityBias: 0.08, paletteTheme: 'natural', animationSpeed: 1.25
+    }));
+
+    const morphGrid10Cells = buildGridDOM(document.getElementById('morphGrid10'), 10, 10);
+    const morphGrid6Cells = buildGridDOM(document.getElementById('morphGrid6'), 6, 6);
+
+    document.getElementById('cellShadingToggle').addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-cellstyle]');
+      if (!btn) return;
+      morphCellStyle = btn.dataset.cellstyle;
+      e.currentTarget.querySelectorAll('button').forEach((b) => b.classList.toggle('active', b === btn));
+    });
+
+    // ------------------------------------------------------------------------
+    // 9. SECTION 04: INTERACTIVE SKYENGINE STUDIO
+    // ------------------------------------------------------------------------
+    const studioState = {
+      cityIdx: 0,
+      solarHour: CITIES[0].solar,
+      render: 'gradient', // 'gradient' | '6' | '10' | '12x8'
+      mode: 'hybrid',
+      cloudBias: 0.0,
+      palette: 'natural',
+    };
+
+    const studioCityStrip = document.getElementById('studioCityStrip');
+    const studioStage = document.getElementById('studioStage');
+    const studioCanvas = document.getElementById('studioCanvas');
+    const studioGridView = document.getElementById('studioGridView');
+    const studioGridLines = document.getElementById('studioGridLines');
+    let studioGridCells = buildGridDOM(studioGridView, 10, 10);
+
+    const ctrlSolar = document.getElementById('ctrlSolar');
+    const ctrlCloud = document.getElementById('ctrlCloud');
+    const ctrlTimeOut = document.getElementById('ctrlTimeOut');
+    const ctrlRenderOut = document.getElementById('ctrlRenderOut');
+    const ctrlModeOut = document.getElementById('ctrlModeOut');
+    const ctrlCloudOut = document.getElementById('ctrlCloudOut');
+    const ctrlPalOut = document.getElementById('ctrlPalOut');
+    const studioCityPill = document.getElementById('studioCityPill');
+    const studioPhasePill = document.getElementById('studioPhasePill');
+    const studioModePill = document.getElementById('studioModePill');
+    const studioProbeSwatch = document.getElementById('studioProbeSwatch');
+    const studioProbeText = document.getElementById('studioProbeText');
+
+    function getEffectiveStudioEnv() {
+      const base = CITIES[studioState.cityIdx].env;
+      if (studioState.mode === 'live') return { ...base, cloudCover: clamp(base.cloudCover + studioState.cloudBias * 40, 0, 100) };
+      if (studioState.mode === 'climate') return { ...base, cloudCover: clamp(lerp(base.cloudCover, 52, 0.7) + studioState.cloudBias * 40, 0, 100), humidity: Math.round(lerp(base.humidity, 68, 0.5)) };
+      return { ...base, cloudCover: clamp(lerp(base.cloudCover, 50, 0.35) + studioState.cloudBias * 40, 0, 100) };
+    }
+
+    function syncStudioReadouts() {
+      const city = CITIES[studioState.cityIdx];
+      const env = getEffectiveStudioEnv();
+      const { phase } = getSolarPhase(studioState.solarHour);
+      const timeStr = formatHour(studioState.solarHour);
+      ctrlTimeOut.textContent = timeStr;
+      ctrlCloudOut.textContent = (studioState.cloudBias >= 0 ? '+' : '') + studioState.cloudBias.toFixed(2);
+      studioCityPill.textContent = `${city.name} · ${Math.round(env.temperature)}°C`;
+      studioPhasePill.textContent = `${PHASE_LABELS[phase]} · ${timeStr}`;
+      studioModePill.textContent = `${studioState.mode} · ${studioState.palette}`;
+    }
+
+    CITIES.forEach((city, i) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'city-pill' + (i === 0 ? ' active' : '');
+      btn.innerHTML = `<span>${city.name}</span><span class="temp tnum">${Math.round(city.env.temperature)}°</span>`;
+      btn.addEventListener('click', () => {
+        studioState.cityIdx = i;
+        studioState.solarHour = city.solar;
+        ctrlSolar.value = city.solar;
+        studioCityStrip.querySelectorAll('.city-pill').forEach((p, idx) => p.classList.toggle('active', idx === i));
+        syncStudioReadouts();
+      });
+      studioCityStrip.appendChild(btn);
+    });
+
+    registerCanvas(studioCanvas, () => ({
+      locationId: CITIES[studioState.cityIdx].id,
+      env: getEffectiveStudioEnv(),
+      solarHour: studioState.solarHour,
+      cloudDensityBias: studioState.cloudBias,
+      paletteTheme: studioState.palette,
+      animationSpeed: 1.1,
+    }));
+
+    ctrlSolar.addEventListener('input', () => {
+      studioState.solarHour = parseFloat(ctrlSolar.value);
+      syncStudioReadouts();
+    });
+    ctrlCloud.addEventListener('input', () => {
+      studioState.cloudBias = parseFloat(ctrlCloud.value);
+      syncStudioReadouts();
+    });
+
+    document.getElementById('ctrlRenderSeg').addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-render]');
+      if (!btn) return;
+      studioState.render = btn.dataset.render;
+      e.currentTarget.querySelectorAll('button').forEach((b) => b.classList.toggle('active', b === btn));
+      ctrlRenderOut.textContent = btn.textContent;
+      if (studioState.render === 'gradient') {
+        studioStage.classList.remove('mode-grid');
+      } else {
+        const [c, r] = studioState.render === '12x8' ? [12, 8] : [Number(studioState.render), Number(studioState.render)];
+        studioGridCells = buildGridDOM(studioGridView, c, r);
+        studioStage.classList.add('mode-grid');
+      }
+    });
+
+    document.getElementById('ctrlModeSeg').addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-mode]');
+      if (!btn) return;
+      studioState.mode = btn.dataset.mode;
+      e.currentTarget.querySelectorAll('button').forEach((b) => b.classList.toggle('active', b === btn));
+      ctrlModeOut.textContent = btn.textContent;
+      syncStudioReadouts();
+    });
+
+    document.getElementById('ctrlPalSeg').addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-pal]');
+      if (!btn) return;
+      studioState.palette = btn.dataset.pal;
+      e.currentTarget.querySelectorAll('button').forEach((b) => b.classList.toggle('active', b === btn));
+      ctrlPalOut.textContent = studioState.palette[0].toUpperCase() + studioState.palette.slice(1);
+      syncStudioReadouts();
+    });
+
+    studioStage.addEventListener('pointermove', (e) => {
+      const r = studioStage.getBoundingClientRect();
+      const nx = clamp((e.clientX - r.left) / r.width);
+      const ny = clamp((e.clientY - r.top) / r.height);
+      const pt = computeAtmosphereAtPoint(nx, ny, {
+        locationId: CITIES[studioState.cityIdx].id,
+        env: getEffectiveStudioEnv(),
+        solarHour: studioState.solarHour,
+        driftTime,
+        cloudDensityBias: studioState.cloudBias,
+        paletteTheme: studioState.palette,
+        animationSpeed: 1.1,
+      });
+      studioProbeSwatch.style.background = pt.hex;
+      studioProbeText.textContent = `${pt.phenomenon} · Cloud ${Math.round(pt.cloudDensity * 100)}% · Haze ${Math.round(pt.atmosphericHaze * 100)}% · ${pt.hex.toUpperCase()}`;
+    });
+
+    document.getElementById('studioFsBtn').addEventListener('click', () => {
+      if (!document.fullscreenElement) studioStage.requestFullscreen?.();
+      else document.exitFullscreen?.();
+    });
+    syncStudioReadouts();
+
+    // ------------------------------------------------------------------------
+    // 10. SECTION 05: INTERACTIVE IPHONE APP SHOWCASE
+    // ------------------------------------------------------------------------
+    const iphoneScreen = document.getElementById('iphoneScreen');
+    const iosHud = document.getElementById('iosHud');
+    const tileIds = ['tileHudFull', 'tileHudCompact', 'tileHudHidden', 'tileSheetOpen'];
+
+    registerCanvas(document.getElementById('phoneCanvas'), () => ({
+      locationId: 'chennai', env: CITIES[0].env, solarHour: 17.75, cloudDensityBias: 0.05, paletteTheme: 'natural', animationSpeed: 1.05
+    }));
+
+    function setPhoneState(mode) {
+      tileIds.forEach((id) => document.getElementById(id).classList.remove('active'));
+      iphoneScreen.classList.remove('hud-hidden', 'sheet-open');
+      iosHud.classList.remove('compact');
+
+      if (mode === 'full') {
+        document.getElementById('tileHudFull').classList.add('active');
+      } else if (mode === 'compact') {
+        iosHud.classList.add('compact');
+        document.getElementById('tileHudCompact').classList.add('active');
+      } else if (mode === 'hidden') {
+        iphoneScreen.classList.add('hud-hidden');
+        document.getElementById('tileHudHidden').classList.add('active');
+      } else if (mode === 'sheet') {
+        iphoneScreen.classList.add('sheet-open');
+        document.getElementById('tileSheetOpen').classList.add('active');
+      }
+    }
+
+    document.getElementById('tileHudFull').addEventListener('click', () => setPhoneState('full'));
+    document.getElementById('tileHudCompact').addEventListener('click', () => setPhoneState('compact'));
+    document.getElementById('tileHudHidden').addEventListener('click', () => setPhoneState('hidden'));
+    document.getElementById('tileSheetOpen').addEventListener('click', () => setPhoneState('sheet'));
+    document.getElementById('phoneSheetToggleBtn').addEventListener('click', (e) => {
+      e.stopPropagation();
+      setPhoneState(iphoneScreen.classList.contains('sheet-open') ? 'full' : 'sheet');
+    });
+    document.getElementById('closeIosSheet').addEventListener('click', (e) => {
+      e.stopPropagation();
+      setPhoneState('full');
+    });
+    iphoneScreen.addEventListener('click', () => {
+      if (iphoneScreen.classList.contains('sheet-open')) return;
+      setPhoneState(iphoneScreen.classList.contains('hud-hidden') ? 'full' : 'hidden');
+    });
+
+    // ------------------------------------------------------------------------
+    // 11. SECTION 06: WIDGETS & DESKTOP AMBIENT SURFACES
+    // ------------------------------------------------------------------------
+    const widgetGrid6Cells = buildGridDOM(document.getElementById('widgetGrid6'), 6, 6);
+    const widgetGrid10Cells = buildGridDOM(document.getElementById('widgetGrid10'), 10, 10);
+
+    registerCanvas(document.getElementById('widgetFluidCanvas'), () => ({
+      locationId: 'reykjavik', env: CITIES[3].env, solarHour: 20.6, cloudDensityBias: 0.04, paletteTheme: 'natural', animationSpeed: 1.0
+    }));
+    registerCanvas(document.getElementById('macDisplayCanvas'), () => ({
+      locationId: 'new-york', env: CITIES[4].env, solarHour: 19.05, cloudDensityBias: 0.05, paletteTheme: 'natural', animationSpeed: 1.05
+    }));
+
+    // ------------------------------------------------------------------------
+    // 12. SECTION 07: GLOBAL 8-CITY MATRIX
+    // ------------------------------------------------------------------------
+    let matrixPalette = 'natural';
+    let matrixYear = 2024;
+    const citiesMatrix = document.getElementById('citiesMatrix');
+    const matrixMetaEls = [];
+
+    CITIES.forEach((city) => {
+      const tile = document.createElement('div');
+      tile.className = 'city-tile';
+      const canvas = document.createElement('canvas');
+      const { phase } = getSolarPhase(city.solar);
+      tile.innerHTML = `
+        <div class="city-tile-overlay">
+          <div class="city-tile-top">
+            <span>${PHASE_LABELS[phase]}</span>
+            <span class="tnum">${formatHour(city.solar)}</span>
+          </div>
+          <div class="city-tile-bottom">
+            <h3>${city.name}</h3>
+            <div class="city-meta tnum">
+              <span>${city.country}</span>
+              <span class="city-temp">${Math.round(city.env.temperature)}°C</span>
+            </div>
+          </div>
+        </div>
+      `;
+      tile.prepend(canvas);
+      citiesMatrix.appendChild(tile);
+      matrixMetaEls.push({ city, tempEl: tile.querySelector('.city-temp') });
+
+      registerCanvas(canvas, () => {
+        const d = YEAR_DELTAS[matrixYear];
+        return {
+          locationId: city.id,
+          env: {
+            ...city.env,
+            cloudCover: clamp(city.env.cloudCover + d.cloud, 0, 100),
+            humidity: clamp(city.env.humidity + d.hum, 0, 100),
+          },
+          solarHour: city.solar,
+          cloudDensityBias: 0.02,
+          paletteTheme: matrixPalette,
+          animationSpeed: 0.95,
+        };
+      });
+    });
+
+    document.getElementById('matrixPalGroup').addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-mpal]');
+      if (!btn) return;
+      matrixPalette = btn.dataset.mpal;
+      e.currentTarget.querySelectorAll('button').forEach((b) => b.classList.toggle('active', b === btn));
+    });
+    document.getElementById('matrixYearGroup').addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-myear]');
+      if (!btn) return;
+      matrixYear = Number(btn.dataset.myear);
+      e.currentTarget.querySelectorAll('button').forEach((b) => b.classList.toggle('active', b === btn));
+      const d = YEAR_DELTAS[matrixYear];
+      matrixMetaEls.forEach(({ city, tempEl }) => {
+        tempEl.textContent = `${Math.round(city.env.temperature + d.temp)}°C`;
+      });
+    });
+
+    // ------------------------------------------------------------------------
+    // 13. UNIFIED ANIMATION ENGINE & GLOBAL CONTROLS
+    // ------------------------------------------------------------------------
+    let driftTime = 0;
+    let lastTs = 0;
+    let lastGridPaint = 0;
+
+    function tick(ts) {
+      if (!lastTs) lastTs = ts;
+      const dt = Math.min((ts - lastTs) / 1000, 0.08);
+      lastTs = ts;
+
+      if (!globalPaused && !document.hidden) {
+        driftTime += dt;
+      }
+
+      // Smoothly interpolate cycle horizon hour
+      if (Math.abs(targetCycleHour - selectedCycleHour) > 0.002) {
+        selectedCycleHour = lerp(selectedCycleHour, targetCycleHour, 0.12);
+        updateHorizonHud();
+      }
+
+      // Render visible canvases
+      activeCanvases.forEach((state) => {
+        if (!state.visible) return;
+        const size = ensureCanvasSize(state.el);
+        if (!size) return;
+        const ctx = state.el.getContext('2d');
+        ctx.save();
+        ctx.scale(size.dpr, size.dpr);
+        const params = state.getParams();
+        renderGradientSky(ctx, size.w, size.h, { ...params, driftTime, pointer: state.pointer }, state.offscreen);
+        ctx.restore();
+      });
+
+      // Throttle DOM grid updates to ~20fps for crisp calm motion & low CPU
+      if (ts - lastGridPaint > 52) {
+        lastGridPaint = ts;
+
+        const morphParams = {
+          locationId: 'chennai', env: CITIES[0].env, solarHour: 17.75, driftTime, cloudDensityBias: 0.08, paletteTheme: 'natural', animationSpeed: 1.25
+        };
+        paintGridCells(morphGrid10Cells, 10, 10, morphParams, morphCellStyle);
+        paintGridCells(morphGrid6Cells, 6, 6, morphParams, morphCellStyle);
+
+        if (studioState.render !== 'gradient') {
+          const [c, r] = studioState.render === '12x8' ? [12, 8] : [Number(studioState.render), Number(studioState.render)];
+          paintGridCells(studioGridCells, c, r, {
+            locationId: CITIES[studioState.cityIdx].id,
+            env: getEffectiveStudioEnv(),
+            solarHour: studioState.solarHour,
+            driftTime,
+            cloudDensityBias: studioState.cloudBias,
+            paletteTheme: studioState.palette,
+            animationSpeed: 1.1,
+          }, 'gradient');
+        }
+
+        paintGridCells(widgetGrid6Cells, 6, 6, {
+          locationId: 'chennai', env: CITIES[0].env, solarHour: 17.75, driftTime, cloudDensityBias: 0.05, paletteTheme: 'natural', animationSpeed: 1.0
+        }, 'solid');
+
+        paintGridCells(widgetGrid10Cells, 10, 10, {
+          locationId: 'tokyo', env: CITIES[1].env, solarHour: 8.5, driftTime, cloudDensityBias: 0.05, paletteTheme: 'natural', animationSpeed: 1.0
+        }, 'gradient');
+      }
+
+      requestAnimationFrame(tick);
+    }
+
+    updateHorizonHud();
+    requestAnimationFrame(tick);
+
+    // ------------------------------------------------------------------------
+    // 14. STICKY NAV, SCROLL REVEALS & GLOBAL MOTION TOGGLE (KEY "M")
+    // ------------------------------------------------------------------------
+    const stickyNav = document.getElementById('stickyNav');
+    window.addEventListener('scroll', () => {
+      stickyNav.classList.toggle('visible', window.scrollY > window.innerHeight * 0.65);
+    }, { passive: true });
+
+    const revealObs = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('in-view');
+          revealObs.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12 });
+    document.querySelectorAll('.reveal').forEach((el) => revealObs.observe(el));
+
+    const motionBtn = document.getElementById('globalMotionBtn');
+    const motionLabel = document.getElementById('globalMotionLabel');
+    function toggleGlobalMotion() {
+      globalPaused = !globalPaused;
+      document.body.classList.toggle('motion-paused', globalPaused);
+      motionLabel.textContent = globalPaused ? 'Paused' : 'Live';
+    }
+    motionBtn.addEventListener('click', toggleGlobalMotion);
+    document.addEventListener('keydown', (e) => {
+      if (e.key.toLowerCase() === 'm' && !e.metaKey && !e.ctrlKey && !e.altKey) {
+        toggleGlobalMotion();
+      }
+    });
+
+    // ------------------------------------------------------------------------
+    // 15. EXPORT BRIDGE (Used exclusively during Behance asset capture)
+    // ------------------------------------------------------------------------
+    let exportManualClock = false;
+    function renderAllSynchronously() {
+      if (Math.abs(targetCycleHour - selectedCycleHour) > 0.002) {
+        selectedCycleHour = lerp(selectedCycleHour, targetCycleHour, 0.16);
+        updateHorizonHud();
+      }
+      activeCanvases.forEach((state) => {
+        const size = ensureCanvasSize(state.el);
+        if (!size) return;
+        const ctx = state.el.getContext('2d');
+        ctx.save();
+        ctx.scale(size.dpr, size.dpr);
+        const params = state.getParams();
+        renderGradientSky(ctx, size.w, size.h, { ...params, driftTime, pointer: state.pointer }, state.offscreen);
+        ctx.restore();
+      });
+      const morphParams = {
+        locationId: 'chennai', env: CITIES[0].env, solarHour: 17.75, driftTime, cloudDensityBias: 0.08, paletteTheme: 'natural', animationSpeed: 1.25
+      };
+      paintGridCells(morphGrid10Cells, 10, 10, morphParams, morphCellStyle);
+      paintGridCells(morphGrid6Cells, 6, 6, morphParams, morphCellStyle);
+      if (studioState.render !== 'gradient') {
+        const [c, r] = studioState.render === '12x8' ? [12, 8] : [Number(studioState.render), Number(studioState.render)];
+        paintGridCells(studioGridCells, c, r, {
+          locationId: CITIES[studioState.cityIdx].id,
+          env: getEffectiveStudioEnv(),
+          solarHour: studioState.solarHour,
+          driftTime,
+          cloudDensityBias: studioState.cloudBias,
+          paletteTheme: studioState.palette,
+          animationSpeed: 1.1,
+        }, 'gradient');
+      }
+      paintGridCells(widgetGrid6Cells, 6, 6, {
+        locationId: 'chennai', env: CITIES[0].env, solarHour: 17.75, driftTime, cloudDensityBias: 0.05, paletteTheme: 'natural', animationSpeed: 1.0
+      }, 'solid');
+      paintGridCells(widgetGrid10Cells, 10, 10, {
+        locationId: 'tokyo', env: CITIES[1].env, solarHour: 8.5, driftTime, cloudDensityBias: 0.05, paletteTheme: 'natural', animationSpeed: 1.0
+      }, 'gradient');
+    }
+
+    window.__skygridExport = {
+      prepareBehanceCapture() {
+        exportManualClock = true;
+        globalPaused = true;
+        stickyNav.style.display = 'none';
+        document.querySelectorAll('.reveal').forEach((el) => {
+          el.style.transition = 'none';
+          el.classList.add('in-view');
+        });
+        document.querySelectorAll('.hero-anim').forEach((el) => {
+          el.style.animation = 'none';
+          el.style.opacity = '1';
+          el.style.transform = 'none';
+        });
+      },
+      stepDrift(t) {
+        driftTime = t;
+        renderAllSynchronously();
+      },
+      setHero(cityIdx, px, py) {
+        heroCityIdx = cityIdx;
+        const c = CITIES[heroCityIdx];
+        const { phase } = getSolarPhase(c.solar);
+        heroCityReadout.textContent = `${c.name} · ${formatHour(c.solar)} · ${PHASE_LABELS[phase]}`;
+        heroState.pointer = px == null ? null : { x: px, y: py };
+        renderAllSynchronously();
+      },
+      setTriptychProbe(nx, ny) {
+        if (nx == null) {
+          triptychProbe.style.opacity = '0';
+          triptychCoords.textContent = 'Hover to sample';
+          return;
+        }
+        triptychProbe.style.left = `${nx * 100}%`;
+        triptychProbe.style.top = `${ny * 100}%`;
+        triptychProbe.style.opacity = '1';
+        const sample = computeAtmosphereAtPoint(nx, ny, {
+          locationId: tokyo.id, env: tokyo.env, solarHour: 8.5, driftTime, cloudDensityBias: 0.05, paletteTheme: 'natural', animationSpeed: 1.0
+        });
+        triptychReadout.textContent = `Tokyo · 08:30 · ${sample.phenomenon}`;
+        triptychCoords.textContent = `Cloud ${Math.round(sample.cloudDensity * 100)}% · Light ${Math.round(sample.cellSunlight * 100)}%`;
+      },
+      setCyclePhase(idx) {
+        const slices = cycleRibbon.querySelectorAll('.cycle-slice');
+        if (slices[idx]) slices[idx].click();
+      },
+      setMorphCellStyle(style) {
+        morphCellStyle = style;
+        document.querySelectorAll('#cellShadingToggle button').forEach((b) => b.classList.toggle('active', b.dataset.cellstyle === style));
+        renderAllSynchronously();
+      },
+      setStudio(opts) {
+        if (opts.cityIdx != null && opts.cityIdx !== studioState.cityIdx) {
+          studioState.cityIdx = opts.cityIdx;
+          studioCityStrip.querySelectorAll('.city-pill').forEach((p, idx) => p.classList.toggle('active', idx === opts.cityIdx));
+        }
+        if (opts.solarHour != null) {
+          studioState.solarHour = opts.solarHour;
+          ctrlSolar.value = opts.solarHour;
+        }
+        if (opts.render != null && opts.render !== studioState.render) {
+          const btn = document.querySelector(`#ctrlRenderSeg button[data-render="${opts.render}"]`);
+          if (btn) btn.click();
+        }
+        if (opts.mode != null) {
+          const btn = document.querySelector(`#ctrlModeSeg button[data-mode="${opts.mode}"]`);
+          if (btn) btn.click();
+        }
+        if (opts.cloudBias != null) {
+          studioState.cloudBias = opts.cloudBias;
+          ctrlCloud.value = opts.cloudBias;
+        }
+        if (opts.palette != null) {
+          const btn = document.querySelector(`#ctrlPalSeg button[data-pal="${opts.palette}"]`);
+          if (btn) btn.click();
+        }
+        if (opts.probeNx != null) {
+          const pt = computeAtmosphereAtPoint(opts.probeNx, opts.probeNy, {
+            locationId: CITIES[studioState.cityIdx].id,
+            env: getEffectiveStudioEnv(),
+            solarHour: studioState.solarHour,
+            driftTime,
+            cloudDensityBias: studioState.cloudBias,
+            paletteTheme: studioState.palette,
+            animationSpeed: 1.1,
+          });
+          studioProbeSwatch.style.background = pt.hex;
+          studioProbeText.textContent = `${pt.phenomenon} · Cloud ${Math.round(pt.cloudDensity * 100)}% · Haze ${Math.round(pt.atmosphericHaze * 100)}% · ${pt.hex.toUpperCase()}`;
+        }
+        syncStudioReadouts();
+        renderAllSynchronously();
+      },
+      setPhoneState,
+      setMatrix(opts) {
+        if (opts.palette) {
+          const btn = document.querySelector(`#matrixPalGroup button[data-mpal="${opts.palette}"]`);
+          if (btn) btn.click();
+        }
+        if (opts.year) {
+          const btn = document.querySelector(`#matrixYearGroup button[data-myear="${opts.year}"]`);
+          if (btn) btn.click();
+        }
+        renderAllSynchronously();
+      },
+      sampleGridData(cols, rows, cityId, solarHour, paletteTheme = 'natural', time = 4.0) {
+        const city = CITIES.find((c) => c.id === cityId) || CITIES[0];
+        const spatialScale = Math.max(1.4, Math.min(2.6, (cols + rows) * 0.12));
+        const cellSpanY = rows > 1 ? 0.5 / (rows - 1) : 0.2;
+        const out = [];
+        for (let y = 0; y < rows; y++) {
+          const ny = rows <= 1 ? 0.5 : y / (rows - 1);
+          for (let x = 0; x < cols; x++) {
+            const nx = cols <= 1 ? 0.5 : x / (cols - 1);
+            const c = computeAtmosphereAtPoint(nx, ny, { locationId: city.id, env: city.env, solarHour, driftTime: time, cloudDensityBias: 0.06, paletteTheme, animationSpeed: 1 });
+            const top = computeAtmosphereAtPoint(nx, clamp(ny - cellSpanY, 0, 1), { locationId: city.id, env: city.env, solarHour, driftTime: time, cloudDensityBias: 0.06, paletteTheme, animationSpeed: 1 });
+            const bot = computeAtmosphereAtPoint(nx, clamp(ny + cellSpanY, 0, 1), { locationId: city.id, env: city.env, solarHour, driftTime: time, cloudDensityBias: 0.06, paletteTheme, animationSpeed: 1 });
+            out.push({ x, y, hex: c.hex, topHex: top.hex, botHex: bot.hex });
+          }
+        }
+        return out;
+      },
+    };
+  })();
+  </script>
+</body>
+</html>

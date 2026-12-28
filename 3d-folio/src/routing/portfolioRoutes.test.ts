@@ -30,11 +30,11 @@ import {
   serializeWorkspaceLocation,
 } from './portfolioRoutes';
 
-test('single source of truth consolidates all 26 deendesigns.in projects with verified local assets', () => {
+test('single source of truth consolidates all 29 deendesigns.in projects with verified local assets', () => {
   assert.equal(featuredProjects.length, 4);
-  assert.equal(gameDesignProjects.length, 15);
-  assert.equal(visualDesignProjects.length, 11);
-  assert.equal(allPortfolioProjects.length, 26);
+  assert.equal(gameDesignProjects.length, 16);
+  assert.equal(visualDesignProjects.length, 13);
+  assert.equal(allPortfolioProjects.length, 29);
 
   const publicRoot = path.join(process.cwd(), 'public');
   for (const project of allPortfolioProjects) {
@@ -245,6 +245,14 @@ test('visualsFeaturedProjects provides 4 curated Visual & Behance projects with 
     'rupee-merge/design-doc.html',
     'rupee-merge/03-tokens/tokens.css',
     'rupee-merge/play/index.html',
+    'chromalock/index.html',
+    'chromalock/design-doc.html',
+    'chromalock/03-tokens/tokens.css',
+    'chromalock/play/index.html',
+    'co-stargaze/index.html',
+    'co-stargaze/design-doc.html',
+    'co-stargaze/03-tokens/tokens.css',
+    'skygrid/index.html',
   ]) {
     assert.ok(
       fs.existsSync(path.join(publicRoot, reqFile)),
@@ -298,8 +306,8 @@ test('visualsFeaturedProjects provides 4 curated Visual & Behance projects with 
   );
 });
 
-test('all 22 Visual & Behance showcase projects have valid local thumbnails, URLs, and clean click targets', () => {
-  assert.equal(BEHANCE_SHOWCASE_PROJECTS.length, 22);
+test('all 24 Visual & Behance showcase projects have valid local thumbnails, URLs, and clean click targets', () => {
+  assert.equal(BEHANCE_SHOWCASE_PROJECTS.length, 24);
   const publicRoot = path.join(process.cwd(), 'public');
 
   for (const proj of BEHANCE_SHOWCASE_PROJECTS) {
@@ -310,7 +318,9 @@ test('all 22 Visual & Behance showcase projects have valid local thumbnails, URL
     assert.ok(
       proj.behanceUrl.startsWith('https://www.behance.net/') ||
         proj.behanceUrl.startsWith('/double-stats/') ||
-        proj.behanceUrl.startsWith('/digital-game-design/'),
+        proj.behanceUrl.startsWith('/digital-game-design/') ||
+        proj.behanceUrl.startsWith('/co-stargaze/') ||
+        proj.behanceUrl.startsWith('/skygrid/'),
       `Showcase URL for ${proj.id} must be valid`,
     );
 

@@ -1,0 +1,1033 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ChromaLock · RYB Color Mixer</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23ffffff' stroke='%23e4e4e7' stroke-width='2'/%3E%3Ccircle cx='22' cy='32' r='7' fill='%23ef4444'/%3E%3Ccircle cx='32' cy='32' r='7' fill='%23facc15'/%3E%3Ccircle cx='42' cy='32' r='7' fill='%233b82f6'/%3E%3C/svg%3E" />
+  <meta name="description" content="ChromaLock: Gamifying RYB color theory through a 3-dial combination lock." />
+  <link rel="stylesheet" href="./assets/tokens.css" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    :root {
+      --frame-gap: clamp(8px, 1.35vw, 20px);
+      --frame-bg: #f4f4f5;
+    }
+    html { scroll-behavior: smooth; background: var(--frame-bg); color: var(--ink-primary); }
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      background: var(--frame-bg);
+      color: var(--ink-primary);
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+    .tnum { font-variant-numeric: tabular-nums; font-feature-settings: "tnum" 1; font-family: var(--font-mono); }
+    :focus-visible { outline: 2px solid var(--solve-accent); outline-offset: 2px; }
+    img { display: block; max-width: 100%; }
+    button { font: inherit; color: inherit; cursor: pointer; }
+    a { color: inherit; text-decoration: none; }
+
+    .outer-wrap { padding: var(--frame-gap); background: var(--frame-bg); min-height: 100vh; }
+    .site-frame {
+      width: 100%; display: flex; flex-direction: column; gap: 0;
+      border-radius: clamp(18px, 2vw, 28px); overflow: hidden;
+      border: 1px solid #e4e4e7; background: #ffffff;
+    }
+
+    .spectrum-bar { height: 4px; width: 100%; display: grid; grid-template-columns: repeat(12, 1fr); }
+    .spectrum-bar i { display: block; height: 100%; transition: opacity 160ms ease; }
+
+    .top-rail {
+      position: sticky; top: 0; z-index: 60; min-height: 54px;
+      display: flex; align-items: center;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid #f4f4f5;
+      padding: 8px clamp(16px, 4vw, 56px);
+    }
+    .top-rail-inner {
+      width: 100%; max-width: 1480px; margin: 0 auto;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    }
+    .brand-lockup { display: inline-flex; align-items: center; gap: 10px; white-space: nowrap; }
+    .ryb-dots {
+      display: inline-flex; align-items: center; gap: 4px; padding: 5px 8px;
+      border-radius: 999px; background: #fafafa; border: 1px solid #e4e4e7;
+    }
+    .ryb-dots i { width: 7px; height: 7px; border-radius: 50%; display: block; }
+    .brand-title { font-weight: 800; font-style: italic; font-size: 14px; letter-spacing: -0.02em; }
+    .brand-title span { font-style: normal; font-weight: 500; color: var(--ink-secondary); margin-left: 4px; }
+
+    .rail-links { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .rail-pill {
+      display: inline-flex; align-items: center; min-height: 30px; padding: 4px 12px;
+      border-radius: 999px; border: 1px solid #e4e4e7; background: #fafafa;
+      color: var(--ink-secondary); font-size: 11.5px; font-weight: 700;
+      transition: transform 120ms ease, background-color 140ms ease, color 140ms ease;
+    }
+    .rail-pill:hover { color: var(--ink-primary); background: #f4f4f5; }
+    .rail-pill:active { transform: scale(0.96); }
+    .rail-pill.active { background: var(--ink-primary); color: #ffffff; border-color: var(--ink-primary); }
+
+    /* Tight Viewport-Friendly Alternating Flush Bands */
+    .band {
+      width: 100%;
+      padding: clamp(40px, 4.5vw, 68px) clamp(18px, 4.5vw, 68px);
+      position: relative;
+    }
+    .band--hero {
+      background:
+        radial-gradient(circle at 8% 12%, rgba(239, 68, 68, 0.07), transparent 40%),
+        radial-gradient(circle at 52% 6%, rgba(250, 204, 21, 0.08), transparent 42%),
+        radial-gradient(circle at 92% 16%, rgba(59, 130, 246, 0.07), transparent 40%),
+        #ffffff;
+    }
+    .band--emerald {
+      background:
+        radial-gradient(circle at 92% 85%, rgba(16, 185, 129, 0.07), transparent 46%),
+        radial-gradient(circle at 8% 15%, rgba(168, 85, 247, 0.05), transparent 44%),
+        #ffffff;
+    }
+    .band--wheel {
+      background:
+        radial-gradient(circle at 75% 48%, rgba(249, 115, 22, 0.07), transparent 46%),
+        radial-gradient(circle at 20% 25%, rgba(45, 212, 191, 0.06), transparent 44%),
+        #fafafa;
+    }
+    .band--hardware { background: linear-gradient(180deg, #f4f4f5, #e4e4e7); border-top: 1px solid #d4d4d8; }
+    .band--a { background: #ffffff; }
+    .band--b { background: #fafafa; border-top: 1px solid #f4f4f5; border-bottom: 1px solid #f4f4f5; }
+    .band-inner { width: 100%; max-width: 1480px; margin: 0 auto; }
+
+    .section-head { margin-bottom: clamp(18px, 2.4vw, 26px); }
+    .kicker {
+      margin: 0 0 6px; font-size: 11px; font-weight: 700;
+      letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-secondary);
+    }
+    h1, h2, h3 {
+      margin: 0; font-weight: 800; letter-spacing: -0.025em; line-height: 1.04; color: var(--ink-primary);
+    }
+    h1 { font-size: clamp(36px, 5vw, 62px); font-style: italic; }
+    h2 { font-size: clamp(24px, 3vw, 36px); }
+
+    /* Hero Stage */
+    .hero-split {
+      display: grid;
+      grid-template-columns: minmax(280px, 0.76fr) 1.24fr;
+      gap: clamp(20px, 3vw, 44px);
+      align-items: center;
+    }
+    .hero-copy {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 14px;
+    }
+    .hero-tagline { margin: 0; font-size: clamp(14.5px, 1.35vw, 17px); color: var(--ink-secondary); max-width: 34ch; line-height: 1.5; }
+    .hero-mix-pill {
+      display: inline-flex; align-items: center; gap: 10px; padding: 7px 14px; border-radius: 999px;
+      background: #ffffff; border: 1px solid #e4e4e7; box-shadow: 0 6px 18px rgba(24, 24, 27, 0.05);
+      font-size: 11px; font-weight: 700;
+    }
+    .mix-eq-dots { display: inline-flex; align-items: center; gap: 4px; }
+    .mix-eq-dots i {
+      width: 11px; height: 11px; border-radius: 50%; display: block;
+      border: 1.5px solid #ffffff; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.16); transition: background-color 220ms ease;
+    }
+    .mix-eq-result {
+      padding: 3px 9px; border-radius: 999px; font-size: 10px; font-weight: 800; letter-spacing: 0.04em;
+      transition: background-color 220ms ease, color 220ms ease;
+    }
+    .pigment-legend {
+      display: inline-flex; align-items: center; gap: 8px; padding: 7px 12px; border-radius: 999px;
+      background: #ffffff; border: 1px solid #e4e4e7; font-size: 11px; font-weight: 700; color: var(--ink-strong); flex-wrap: wrap;
+    }
+    .pg-dot { display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 999px; }
+    .pg-dot--red { background: #fef2f2; color: #b91c1c; }
+    .pg-dot--yellow { background: #fefce8; color: #a16207; }
+    .pg-dot--blue { background: #eff6ff; color: #1d4ed8; }
+    .pg-dot i { width: 8px; height: 8px; border-radius: 50%; display: block; border: 1px solid rgba(0, 0, 0, 0.08); }
+
+    .hero-compose { position: relative; display: grid; grid-template-columns: 1fr; padding-bottom: 14px; }
+    .desktop-frame {
+      width: 88%; max-width: none; padding: 9px; border-radius: 22px; background: #ffffff;
+      border: 1px solid #e4e4e7; box-shadow: 0 22px 48px rgba(24, 24, 27, 0.08);
+    }
+    .desktop-bar { display: flex; align-items: center; justify-content: space-between; padding: 3px 10px 7px; }
+    .desktop-dots { display: flex; gap: 6px; }
+    .desktop-dots i { width: 8px; height: 8px; border-radius: 50%; display: block; }
+    .desktop-dots i:nth-child(1) { background: #ef4444; }
+    .desktop-dots i:nth-child(2) { background: #facc15; }
+    .desktop-dots i:nth-child(3) { background: #3b82f6; }
+    .desktop-screen { border-radius: 13px; overflow: hidden; background: #ffffff; border: 1px solid #f4f4f5; }
+    .desktop-screen img { width: 100%; height: auto; }
+
+    .hero-phone-overlay { position: absolute; right: 0; bottom: 0; width: clamp(128px, 13.5vw, 198px); z-index: 4; }
+    .hero-phone-overlay .phone-frame { padding: 7px; border-radius: 26px; }
+    .hero-phone-overlay .phone-screen { border-radius: 19px; }
+    .phone-frame {
+      width: min(252px, 100%); margin: 0 auto; padding: 10px; border-radius: 34px; background: #ffffff;
+      border: 1.5px solid #e4e4e7; box-shadow: 0 22px 52px rgba(24, 24, 27, 0.12);
+    }
+    .phone-screen { border-radius: 24px; overflow: hidden; background: #ffffff; border: 1px solid #f4f4f5; }
+    .phone-screen img { width: 100%; height: auto; }
+
+    /* Motive Visual Cards (Short 5-7 Word Captions + Micro Diagrams) */
+    .concept-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .concept-card {
+      padding: 22px; border-radius: 24px; background: #ffffff; border: 1px solid #e4e4e7;
+      display: flex; flex-direction: column; justify-content: space-between; gap: 18px;
+      transition: transform 200ms ease, box-shadow 200ms ease;
+    }
+    .concept-card--red { background: #fffafa; border-color: #fecaca; }
+    .concept-card--red .kicker { color: #dc2626; }
+    .concept-card--yellow { background: #fefdf5; border-color: #fde68a; }
+    .concept-card--yellow .kicker { color: #b45309; }
+    .concept-card--blue { background: #f7fbff; border-color: #bfdbfe; }
+    .concept-card--blue .kicker { color: #2563eb; }
+    .concept-card strong { display: block; font-size: 17px; letter-spacing: -0.015em; margin-top: 2px; color: var(--ink-primary); }
+    .concept-cap { margin: 6px 0 0; font-size: 13px; color: var(--ink-secondary); line-height: 1.4; }
+
+    /* Compact Visual Diagrams Inside Concept Cards */
+    .card-diagram {
+      padding: 12px 14px; border-radius: 16px; background: #ffffff; border: 1px solid #e4e4e7;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .mini-dial-capsule {
+      display: inline-flex; gap: 6px; padding: 6px 8px; border-radius: 12px;
+      background: linear-gradient(180deg, #f4f4f5, #e4e4e7); border: 1px solid #d4d4d8;
+    }
+    .mini-well {
+      width: 22px; height: 28px; border-radius: 7px; background: #09090b; border: 1px solid #3f3f46;
+      display: grid; place-items: center;
+    }
+    .mini-well i { width: 12px; height: 12px; border-radius: 50%; display: block; }
+    .tier-bars { width: 100%; display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    .tier-seg { display: flex; flex-direction: column; gap: 4px; font-size: 9px; font-weight: 700; color: #71717a; text-align: center; }
+    .tier-seg i { height: 8px; border-radius: 999px; display: block; }
+
+    /* Lock Lab */
+    .lock-split { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: clamp(20px, 3vw, 38px); align-items: center; }
+    .phone-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: center; }
+    .lock-lab-well {
+      background: #fafafa; border-radius: 26px; padding: 20px; border: 1px solid #e4e4e7;
+      display: flex; flex-direction: column; align-items: center; gap: 14px;
+    }
+    .lab-top-controls {
+      width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    }
+    .mode-pill {
+      display: inline-flex; align-items: center; gap: 7px; padding: 5px 12px; border-radius: 999px;
+      border: 1px solid #d4d4d8; background: #ffffff; font-size: 11px; font-weight: 700; color: var(--ink-primary);
+    }
+    .mode-pill.is-interactive { background: #27272a; color: #ffffff; border-color: #27272a; }
+    .mode-dot { width: 7px; height: 7px; border-radius: 50%; background: #10b981; }
+    .kbd-hint { font-size: 10.5px; color: #71717a; font-weight: 600; }
+
+    .target-strip-mini {
+      width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 12px 16px; border-radius: 20px; background: #ffffff; border: 1px solid #e4e4e7;
+    }
+    .target-swatch-mini {
+      width: 42px; height: 42px; border-radius: 13px; border: 3px solid #ffffff;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.12); display: grid; place-items: center; flex-shrink: 0;
+      transition: background-color 220ms ease, transform 200ms ease;
+    }
+    .lock-shell-sim {
+      width: min(320px, 100%); padding: 18px; border-radius: 34px;
+      background: linear-gradient(180deg, #f4f4f5, #e4e4e7); border: 2px solid #d4d4d8;
+      box-shadow: 0 16px 32px rgba(24, 24, 27, 0.10);
+      display: flex; flex-direction: column; align-items: center; gap: 16px;
+      transition: border-color 220ms ease, background 220ms ease, box-shadow 220ms ease;
+    }
+    .lock-shell-sim.solved { border-color: var(--solve-accent); background: var(--solve-surface); box-shadow: 0 16px 36px rgba(16, 185, 129, 0.24); }
+    .mix-orb-wrap { position: relative; width: 48px; height: 48px; display: grid; place-items: center; }
+    .mix-orb { width: 48px; height: 48px; border-radius: 999px; border: 4px solid #ffffff; box-shadow: 0 6px 14px rgba(0, 0, 0, 0.14); position: relative; z-index: 2; transition: background-color 180ms ease; }
+    .emerald-ripple {
+      position: absolute; inset: -4px; border-radius: 999px; border: 3px solid #10b981;
+      opacity: 0; pointer-events: none; z-index: 1;
+    }
+    .emerald-ripple.fire { animation: emeraldRipple 560ms cubic-bezier(0.22, 1, 0.36, 1); }
+    @keyframes emeraldRipple {
+      0% { transform: scale(0.9); opacity: 0.85; }
+      100% { transform: scale(1.9); opacity: 0; }
+    }
+
+    .drums-row { display: flex; gap: 10px; }
+    .drum-unit {
+      display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 9px;
+      border-radius: 16px; background: #27272a; border: 2px solid #3f3f46; box-shadow: 0 6px 14px rgba(0, 0, 0, 0.22);
+    }
+    .drum-btn { width: 34px; height: 22px; border: 0; border-radius: 6px; background: transparent; color: #71717a; display: grid; place-items: center; font-size: 11px; font-weight: 800; }
+    .drum-btn:hover { color: #ffffff; }
+    .drum-btn:active { transform: scale(0.9); }
+    .drum-slot {
+      width: 54px; height: 78px; border-radius: 12px; background: #09090b; border: 1px solid #3f3f46;
+      box-shadow: inset 0 4px 10px rgba(0, 0, 0, 0.8); display: flex; flex-direction: column; gap: 5px; align-items: center; justify-content: center;
+    }
+    .drum-slot.detent-pulse { animation: detentFlash 240ms ease-out; }
+    @keyframes detentFlash {
+      0% { border-color: #10b981; box-shadow: inset 0 4px 10px rgba(0,0,0,0.8), 0 0 0 2px rgba(16,185,129,0.45); }
+      100% { border-color: #3f3f46; box-shadow: inset 0 4px 10px rgba(0,0,0,0.8); }
+    }
+    .bead {
+      width: 30px; height: 30px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.28);
+      box-shadow: inset 0 2px 4px rgba(255, 255, 255, 0.35), 0 4px 10px rgba(0, 0, 0, 0.45);
+      transition: background-color 140ms ease, transform 140ms ease;
+    }
+    .bead-label { font-size: 7px; font-family: var(--font-mono); letter-spacing: 0.14em; text-transform: uppercase; color: #71717a; }
+    .unlock-bar-track { width: 100%; height: 4px; border-radius: 999px; background: #d4d4d8; overflow: hidden; }
+    .unlock-bar-fill { height: 100%; width: 0%; background: var(--solve-accent); }
+
+    /* Spectral Wheel */
+    .wheel-split { display: grid; grid-template-columns: minmax(230px, 290px) 1fr; gap: clamp(20px, 3.5vw, 48px); align-items: center; }
+    .wheel-lab-card {
+      background: #ffffff; border-radius: 26px; padding: 22px; border: 1px solid #e4e4e7;
+      display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: center;
+    }
+    .wheel-well { background: #fafafa; border-radius: 24px; padding: 16px; border: 1px solid #f4f4f5; display: grid; place-items: center; }
+    .recipe-readout { display: flex; flex-direction: column; gap: 10px; }
+    .recipe-card { padding: 12px 14px; border-radius: 16px; background: #fafafa; border: 1px solid #e4e4e7; }
+    .manual-chip-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+    .manual-chip { padding: 7px 10px; border-radius: 10px; background: #ffffff; border: 1px solid #e4e4e7; font-size: 11px; font-weight: 600; color: #52525b; }
+
+    /* Clickable 13-Level Sequence */
+    .queue-track { display: grid; grid-template-columns: repeat(13, minmax(0, 1fr)); gap: 8px; }
+    .q-tile {
+      padding: 12px 6px 10px; border-radius: 16px; background: #fafafa; border: 1px solid #e4e4e7;
+      display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center;
+      transition: transform 160ms ease, box-shadow 160ms ease, border-color 160ms ease;
+    }
+    .q-tile:hover { transform: translateY(-2px); background: #ffffff; }
+    .q-tile.active { background: #ffffff; transform: translateY(-4px); }
+    .q-color { width: 34px; height: 34px; border-radius: 10px; border: 2px solid #ffffff; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.14); }
+    .queue-progress-track { margin-top: 14px; height: 4px; border-radius: 999px; background: #e4e4e7; overflow: hidden; }
+    .queue-progress-fill { height: 100%; width: 0%; border-radius: 999px; transition: background-color 180ms ease; }
+
+    .q-tile.is-complex { background: #fafafa; }
+
+    @media (max-width: 980px) {
+      .hero-split, .lock-split, .wheel-split { grid-template-columns: 1fr; }
+      .desktop-frame { width: 85%; }
+      .hero-phone-overlay { width: clamp(156px, 24vw, 206px); }
+      .hero-phone-overlay .phone-frame { padding: 10px; border-radius: 34px; }
+      .hero-phone-overlay .phone-screen { border-radius: 24px; }
+      .queue-track { grid-template-columns: repeat(4, 1fr); }
+      .q-tile.is-complex { grid-column: 1 / -1; flex-direction: row; justify-content: center; gap: 12px; padding: 10px 14px; }
+    }
+    @media (max-width: 740px) {
+      .concept-grid, .wheel-lab-card { grid-template-columns: 1fr; }
+      .desktop-frame { width: 100%; }
+      .hero-phone-overlay { position: static; width: min(236px, 100%); margin: 14px auto 0; }
+    }
+    @media (max-width: 640px) {
+      .top-rail { padding: 8px 14px; }
+      .top-rail-inner { flex-wrap: nowrap; gap: 8px; }
+      .brand-title { font-size: 12.5px; }
+      .brand-title span { display: none; }
+      .rail-links { gap: 4px; flex-wrap: nowrap; }
+      .rail-pill { padding: 4px 9px; font-size: 11px; min-height: 28px; }
+      .phone-pair { grid-template-columns: 1fr 1fr; gap: 10px; }
+      .phone-pair .phone-frame { padding: 6px; border-radius: 22px; }
+      .phone-pair .phone-screen { border-radius: 16px; }
+      .queue-track { grid-template-columns: repeat(3, 1fr); }
+      .lock-lab-well { padding: 14px; }
+      .lock-shell-sim { padding: 14px; }
+      .drums-row { gap: 8px; }
+      .drum-unit { padding: 8px; }
+      .drum-slot { width: 46px; height: 70px; }
+      #wheel-svg { width: 100%; max-width: 210px; height: auto; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      * { transition: none !important; animation: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="outer-wrap">
+    <div class="site-frame">
+      <div class="spectrum-bar" aria-hidden="true">
+        <i style="background:#ef4444;"></i><i style="background:#f97316;"></i><i style="background:#fb923c;"></i><i style="background:#fbbf24;"></i>
+        <i style="background:#facc15;"></i><i style="background:#bef264;"></i><i style="background:#4ade80;"></i><i style="background:#2dd4bf;"></i>
+        <i style="background:#3b82f6;"></i><i style="background:#6366f1;"></i><i style="background:#a855f7;"></i><i style="background:#db2777;"></i>
+      </div>
+
+      <header class="top-rail">
+        <div class="top-rail-inner">
+          <a class="brand-lockup" href="#hero">
+            <span class="ryb-dots"><i style="background:#ef4444;"></i><i style="background:#facc15;"></i><i style="background:#3b82f6;"></i></span>
+            <span class="brand-title">CHROMALOCK <span>· Color Mixer</span></span>
+          </a>
+          <nav class="rail-links" aria-label="Section shortcuts">
+            <a class="rail-pill" href="#lock-mechanic">Lock</a>
+            <a class="rail-pill" href="#spectral-wheel">Wheel</a>
+            <a class="rail-pill" href="#progression">Levels</a>
+          </nav>
+        </div>
+      </header>
+
+      <section id="hero" class="band band--a band--hero">
+        <div class="band-inner hero-split">
+          <div class="hero-copy">
+            <div>
+              <p class="kicker">Spectral Calibration Puzzle · React 19 + Motion</p>
+              <h1>CHROMALOCK</h1>
+            </div>
+            <p class="hero-tagline">Gamifying color theory through a 3-dial combination lock.</p>
+            <div class="hero-mix-pill tnum">
+              <span class="mix-eq-dots">
+                <i id="hm-a" style="background:#ef4444;"></i>
+                <i id="hm-b" style="background:#facc15;"></i>
+                <i id="hm-c" style="background:#333333;"></i>
+              </span>
+              <span id="hm-formula">1R + 1Y</span>
+              <span>=</span>
+              <span class="mix-eq-result" id="hm-res" style="background:#fb923c;color:#ffffff;">ORANGE</span>
+            </div>
+            <div class="pigment-legend tnum">
+              <span class="pg-dot pg-dot--red"><i style="background:#ef4444;"></i>RED</span>
+              <span class="pg-dot pg-dot--yellow"><i style="background:#facc15;"></i>YELLOW</span>
+              <span class="pg-dot pg-dot--blue"><i style="background:#3b82f6;"></i>BLUE</span>
+              <span style="color:#71717a;padding-right:4px;">· 13 SHADES</span>
+            </div>
+          </div>
+
+          <div class="hero-compose">
+            <div class="desktop-frame">
+              <div class="desktop-bar">
+                <div class="desktop-dots"><i></i><i></i><i></i></div>
+                <span class="tnum" style="font-size:10px;color:var(--ink-secondary);">chromalock · level 2 target red-orange</span>
+                <span style="width:24px;"></span>
+              </div>
+              <div class="desktop-screen">
+                <img src="./assets/captures/01-hero-desktop-1440x900.png" alt="ChromaLock Desktop Canvas with Red-Orange Target and Orange Active Dial Mix" />
+              </div>
+            </div>
+
+            <div class="hero-phone-overlay">
+              <div class="phone-frame">
+                <div class="phone-screen">
+                  <img src="./assets/captures/02-hero-mobile-390x844.png" alt="ChromaLock Mobile Canvas on Level 1 Red Target" />
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="concept" class="band band--b">
+        <div class="band-inner">
+          <div class="section-head">
+            <p class="kicker">Motive &amp; Design Goal</p>
+            <h2>Learning Color Theory Through Play</h2>
+          </div>
+
+          <div class="concept-grid">
+            <div class="concept-card concept-card--red">
+              <div>
+                <p class="kicker">The Motive</p>
+                <strong>Turn dials to discover blends</strong>
+                <p class="concept-cap">Mix raw pigments instead of reading charts.</p>
+              </div>
+              <div class="card-diagram">
+                <div class="mini-dial-capsule" aria-hidden="true">
+                  <span class="mini-well"><i style="background:#ef4444;"></i></span>
+                  <span class="mini-well"><i style="background:#facc15;"></i></span>
+                  <span class="mini-well"><i style="background:#3b82f6;"></i></span>
+                </div>
+                <span class="tnum" style="font-size:10.5px;font-weight:700;color:#991b1b;">3 DRUMS</span>
+              </div>
+            </div>
+
+            <div class="concept-card concept-card--yellow">
+              <div>
+                <p class="kicker">Skill Progression</p>
+                <strong>Four tiers from simple to gray</strong>
+                <p class="concept-cap">Advance from single hues to three-part Steel.</p>
+              </div>
+              <div class="card-diagram">
+                <div class="tier-bars tnum" aria-hidden="true">
+                  <div class="tier-seg"><i style="background:#ef4444;"></i><span>PRI</span></div>
+                  <div class="tier-seg"><i style="background:#fb923c;"></i><span>SEC</span></div>
+                  <div class="tier-seg"><i style="background:#f97316;"></i><span>TER</span></div>
+                  <div class="tier-seg"><i style="background:#52525b;"></i><span>STL</span></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="concept-card concept-card--blue">
+              <div>
+                <p class="kicker">Safe Exploration</p>
+                <strong>Zero timers and zero penalties</strong>
+                <p class="concept-cap">Click feedback and green glow guide play.</p>
+              </div>
+              <div class="card-diagram">
+                <svg viewBox="0 0 120 26" width="110" height="24" fill="none" aria-hidden="true">
+                  <path d="M2 13 H18 L24 4 L30 22 L36 8 L42 18 L48 13 H66" stroke="#2563eb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                  <rect x="74" y="9" width="44" height="8" rx="4" fill="#d1fae5" />
+                  <rect x="74" y="9" width="32" height="8" rx="4" fill="#10b981" />
+                </svg>
+                <span class="tnum" style="font-size:10px;font-weight:700;color:#065f46;">150HZ · 1.8S</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="lock-mechanic" class="band band--a band--emerald">
+        <div class="band-inner">
+          <div class="section-head">
+            <p class="kicker">Core Mechanic · Live Dial Simulation</p>
+            <h2>Turn Dials. Unlock the Shade.</h2>
+          </div>
+
+          <div class="lock-split">
+            <div class="phone-pair">
+              <div class="phone-frame">
+                <div class="phone-screen">
+                  <img src="./assets/captures/03-active-mix-violet.png" alt="ChromaLock Mobile Violet Mix State 1R + 1B" />
+                </div>
+              </div>
+              <div class="phone-frame">
+                <div class="phone-screen">
+                  <img src="./assets/captures/04-solved-emerald-flash.png" alt="ChromaLock Mobile Solved Emerald Glow State" />
+                </div>
+              </div>
+            </div>
+
+            <div class="lock-lab-well">
+              <div class="lab-top-controls">
+                <button type="button" class="mode-pill tnum" id="lock-mode-pill" aria-pressed="false">
+                  <span class="mode-dot"></span>
+                  <span id="lock-mode-text">AUTO DEMO</span>
+                </button>
+                <span class="kbd-hint tnum">KEYS 1 · 2 · 3 OR CLICK DRUMS</span>
+              </div>
+
+              <div class="target-strip-mini">
+                <div style="display:flex;align-items:center;gap:12px;">
+                  <div class="target-swatch-mini" id="sim-target-box" style="background:#f97316;">
+                    <span id="sim-check" style="display:none;color:#ffffff;font-weight:800;font-size:14px;">✓</span>
+                  </div>
+                  <div>
+                    <div class="tnum" id="sim-target-level" style="font-size:10px;font-weight:800;letter-spacing:0.12em;color:#10b981;">TARGET · LEVEL 2</div>
+                    <strong id="sim-target-name" style="font-size:15px;">RED-ORANGE</strong>
+                  </div>
+                </div>
+                <div id="upcoming-4" style="display:flex;align-items:center;gap:6px;" aria-label="Upcoming target queue preview"></div>
+              </div>
+
+              <div class="lock-shell-sim" id="sim-lock-shell">
+                <div style="display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;">
+                  <div class="mix-orb-wrap">
+                    <span class="emerald-ripple" id="sim-ripple"></span>
+                    <div class="mix-orb" id="sim-mix-orb" style="background:#fb923c;"></div>
+                  </div>
+                  <strong style="font-size:12px;text-transform:uppercase;letter-spacing:0.02em;" id="sim-mix-name">ORANGE</strong>
+                  <div class="tnum" style="font-size:10px;color:#71717a;" id="sim-mix-meta">SECONDARY · 1R + 1Y</div>
+                </div>
+
+                <div class="drums-row" id="sim-drums">
+                  <div class="drum-unit" data-drum="0">
+                    <button type="button" class="drum-btn" data-dir="-1" aria-label="Drum 1 up">▲</button>
+                    <div class="drum-slot" id="slot-0"><div class="bead" id="bead-0" style="background:#ef4444;"></div><span class="bead-label" id="bead-lbl-0">RED</span></div>
+                    <button type="button" class="drum-btn" data-dir="1" aria-label="Drum 1 down">▼</button>
+                  </div>
+                  <div class="drum-unit" data-drum="1">
+                    <button type="button" class="drum-btn" data-dir="-1" aria-label="Drum 2 up">▲</button>
+                    <div class="drum-slot" id="slot-1"><div class="bead" id="bead-1" style="background:#facc15;"></div><span class="bead-label" id="bead-lbl-1">YELLOW</span></div>
+                    <button type="button" class="drum-btn" data-dir="1" aria-label="Drum 2 down">▼</button>
+                  </div>
+                  <div class="drum-unit" data-drum="2">
+                    <button type="button" class="drum-btn" data-dir="-1" aria-label="Drum 3 up">▲</button>
+                    <div class="drum-slot" id="slot-2"><div class="bead" id="bead-2" style="background:#333333;"></div><span class="bead-label" id="bead-lbl-2">EMPTY</span></div>
+                    <button type="button" class="drum-btn" data-dir="1" aria-label="Drum 3 down">▼</button>
+                  </div>
+                </div>
+
+                <div class="unlock-bar-track">
+                  <div class="unlock-bar-fill" id="sim-unlock-bar"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="spectral-wheel" class="band band--b band--wheel">
+        <div class="band-inner">
+          <div class="section-head">
+            <p class="kicker">Built-In Color Guide</p>
+            <h2>The 12-Wedge Spectral Wheel</h2>
+          </div>
+
+          <div class="wheel-split">
+            <div class="phone-frame" style="max-width:268px;">
+              <div class="phone-screen">
+                <img src="./assets/captures/05-spectral-wheel-modal.png" alt="ChromaLock Spectral Wheel Manual Modal" />
+              </div>
+            </div>
+
+            <div class="wheel-lab-card">
+              <div class="wheel-well">
+                <svg id="wheel-svg" viewBox="0 0 100 100" width="230" height="230" aria-label="12-Wedge RYB Spectral Wheel"></svg>
+              </div>
+
+              <div class="recipe-readout">
+                <div class="recipe-card">
+                  <div style="font-size:10px;font-weight:700;letter-spacing:0.12em;color:var(--ink-secondary);text-transform:uppercase;">Active Wedge</div>
+                  <div style="display:flex;align-items:center;gap:10px;margin-top:8px;">
+                    <span id="wheel-active-dot" style="width:24px;height:24px;border-radius:8px;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,0.16);display:inline-block;"></span>
+                    <strong id="wheel-active-name" style="font-size:18px;">Red</strong>
+                  </div>
+                </div>
+
+                <div class="recipe-card tnum">
+                  <div style="font-size:10px;font-weight:700;letter-spacing:0.12em;color:var(--ink-secondary);text-transform:uppercase;">Dial Recipe &amp; Tier</div>
+                  <strong id="wheel-active-formula" style="display:block;font-size:16px;margin-top:6px;">1R · Primary</strong>
+                  <span id="wheel-active-hex" style="display:block;font-size:12px;color:var(--ink-secondary);margin-top:2px;">#ef4444</span>
+                </div>
+
+                <div class="recipe-card tnum">
+                  <div style="font-size:10px;font-weight:700;letter-spacing:0.12em;color:var(--ink-secondary);text-transform:uppercase;">Calibration Manual</div>
+                  <div class="manual-chip-row">
+                    <div class="manual-chip">R + B = <strong style="color:#a855f7;">Violet</strong></div>
+                    <div class="manual-chip">Y + B = <strong style="color:#10b981;">Green</strong></div>
+                    <div class="manual-chip">R + Y = <strong style="color:#f97316;">Orange</strong></div>
+                    <div class="manual-chip">R+B+Y = <strong style="color:#52525b;">Steel</strong></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="progression" class="band band--a">
+        <div class="band-inner">
+          <div class="section-head">
+            <p class="kicker">Level Sequence · Select Any Shade</p>
+            <h2>Thirteen Shades Around the Wheel</h2>
+          </div>
+
+          <div class="queue-track tnum" id="queue-track"></div>
+          <div class="queue-progress-track"><div class="queue-progress-fill" id="queue-progress-fill"></div></div>
+        </div>
+      </section>
+
+      <section id="finale" class="band band--b band--hardware" style="text-align:center;">
+        <div class="band-inner">
+          <div id="finale-beads" style="display:inline-flex;gap:10px;margin-bottom:14px;">
+            <span style="width:18px;height:18px;border-radius:50%;background:#ef4444;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,0.18);"></span>
+            <span style="width:18px;height:18px;border-radius:50%;background:#facc15;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,0.18);"></span>
+            <span style="width:18px;height:18px;border-radius:50%;background:#3b82f6;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,0.18);"></span>
+          </div>
+          <p class="kicker">13 Levels · 3 Pigment Dials</p>
+          <h2>Learn Color Theory by Hand.</h2>
+          <div style="margin-top:22px;display:flex;justify-content:center;gap:12px;flex-wrap:wrap;">
+            <a class="rail-pill active" style="background:#10b981;border-color:#10b981;" href="#hero">Back to Top</a>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const clamp01 = (v) => Math.max(0, Math.min(1, v));
+      const BRIGHT_HEX = new Set(['#facc15', '#fbbf24', '#bef264', '#4ade80']);
+      const inkOnHex = (hex) => BRIGHT_HEX.has(String(hex).toLowerCase()) ? '#18181b' : '#ffffff';
+      const PARTS = ['empty', 'red', 'blue', 'yellow'];
+      const PART_HEX = { empty: '#333333', red: '#ef4444', blue: '#3b82f6', yellow: '#facc15' };
+      const LEVELS = [
+        { hex: '#ef4444', code: 'R', name: 'Red', tier: 'Primary', formula: '1R', recipe: ['red', 'empty', 'empty'] },
+        { hex: '#f97316', code: 'RO', name: 'Red-Orange', tier: 'Tertiary', formula: '2R + 1Y', recipe: ['red', 'yellow', 'red'] },
+        { hex: '#fb923c', code: 'O', name: 'Orange', tier: 'Secondary', formula: '1R + 1Y', recipe: ['red', 'yellow', 'empty'] },
+        { hex: '#fbbf24', code: 'YO', name: 'Yellow-Orange', tier: 'Tertiary', formula: '1R + 2Y', recipe: ['red', 'yellow', 'yellow'] },
+        { hex: '#facc15', code: 'Y', name: 'Yellow', tier: 'Primary', formula: '1Y', recipe: ['yellow', 'empty', 'empty'] },
+        { hex: '#bef264', code: 'YG', name: 'Yellow-Green', tier: 'Tertiary', formula: '2Y + 1B', recipe: ['yellow', 'blue', 'yellow'] },
+        { hex: '#4ade80', code: 'G', name: 'Green', tier: 'Secondary', formula: '1Y + 1B', recipe: ['yellow', 'blue', 'empty'] },
+        { hex: '#2dd4bf', code: 'BG', name: 'Blue-Green', tier: 'Tertiary', formula: '1Y + 2B', recipe: ['yellow', 'blue', 'blue'] },
+        { hex: '#3b82f6', code: 'B', name: 'Blue', tier: 'Primary', formula: '1B', recipe: ['blue', 'empty', 'empty'] },
+        { hex: '#6366f1', code: 'BV', name: 'Blue-Violet', tier: 'Tertiary', formula: '2B + 1R', recipe: ['blue', 'red', 'blue'] },
+        { hex: '#a855f7', code: 'V', name: 'Violet', tier: 'Secondary', formula: '1B + 1R', recipe: ['blue', 'red', 'empty'] },
+        { hex: '#db2777', code: 'RV', name: 'Red-Violet', tier: 'Tertiary', formula: '1B + 2R', recipe: ['blue', 'red', 'red'] },
+        { hex: '#52525b', code: 'STL', name: 'Steel', tier: 'Complex', formula: '1R + 1B + 1Y', recipe: ['red', 'blue', 'yellow'] }
+      ];
+
+      function mixFromWheels(arr) {
+        let r = 0, b = 0, y = 0;
+        arr.forEach((p) => { if (p === 'red') r++; if (p === 'blue') b++; if (p === 'yellow') y++; });
+        const total = r + b + y;
+        const parts = [];
+        if (r) parts.push(`${r}R`);
+        if (b) parts.push(`${b}B`);
+        if (y) parts.push(`${y}Y`);
+        const formula = parts.join(' + ') || 'Empty';
+        if (total === 0) return { hex: '#f4f4f5', name: 'Neutral', tier: 'Neutral', formula };
+        if (total === 1) {
+          if (r === 1) return { hex: '#ef4444', name: 'Red', tier: 'Primary', formula };
+          if (b === 1) return { hex: '#3b82f6', name: 'Blue', tier: 'Primary', formula };
+          if (y === 1) return { hex: '#facc15', name: 'Yellow', tier: 'Primary', formula };
+        }
+        if (r === 1 && y === 1 && !b) return { hex: '#fb923c', name: 'Orange', tier: 'Secondary', formula };
+        if (y === 1 && b === 1 && !r) return { hex: '#4ade80', name: 'Green', tier: 'Secondary', formula };
+        if (b === 1 && r === 1 && !y) return { hex: '#a855f7', name: 'Violet', tier: 'Secondary', formula };
+        if (r === 2 && y === 1 && !b) return { hex: '#f97316', name: 'Red-Orange', tier: 'Tertiary', formula };
+        if (r === 1 && y === 2 && !b) return { hex: '#fbbf24', name: 'Yellow-Orange', tier: 'Tertiary', formula };
+        if (y === 2 && b === 1 && !r) return { hex: '#bef264', name: 'Yellow-Green', tier: 'Tertiary', formula };
+        if (y === 1 && b === 2 && !r) return { hex: '#2dd4bf', name: 'Blue-Green', tier: 'Tertiary', formula };
+        if (b === 2 && r === 1 && !y) return { hex: '#6366f1', name: 'Blue-Violet', tier: 'Tertiary', formula };
+        if (b === 1 && r === 2 && !y) return { hex: '#db2777', name: 'Red-Violet', tier: 'Tertiary', formula };
+        if (r === 1 && b === 1 && y === 1) return { hex: '#52525b', name: 'Steel', tier: 'Complex', formula };
+        return { hex: '#27272a', name: 'Indeterminate', tier: 'Indeterminate', formula };
+      }
+
+      const state = {
+        paused: window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+        interactive: false,
+        targetIdx: 1,
+        wasSolved: false,
+        masterTime: 0,
+        lastTs: 0,
+        wheels: ['red', 'yellow', 'empty'],
+        visible: new Set(['hero', 'concept', 'lock-mechanic', 'spectral-wheel', 'progression', 'finale'])
+      };
+
+      const spectrumCells = Array.from(document.querySelectorAll('.spectrum-bar i'));
+      const HERO_RECIPES = [
+        { a: '#ef4444', b: '#facc15', c: '#333333', formula: '1R + 1Y', name: 'ORANGE', res: '#fb923c' },
+        { a: '#ef4444', b: '#3b82f6', c: '#333333', formula: '1R + 1B', name: 'VIOLET', res: '#a855f7' },
+        { a: '#facc15', b: '#3b82f6', c: '#333333', formula: '1Y + 1B', name: 'GREEN', res: '#4ade80' },
+        { a: '#ef4444', b: '#facc15', c: '#ef4444', formula: '2R + 1Y', name: 'RED-ORANGE', res: '#f97316' },
+        { a: '#ef4444', b: '#facc15', c: '#3b82f6', formula: '1R + 1B + 1Y', name: 'STEEL', res: '#52525b' }
+      ];
+      const hmA = document.getElementById('hm-a');
+      const hmB = document.getElementById('hm-b');
+      const hmC = document.getElementById('hm-c');
+      const hmForm = document.getElementById('hm-formula');
+      const hmRes = document.getElementById('hm-res');
+      const heroPhone = document.querySelector('.hero-phone-overlay');
+      function stepHero(tSec) {
+        const t = ((tSec % 6.0) + 6.0) % 6.0;
+        const rIdx = Math.floor((t / 6.0) * HERO_RECIPES.length) % HERO_RECIPES.length;
+        const rc = HERO_RECIPES[rIdx];
+        if (hmA) hmA.style.backgroundColor = rc.a;
+        if (hmB) hmB.style.backgroundColor = rc.b;
+        if (hmC) hmC.style.backgroundColor = rc.c;
+        if (hmForm) hmForm.textContent = rc.formula;
+        if (hmRes) {
+          hmRes.textContent = rc.name;
+          hmRes.style.backgroundColor = rc.res;
+          hmRes.style.color = inkOnHex(rc.res);
+        }
+        const sIdx = Math.floor((t / 6.0) * 12) % 12;
+        spectrumCells.forEach((cell, i) => { cell.style.opacity = i === sIdx ? '1' : '0.58'; });
+        if (heroPhone && window.innerWidth > 980) {
+          const yOff = Math.sin((t / 6.0) * Math.PI * 2) * 4;
+          heroPhone.style.transform = `translate3d(0, ${yOff.toFixed(1)}px, 0)`;
+        }
+      }
+
+      const conceptCards = Array.from(document.querySelectorAll('.concept-card'));
+      function stepConcept(tSec) {
+        const t = ((tSec % 4.8) + 4.8) % 4.8;
+        const idx = Math.floor((t / 4.8) * 3) % 3;
+        conceptCards.forEach((card, i) => {
+          const active = i === idx;
+          card.style.transform = active ? 'translate3d(0, -4px, 0)' : 'translate3d(0, 0, 0)';
+          card.style.boxShadow = active ? '0 14px 32px rgba(24, 24, 27, 0.08)' : 'none';
+        });
+      }
+
+      const simShell = document.getElementById('sim-lock-shell');
+      const simOrb = document.getElementById('sim-mix-orb');
+      const simName = document.getElementById('sim-mix-name');
+      const simMeta = document.getElementById('sim-mix-meta');
+      const simCheck = document.getElementById('sim-check');
+      const simBar = document.getElementById('sim-unlock-bar');
+      const simTargetBox = document.getElementById('sim-target-box');
+      const simTargetLevel = document.getElementById('sim-target-level');
+      const simTargetName = document.getElementById('sim-target-name');
+      const upcoming4 = document.getElementById('upcoming-4');
+      const simRipple = document.getElementById('sim-ripple');
+      const modePill = document.getElementById('lock-mode-pill');
+      const modeText = document.getElementById('lock-mode-text');
+      const slots = [0, 1, 2].map((i) => document.getElementById(`slot-${i}`));
+      const beads = [0, 1, 2].map((i) => document.getElementById(`bead-${i}`));
+      const beadLabels = [0, 1, 2].map((i) => document.getElementById(`bead-lbl-${i}`));
+
+      function triggerRipple() {
+        if (!simRipple) return;
+        simRipple.classList.remove('fire');
+        void simRipple.offsetWidth;
+        simRipple.classList.add('fire');
+      }
+      function triggerDetent(drumIdx) {
+        const s = slots[drumIdx];
+        if (!s) return;
+        s.classList.remove('detent-pulse');
+        void s.offsetWidth;
+        s.classList.add('detent-pulse');
+      }
+      function syncModePill() {
+        if (modePill) {
+          modePill.classList.toggle('is-interactive', state.interactive);
+          modePill.setAttribute('aria-pressed', state.interactive ? 'true' : 'false');
+        }
+        if (modeText) modeText.textContent = state.interactive ? 'INTERACTIVE' : 'AUTO DEMO';
+      }
+      function renderTargetStrip() {
+        const lvl = LEVELS[state.targetIdx];
+        if (simTargetBox) simTargetBox.style.backgroundColor = lvl.hex;
+        if (simTargetLevel) simTargetLevel.textContent = `TARGET · LEVEL ${state.targetIdx + 1}`;
+        if (simTargetName) simTargetName.textContent = lvl.name.toUpperCase();
+        if (upcoming4) {
+          upcoming4.innerHTML = '';
+          for (let k = 1; k <= 4; k++) {
+            const nxt = LEVELS[(state.targetIdx + k) % LEVELS.length];
+            const dot = document.createElement('span');
+            dot.style.cssText = `width:16px;height:16px;border-radius:5px;background:${nxt.hex};opacity:${(0.66 - k * 0.08).toFixed(2)};`;
+            upcoming4.appendChild(dot);
+          }
+        }
+      }
+
+      function renderLockState(arr, progress01) {
+        const target = LEVELS[state.targetIdx];
+        const res = mixFromWheels(arr);
+        const solved = res.hex === target.hex;
+        arr.forEach((p, i) => {
+          if (beads[i]) beads[i].style.backgroundColor = PART_HEX[p];
+          if (beadLabels[i]) beadLabels[i].textContent = p.toUpperCase();
+        });
+        if (simOrb) simOrb.style.backgroundColor = res.hex;
+        if (simName) simName.textContent = res.name.toUpperCase();
+        if (simMeta) simMeta.textContent = `${res.tier.toUpperCase()} · ${res.formula}`;
+        if (simShell) simShell.classList.toggle('solved', solved);
+        if (simCheck) {
+          simCheck.style.display = solved ? 'inline' : 'none';
+          simCheck.style.color = inkOnHex(target.hex);
+        }
+        if (simBar) simBar.style.width = solved ? `${Math.round(clamp01(progress01) * 100)}%` : '0%';
+        if (solved && !state.wasSolved) triggerRipple();
+        state.wasSolved = solved;
+      }
+
+      function spinDrum(idx, dir) {
+        state.interactive = true;
+        syncModePill();
+        const cur = PARTS.indexOf(state.wheels[idx]);
+        state.wheels[idx] = PARTS[(cur + dir + PARTS.length) % PARTS.length];
+        triggerDetent(idx);
+        renderLockState(state.wheels, 1);
+      }
+
+      document.querySelectorAll('.drum-unit').forEach((unit) => {
+        const idx = Number(unit.getAttribute('data-drum'));
+        unit.querySelectorAll('.drum-btn').forEach((btn) => {
+          btn.addEventListener('click', () => spinDrum(idx, Number(btn.getAttribute('data-dir'))));
+        });
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) return;
+        if (e.key === '1' || e.key === '2' || e.key === '3') {
+          spinDrum(Number(e.key) - 1, 1);
+        }
+      });
+
+      modePill?.addEventListener('click', () => {
+        state.interactive = !state.interactive;
+        syncModePill();
+        if (!state.interactive) {
+          state.wasSolved = false;
+          stepLock(state.masterTime);
+        }
+      });
+
+      function stepLock(tSec) {
+        const t = ((tSec % 6.0) + 6.0) % 6.0;
+        const r = LEVELS[state.targetIdx].recipe;
+        let nextSeq = 2;
+        let barPct = 0;
+        let curr = r.slice();
+        if (t < 1.4) { nextSeq = 0; curr = [r[0], 'empty', 'empty']; }
+        else if (t < 3.0) { nextSeq = 1; curr = [r[0], r[1], 'empty']; }
+        else { nextSeq = 2; barPct = (t - 3.0) / 3.0; }
+        state.wheels = curr.slice();
+        renderLockState(curr, barPct);
+        const localBeat = nextSeq === 0 ? t / 1.4 : (nextSeq === 1 ? (t - 1.4) / 1.6 : (t - 3.0) / 3.0);
+        const dropY = localBeat < 0.14 ? (1 - localBeat / 0.14) * 14 : 0;
+        const targetBead = nextSeq === 0 ? beads[0] : (nextSeq === 1 ? beads[1] : beads[2]);
+        beads.forEach((b) => { if (b) b.style.transform = b === targetBead ? `translate3d(0, ${dropY.toFixed(1)}px, 0)` : 'translate3d(0, 0, 0)'; });
+        if (simTargetBox) {
+          const tilt = nextSeq === 2 && barPct < 0.3 ? Math.sin((barPct / 0.3) * Math.PI * 2) * 5 : 0;
+          simTargetBox.style.transform = `rotate(${tilt.toFixed(1)}deg) scale(${nextSeq === 2 && barPct < 0.25 ? 1.08 : 1})`;
+        }
+      }
+
+      const wheelSvg = document.getElementById('wheel-svg');
+      const wheelWedges = [];
+      const WHEEL_ITEMS = LEVELS.slice(0, 12);
+      if (wheelSvg) {
+        const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+        g.setAttribute('id', 'wheel-rotor');
+        WHEEL_ITEMS.forEach((item, i) => {
+          const a0 = (i * 30 * Math.PI) / 180;
+          const a1 = ((i + 1) * 30 * Math.PI) / 180;
+          const x1 = 50 + 42 * Math.cos(a0), y1 = 50 + 42 * Math.sin(a0);
+          const x2 = 50 + 42 * Math.cos(a1), y2 = 50 + 42 * Math.sin(a1);
+          const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+          path.setAttribute('d', `M 50 50 L ${x1.toFixed(2)} ${y1.toFixed(2)} A 42 42 0 0 1 ${x2.toFixed(2)} ${y2.toFixed(2)} Z`);
+          path.setAttribute('fill', item.hex); path.setAttribute('stroke', '#ffffff'); path.setAttribute('stroke-width', '0.8');
+          g.appendChild(path); wheelWedges.push(path);
+
+          const mid = ((i * 30 + 15) * Math.PI) / 180;
+          const txt = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+          txt.setAttribute('x', (50 + 31 * Math.cos(mid)).toFixed(2));
+          txt.setAttribute('y', (50 + 31 * Math.sin(mid)).toFixed(2));
+          txt.setAttribute('text-anchor', 'middle'); txt.setAttribute('dominant-baseline', 'middle');
+          txt.setAttribute('fill', inkOnHex(item.hex));
+          txt.setAttribute('font-size', '3.7'); txt.setAttribute('font-weight', '800');
+          txt.textContent = item.code; g.appendChild(txt);
+        });
+        const core = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        core.setAttribute('cx', '50'); core.setAttribute('cy', '50'); core.setAttribute('r', '15');
+        core.setAttribute('fill', '#ffffff'); core.setAttribute('stroke', '#f4f4f5'); core.setAttribute('stroke-width', '1');
+        g.appendChild(core);
+        const coreTxt = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+        coreTxt.setAttribute('x', '50'); coreTxt.setAttribute('y', '50');
+        coreTxt.setAttribute('text-anchor', 'middle'); coreTxt.setAttribute('dominant-baseline', 'middle');
+        coreTxt.setAttribute('fill', '#52525b'); coreTxt.setAttribute('font-size', '4.2'); coreTxt.setAttribute('font-weight', '900');
+        coreTxt.textContent = 'RYB'; g.appendChild(coreTxt);
+        wheelSvg.appendChild(g);
+      }
+
+      const wDot = document.getElementById('wheel-active-dot');
+      const wName = document.getElementById('wheel-active-name');
+      const wForm = document.getElementById('wheel-active-formula');
+      const wHex = document.getElementById('wheel-active-hex');
+
+      function renderWheelItem(lvlIdx, degAngle) {
+        const rotor = document.getElementById('wheel-rotor');
+        if (rotor) rotor.setAttribute('transform', `rotate(${degAngle.toFixed(2)} 50 50)`);
+        const item = LEVELS[lvlIdx];
+        wheelWedges.forEach((p, i) => {
+          const lit = lvlIdx === 12 ? (i === 0 || i === 4 || i === 8) : (i === lvlIdx);
+          p.setAttribute('fill-opacity', lit ? '1' : '0.45');
+          p.setAttribute('transform', lit ? 'translate(50 50) scale(1.06) translate(-50 -50)' : '');
+        });
+        if (wDot) wDot.style.backgroundColor = item.hex;
+        if (wName) wName.textContent = item.name;
+        if (wForm) wForm.textContent = `${item.formula} · ${item.tier}`;
+        if (wHex) wHex.textContent = item.hex;
+      }
+
+      function stepWheel(tSec) {
+        const t = ((tSec % 6.0) + 6.0) % 6.0;
+        const deg = -15 + Math.sin((t / 6.0) * Math.PI * 2) * 14;
+        const idx = state.interactive ? state.targetIdx : (Math.floor((t / 6.0) * 12) % 12);
+        renderWheelItem(idx, deg);
+      }
+
+      const qTrack = document.getElementById('queue-track');
+      const qFill = document.getElementById('queue-progress-fill');
+      const qTiles = [];
+
+      function renderQueueActive(idx) {
+        qTiles.forEach((el, i) => {
+          const on = i === idx;
+          el.classList.toggle('active', on);
+          el.style.borderColor = on ? LEVELS[i].hex : '#e4e4e7';
+          el.style.boxShadow = on ? `0 10px 22px ${LEVELS[i].hex}38` : 'none';
+        });
+        if (qFill) {
+          qFill.style.width = `${(((idx + 1) / 13) * 100).toFixed(1)}%`;
+          qFill.style.backgroundColor = LEVELS[idx].hex;
+        }
+      }
+
+      if (qTrack) {
+        LEVELS.forEach((lvl, idx) => {
+          const el = document.createElement('button');
+          el.type = 'button';
+          el.className = idx === 12 ? 'q-tile is-complex' : 'q-tile';
+          el.setAttribute('aria-label', `Select ${lvl.name} (${lvl.formula})`);
+          el.innerHTML = `<div class="q-color" style="background:${lvl.hex};"></div><strong style="font-size:10px;line-height:1.1;">${lvl.code}</strong><span style="font-size:9px;color:#71717a;">${lvl.formula}</span>`;
+          el.addEventListener('click', () => {
+            state.interactive = true;
+            state.targetIdx = idx;
+            state.wasSolved = false;
+            state.wheels = ['empty', 'empty', 'empty'];
+            syncModePill();
+            renderTargetStrip();
+            renderLockState(state.wheels, 0);
+            renderWheelItem(idx, 0);
+            renderQueueActive(idx);
+            triggerDetent(0);
+          });
+          qTrack.appendChild(el);
+          qTiles.push(el);
+        });
+      }
+
+      function stepQueue(tSec) {
+        const t = ((tSec % 5.2) + 5.2) % 5.2;
+        const idx = state.interactive ? state.targetIdx : (Math.floor((t / 5.2) * 13) % 13);
+        renderQueueActive(idx);
+      }
+
+      const finaleBeads = Array.from(document.querySelectorAll('#finale-beads span'));
+      function stepFinale(tSec) {
+        const t = ((tSec % 4.0) + 4.0) % 4.0;
+        finaleBeads.forEach((el, i) => {
+          const y = Math.sin(((t / 4.0) * Math.PI * 2) + i * 1.4) * 4;
+          el.style.transform = `translate3d(0, ${y.toFixed(1)}px, 0)`;
+        });
+      }
+
+      if ('IntersectionObserver' in window) {
+        const obs = new IntersectionObserver((entries) => {
+          entries.forEach((e) => {
+            if (e.target.id) {
+              if (e.isIntersecting) state.visible.add(e.target.id);
+              else state.visible.delete(e.target.id);
+            }
+          });
+        }, { rootMargin: '160px' });
+        document.querySelectorAll('section[id]').forEach((s) => obs.observe(s));
+      }
+
+      syncModePill();
+      renderTargetStrip();
+      stepHero(0.4);
+      stepConcept(0);
+      stepLock(4.2);
+      stepWheel(0.5);
+      stepQueue(0.4);
+      stepFinale(0);
+
+      function tick(ts) {
+        if (!state.lastTs) state.lastTs = ts;
+        let dt = Math.min((ts - state.lastTs) / 1000, 0.08);
+        state.lastTs = ts;
+        if (document.hidden || state.paused) dt = 0;
+        state.masterTime += dt;
+        if (dt > 0) {
+          if (state.visible.has('hero')) stepHero(state.masterTime);
+          if (state.visible.has('concept')) stepConcept(state.masterTime);
+          if (state.visible.has('lock-mechanic') && !state.interactive) stepLock(state.masterTime);
+          if (state.visible.has('spectral-wheel')) stepWheel(state.masterTime);
+          if (state.visible.has('progression')) stepQueue(state.masterTime);
+          if (state.visible.has('finale')) stepFinale(state.masterTime);
+        }
+        requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+    })();
+  </script>
+</body>
+</html>
